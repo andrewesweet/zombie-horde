@@ -252,7 +252,7 @@ it("opens a linked seed, copies it, and uses a fresh seed for a new road", async
     throw new Error("Run did not reach the end screen");
   };
   reachEnd();
-  expect(words()).toContain("42");
+  expect(words()[words().indexOf("Seed") + 1]).toBe("42");
   page.emit("pointerdown", { clientX: 180, clientY: 550, pointerId: 1 });
   expect(writeText).not.toHaveBeenCalled();
   page.emit("pointercancel");
@@ -270,7 +270,10 @@ it("opens a linked seed, copies it, and uses a fresh seed for a new road", async
   await Promise.resolve();
   page.refresh();
   expect(words()).toContain("Could not copy seed link");
+  vi.stubGlobal("crypto", {
+    getRandomValues: (values: Uint32Array) => values.fill(3_141_592_653),
+  });
   page.emit("keydown", { key: "n", repeat: false });
   reachEnd();
-  expect(words()).toContain("7");
+  expect(words()[words().indexOf("Seed") + 1]).toBe("3141592653");
 }, 60_000);
