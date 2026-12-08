@@ -8,6 +8,8 @@ logger.warn = failOnWarning;
 logger.warnOnce = failOnWarning;
 
 export default defineConfig({
+  // Relative asset paths, so the build runs under the Pages project path.
+  base: "./",
   customLogger: logger,
   build: {
     rolldownOptions: {
