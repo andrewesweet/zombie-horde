@@ -108,6 +108,8 @@ export interface Game {
   readonly seed: number;
   readonly settings: Settings;
   readonly random: Random;
+  spawnRandom: Random;
+  shieldRandom: Random;
   run: Run;
   readonly log: LogEntry[];
   squad: Soldier[];
@@ -174,6 +176,8 @@ export function newGame(seed: number, settings: Settings): Game {
     seed,
     settings,
     random: random(seed),
+    spawnRandom: random(seed),
+    shieldRandom: random(seed),
     run: Init,
     log: [{ action: "Init", ...Init }],
     squad: roster.slice(0, Init.squad).map(({ name }) => soldier(name)),

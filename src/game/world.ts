@@ -166,7 +166,7 @@ function walk(game: Game, zombie: Zombie, move: number, dt: number): void {
 function isShielded(game: Game, zombie: Zombie): boolean {
   const isSmall = zombie.kind === "walker" || zombie.kind === "runner";
   const odds = Math.min(0.8, 0.35 * level(game.levels, "shield"));
-  return isSmall && game.random() < odds;
+  return isSmall && game.shieldRandom() < odds;
 }
 
 function hasBitten(game: Game, zombie: Zombie): boolean {

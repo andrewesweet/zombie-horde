@@ -11,6 +11,20 @@ export function random(seed: number): Random {
   };
 }
 
+export function stream(
+  seed: number,
+  purpose: string,
+  section: number,
+  event: number,
+): Random {
+  let hash = Math.trunc(seed);
+  for (const character of purpose) {
+    hash = Math.imul(hash ^ Number(character.codePointAt(0)), 16_777_619);
+  }
+  hash = Math.imul(hash ^ section, 16_777_619);
+  return random(Math.imul(hash ^ event, 16_777_619));
+}
+
 export function pick<T>(next: Random, items: readonly T[]): T {
   const item = items[Math.floor(next() * items.length)];
   if (item === undefined) throw new Error("Nothing to pick from.");
