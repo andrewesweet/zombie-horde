@@ -11,9 +11,24 @@ function apply(
   driver: ReturnType<typeof newDriver>,
   event: RecordedEvent,
 ): void {
-  if (event.kind === "frame") driver.frame(event.now);
-  else if (event.kind === "stress") driver.stress(event.count);
-  else driver.send(event.input);
+  switch (event.kind) {
+    case "frame": {
+      driver.frame(event.now);
+      break;
+    }
+    case "stress": {
+      driver.stress(event.count);
+      break;
+    }
+    case "scheduled": {
+      driver.schedule(event.at, event.input);
+      break;
+    }
+    case "input": {
+      driver.send(event.input);
+      break;
+    }
+  }
 }
 
 export function playReplay(replay: Replay): void {

@@ -25,6 +25,13 @@ export function newDriver(
   const pace = newPace();
   let scene = view(app);
   let cues = new Set(app.game.cues);
+  const pending: { tick: number; input: Input }[] = [];
+  function dispatch(tick: number): void {
+    while (pending[0]?.tick === tick) {
+      const next = pending.shift();
+      if (next) handle(app, next.input, view(app));
+    }
+  }
   return {
     app,
     scene: () => scene,
@@ -35,6 +42,25 @@ export function newDriver(
       if (options.traceable)
         events.push({
           kind: "input",
+          input,
+          tick: pace.steps,
+          digest: digest(app),
+        });
+    },
+    schedule: (at: number, input: Input) => {
+      if (
+        !Number.isSafeInteger(at) ||
+        at < pace.steps ||
+        (pending.at(-1)?.tick ?? 0) > at
+      )
+        throw new Error(
+          "Scheduled inputs must be in tick order and not in the past",
+        );
+      pending.push({ tick: at, input });
+      if (options.traceable)
+        events.push({
+          kind: "scheduled",
+          at,
           input,
           tick: pace.steps,
           digest: digest(app),
@@ -51,7 +77,8 @@ export function newDriver(
         });
     },
     frame: (now: number) => {
-      const isDrawn = shouldDraw(app, pace, now);
+      dispatch(pace.steps);
+      const isDrawn = shouldDraw(app, pace, now, dispatch);
       if (isDrawn) {
         scene = view(app);
         cues = new Set(app.game.cues);

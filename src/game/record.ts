@@ -5,6 +5,13 @@ import type { LogEntry } from "./state.js";
 
 export type RecordedEvent =
   | {
+      readonly kind: "scheduled";
+      readonly at: number;
+      readonly input: Input;
+      readonly tick: number;
+      readonly digest: string;
+    }
+  | {
       readonly kind: "stress";
       readonly count: number;
       readonly tick: number;
