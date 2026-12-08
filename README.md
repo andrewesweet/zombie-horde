@@ -1,5 +1,38 @@
 # zombie-horde
 
+## Play
+
+A roguelite road run in the browser: eight road sections, a boss after
+sections 3, 6 and 8, and a perk and road pick between sections. A full run takes
+about 10 minutes. Nothing carries over between runs.
+
+```sh
+npm install
+npx vite          # then open the address it prints
+```
+
+Tap, click or press a key to start. Drag, or hold the arrow keys or A and D, to
+steer; the squad fires on its own. Space or the round button throws a grenade.
+P, Escape or the pause button pauses.
+
+Your squad is three to five named soldiers. Gates, crates and the Rally perk
+recruit the missing ones; a full squad gets damage instead.
+
+| Soldier | Gun         | Skill                             |
+| ------- | ----------- | --------------------------------- |
+| Mara    | Rifle       | Shots pierce one zombie           |
+| Dex     | Shotgun     | Breaks crates and raises gates 2x |
+| Ivy     | SMG         | Squad steers 20% faster           |
+| Boone   | Machine gun | Grenade ready 25% sooner          |
+| Kit     | Launcher    | Shells burst on impact            |
+
+Sound and a 30-frames-a-second battery saver are switches on the title and pause
+screens. Add `?perf` to the address for frame times, or `?trace` to save the
+run's log from the end screen and check it with `npm run trace -- run.json`.
+
+`npm run ci` runs every check. `npm run perf` is a separate timing probe of the
+built game and needs `npx playwright install chromium` once.
+
 Licensed under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later). See [LICENSE](LICENSE).
 
 ## Commercial licences

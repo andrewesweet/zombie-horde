@@ -3,9 +3,16 @@
   "compilerOptions": {
     "noEmit": true,
     "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "types": ["vite/client"]
   },
-  "include": ["src/**/*", "test/**/*.ts", "vite.config.ts", "vitest.config.ts"]
+  "include": [
+    "src/**/*",
+    "test/**/*.ts",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "vitest.stryker.config.ts"
+  ]
 }
