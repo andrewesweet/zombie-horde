@@ -1,42 +1,16 @@
-import { Linter } from "eslint";
-import parser from "@typescript-eslint/parser";
+import { functionComplexities } from "./function-complexity.mjs";
+import { functionCoverage } from "./coverage-functions.mjs";
 import { crapScore } from "./crap-score.mjs";
 
-function covered(counts) {
-  return counts.every((count) => count > 0);
-}
-
-export function requireCompleteCoverage(coverage, file) {
-  if (!coverage) throw new Error(`Missing coverage for ${file}.`);
-  const statements = Object.values(coverage.s);
-  const functions = Object.values(coverage.f);
-  const branches = Object.values(coverage.b).flat();
-  if (!covered(statements) || !covered(functions) || !covered(branches)) {
-    throw new Error(
-      `Incomplete coverage for ${file}; CRAP scoring requires complete coverage.`,
-    );
-  }
-}
-
-export function scoreSource(source, file) {
-  const linter = new Linter();
-  const messages = linter.verify(
-    source,
-    [
-      {
-        files: ["**/*.{ts,mts,cts,tsx,mjs}"],
-        languageOptions: { parser },
-        rules: { complexity: ["error", 0] },
-      },
-    ],
-    { filename: file },
+export function scoreSource(source, file, coverage) {
+  const metrics = functionComplexities(source, file);
+  if (metrics.length === 0) return [];
+  return functionCoverage(source, metrics, coverage).map(
+    ({ line, complexity, coverage: fraction }) => ({
+      line,
+      complexity,
+      coverage: fraction,
+      score: crapScore(complexity, fraction),
+    }),
   );
-  return messages.map((message) => {
-    const match = /has a complexity of (\d+)\./.exec(message.message);
-    if (!match || message.ruleId !== "complexity") {
-      throw new Error(`Cannot measure ${file}: ${message.message}`);
-    }
-    const complexity = Number(match[1]);
-    return { line: message.line, complexity, score: crapScore(complexity, 1) };
-  });
 }
