@@ -1,0 +1,203 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+// Intent: the thin adapters: a tap starts and draws, mute is remembered,
+// hiding pauses, sprites are pooled, sounds are synthesized.
+const made = { sprites: 0, texts: 0, renders: 0, tones: 0 };
+
+vi.mock("pixi.js", () => {
+  class Node {
+    visible = true;
+    alpha = 1;
+    tint = "";
+    text = "";
+    texture: unknown;
+    style: Record<string, unknown> = {};
+    position = { set: vi.fn() };
+    scale = { set: vi.fn() };
+    anchor = { set: vi.fn() };
+    setSize = vi.fn();
+    addChild<T>(child: T): T {
+      return child;
+    }
+  }
+  class Sprite extends Node {
+    constructor() {
+      super();
+      made.sprites += 1;
+    }
+  }
+  class Text extends Node {
+    constructor() {
+      super();
+      made.texts += 1;
+    }
+  }
+  class Graphics {
+    circle = () => this;
+    fill = () => this;
+    stroke = () => this;
+  }
+  class WebGLRenderer {
+    init = () => Promise.resolve();
+    resize = vi.fn();
+    generateTexture = () => ({});
+    render = () => {
+      made.renders += 1;
+    };
+  }
+  return {
+    Container: Node,
+    Graphics,
+    Sprite,
+    BitmapText: Text,
+    Texture: { WHITE: {} },
+    WebGLRenderer,
+  };
+});
+
+type Listener = (event: object) => void;
+
+function fakePage() {
+  const listeners = new Map<string, Listener>();
+  const listen = (name: string, listener: Listener) => {
+    listeners.set(name, listener);
+  };
+  const stored = new Map([["muted", "no"]]);
+  const frames: ((now: number) => void)[] = [];
+  const downloads: string[] = [];
+  const element = () => ({
+    style: {} as Record<string, string>,
+    dataset: {} as Record<string, string>,
+    textContent: "",
+    href: "",
+    download: "",
+    append: vi.fn(),
+    addEventListener: listen,
+    setPointerCapture: vi.fn(),
+    getBoundingClientRect: () => ({
+      left: 0,
+      top: 0,
+      width: 360,
+      height: 640,
+    }),
+    click(this: { download: string }) {
+      downloads.push(this.download);
+    },
+  });
+  const parameter = {
+    setValueAtTime: vi.fn(),
+    exponentialRampToValueAtTime: vi.fn(),
+  };
+  class AudioContext {
+    currentTime = 0;
+    destination = {};
+    createGain = () => ({ gain: parameter, connect: vi.fn() });
+    createOscillator = () => ({
+      frequency: parameter,
+      connect: (to: object) => ({ ...to, connect: vi.fn() }),
+      start: () => {
+        made.tones += 1;
+      },
+      stop: vi.fn(),
+    });
+  }
+  vi.stubGlobal("AudioContext", AudioContext);
+  vi.stubGlobal("document", { createElement: element });
+  vi.stubGlobal("addEventListener", listen);
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => stored.get(key),
+    setItem: (key: string, value: string) => stored.set(key, value),
+  });
+  vi.stubGlobal("location", { search: "?trace&perf" });
+  vi.stubGlobal("innerWidth", 360);
+  vi.stubGlobal("innerHeight", 640);
+  vi.stubGlobal("devicePixelRatio", 3);
+  vi.stubGlobal("requestAnimationFrame", (run: (now: number) => void) => {
+    frames.push(run);
+  });
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(private readonly resized: () => void) {}
+      observe = () => {
+        this.resized();
+      };
+    },
+  );
+  let now = 1000;
+  return {
+    root: element() as unknown as HTMLElement,
+    stored,
+    downloads,
+    emit: (name: string, event: object = {}) => {
+      listeners.get(name)?.(event);
+    },
+    refresh: () => {
+      now += 17;
+      frames.shift()?.(now);
+    },
+  };
+}
+
+beforeEach(() => {
+  Object.assign(made, { sprites: 0, texts: 0, renders: 0, tones: 0 });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function tap(page: ReturnType<typeof fakePage>, x: number, y: number) {
+  page.emit("pointerdown", { clientX: x, clientY: y, pointerId: 1 });
+  page.emit("pointerup");
+}
+
+it("boots, draws a still title once, then plays on a tap", async () => {
+  const page = fakePage();
+  const { start } = await import("../../src/browser/start.js");
+  await start(page.root);
+  page.refresh();
+  page.refresh();
+  expect(made.renders).toBe(1);
+  tap(page, 95, 540);
+  expect(page.stored.get("muted")).toBe("yes");
+  tap(page, 95, 540);
+  expect(page.stored.get("muted")).toBe("no");
+  tap(page, 180, 460);
+  page.emit("pointermove", { clientX: 200, clientY: 460 });
+  page.emit("keydown", { key: "a", repeat: false });
+  page.emit("keyup", { key: "a", repeat: true });
+  for (let count = 0; count < 60; count += 1) page.refresh();
+  expect(made.renders).toBeGreaterThan(50);
+  expect(made.tones).toBeGreaterThan(0);
+  const pooled = made.sprites + made.texts;
+  for (let count = 0; count < 5; count += 1) page.refresh();
+  expect(made.sprites + made.texts).toBeLessThan(pooled + 30);
+  page.emit("visibilitychange");
+  page.refresh();
+  const paused = made.renders;
+  page.refresh();
+  expect(made.renders).toBe(paused);
+});
+
+it("saves the run's log from the end screen and remembers mute", async () => {
+  const page = fakePage();
+  page.stored.set("muted", "yes");
+  const { start } = await import("../../src/browser/start.js");
+  await start(page.root);
+  tap(page, 180, 460);
+  // Never steering loses within five minutes of play.
+  for (
+    let count = 0;
+    count < 20_000 && page.downloads.length === 0;
+    count += 1
+  ) {
+    page.refresh();
+    if (count % 500 === 499) {
+      page.emit("keydown", { key: "Enter", repeat: false });
+      tap(page, 180, 490);
+    }
+  }
+  expect(page.downloads[0]).toMatch(/^run-\d+\.json$/);
+  expect(made.tones).toBe(0);
+}, 60_000);

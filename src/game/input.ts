@@ -1,0 +1,195 @@
+import type { App } from "./app.js";
+import type { Button, Command, Scene } from "./scene.js";
+import { begin, chooseFork, choosePerk, grenade, isFighting } from "./sim.js";
+import { newGame } from "./state.js";
+
+export type Input =
+  | { readonly type: "down"; readonly x: number; readonly y: number }
+  | { readonly type: "move"; readonly x: number; readonly y: number }
+  | { readonly type: "up" }
+  | { readonly type: "hide" }
+  | { readonly type: "resize" }
+  | { readonly type: "keydown"; readonly key: string }
+  | { readonly type: "keyup"; readonly key: string };
+
+function choose(app: App, index: number): void {
+  const perk = app.game.perks[index];
+  const fork = app.game.forks[index];
+  const { phase } = app.game.run;
+  if (phase === "pick" && perk) choosePerk(app.game, perk);
+  else if (phase === "road" && fork) chooseFork(app.game, fork);
+  app.selected = 0;
+}
+
+function again(app: App, isSameRoad: boolean): void {
+  const seed = isSameRoad ? app.game.seed : app.newSeed();
+  app.game = newGame(seed, app.settings);
+  begin(app.game);
+}
+
+// Letting go of everything, so that nothing stays held across screens.
+function release(app: App): void {
+  app.drag = undefined;
+  app.held = { left: false, right: false };
+  app.game.steer = 0;
+}
+
+function pause(app: App): void {
+  if (!isFighting(app.game)) return;
+  app.paused = true;
+  release(app);
+}
+
+const commands: {
+  [Type in Command["type"]]: (
+    app: App,
+    command: Extract<Command, { type: Type }>,
+  ) => void;
+} = {
+  start: (app) => {
+    begin(app.game);
+  },
+  grenade: (app) => {
+    grenade(app.game);
+  },
+  pause,
+  resume: (app) => {
+    app.paused = false;
+  },
+  save: (app) => {
+    app.saveRequested = true;
+  },
+  mute: (app) => {
+    app.muted = !app.muted;
+  },
+  battery: (app) => {
+    app.battery = !app.battery;
+  },
+  choose: (app, { index }) => {
+    choose(app, index);
+  },
+  again: (app, { isSameRoad }) => {
+    again(app, isSameRoad);
+  },
+};
+
+export function run(app: App, command: Command): void {
+  const handle = commands[command.type] as (app: App, value: Command) => void;
+  handle(app, command);
+}
+
+function isInside(button: Button, x: number, y: number): boolean {
+  return (
+    Math.abs(x - button.x) <= button.w / 2 &&
+    Math.abs(y - button.y) <= button.h / 2
+  );
+}
+
+function down(app: App, scene: Scene, x: number, y: number): void {
+  const button = scene.buttons.find((item) => isInside(item, x, y));
+  if (button) run(app, button.command);
+  else if (app.game.run.phase === "title") begin(app.game);
+  else if (isFighting(app.game) && !app.paused) {
+    app.drag = { from: x, x: app.game.x };
+  }
+}
+
+function move(app: App, x: number): void {
+  if (!app.drag || app.paused) return;
+  app.game.target = app.drag.x + 1.4 * (x - app.drag.from);
+}
+
+const sides: Record<string, "left" | "right"> = {
+  arrowleft: "left",
+  a: "left",
+  arrowright: "right",
+  d: "right",
+};
+
+function hold(app: App, key: string, isDown: boolean): void {
+  const side = sides[key];
+  if (!side) return;
+  app.held[side] = isDown;
+  app.game.steer = Number(app.held.right) - Number(app.held.left);
+}
+
+function choices(app: App): number {
+  return app.game.run.phase === "pick"
+    ? app.game.perks.length
+    : app.game.forks.length;
+}
+
+const menuMoves: Record<string, number> = {
+  arrowleft: -1,
+  arrowup: -1,
+  a: -1,
+  arrowright: 1,
+  arrowdown: 1,
+  d: 1,
+};
+
+function menuKey(app: App, key: string): void {
+  const count = choices(app);
+  const move = menuMoves[key];
+  if (move !== undefined) app.selected = (app.selected + count + move) % count;
+  else if (key === "enter" || key === " ") choose(app, app.selected);
+}
+
+function endKey(app: App, key: string): void {
+  if (key === "r") again(app, true);
+  else if (key === "n") again(app, false);
+}
+
+function fightKey(app: App, key: string): void {
+  if (key === " ") grenade(app.game);
+  else if (key === "escape" || key === "p") pause(app);
+  else hold(app, key, true);
+}
+
+function keydown(app: App, key: string): void {
+  const { phase } = app.game.run;
+  if (app.paused) app.paused = false;
+  else if (phase === "title") begin(app.game);
+  else if (phase === "pick" || phase === "road") menuKey(app, key);
+  else if (isFighting(app.game)) fightKey(app, key);
+  else endKey(app, key);
+}
+
+const handlers: {
+  [Type in Input["type"]]: (
+    app: App,
+    input: Extract<Input, { type: Type }>,
+    scene: Scene,
+  ) => void;
+} = {
+  down: (app, { x, y }, scene) => {
+    down(app, scene, x, y);
+  },
+  move: (app, { x }) => {
+    move(app, x);
+  },
+  up: (app) => {
+    app.drag = undefined;
+  },
+  hide: pause,
+  resize: () => {
+    // Only the redraw below.
+  },
+  keydown: (app, { key }) => {
+    keydown(app, key.toLowerCase());
+  },
+  keyup: (app, { key }) => {
+    hold(app, key.toLowerCase(), false);
+  },
+};
+
+// scene is what is on the screen, for hit testing.
+export function handle(app: App, input: Input, scene: Scene): void {
+  const apply = handlers[input.type] as (
+    app: App,
+    value: Input,
+    shown: Scene,
+  ) => void;
+  apply(app, input, scene);
+  app.revision += 1;
+}

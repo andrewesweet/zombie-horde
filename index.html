@@ -2,11 +2,45 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>Zombie Horde</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        overscroll-behavior: none;
+      }
+      main {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+      }
+      canvas {
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #perf {
+        position: fixed;
+        top: 40px;
+        left: 4px;
+        margin: 0;
+        color: #0f0;
+        font-size: 11px;
+        pointer-events: none;
+      }
+    </style>
   </head>
   <body>
-    <main>Zombie Horde is in development.</main>
+    <main></main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
