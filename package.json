@@ -10,7 +10,9 @@
     "test": "vitest run --coverage",
     "build": "vite build",
     "ci": "npm run format && npm run lint && npm run types && npm run markdown && npm run imports && npm run duplication && npm run unused && npm run workflows && npm run crap && npm run model && npm run build && npm run size && npm run mutation",
-    "model": "node scripts/model.mjs",
+    "model": "node scripts/model.mjs && node scripts/trace.mjs",
+    "trace": "node scripts/trace.mjs",
+    "perf": "vite build && node scripts/perf.mjs",
     "size": "node scripts/check-size.mjs",
     "markdown": "markdownlint \"**/*.md\" --ignore node_modules",
     "imports": "depcruise src scripts test vite.config.ts vitest.config.ts eslint.config.js",
@@ -37,6 +39,7 @@
     "jscpd": "^5.4.3",
     "knip": "^5.88.1",
     "markdownlint-cli": "^0.50.1",
+    "playwright": "^1.65.2",
     "prettier": "^3.10.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
@@ -50,5 +53,8 @@
     "micromark-extension-math": {
       "katex": "^0.19.1"
     }
+  },
+  "dependencies": {
+    "pixi.js": "^8.23.0"
   }
 }
