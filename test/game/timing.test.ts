@@ -49,14 +49,38 @@ it("keeps the same state for tick-stamped inputs across frame-time sequences", (
   );
 });
 
-// Intent: a scheduled input takes effect before its named simulation step, not earlier.
-it("applies an input at its scheduled tick within a multi-step frame", () => {
+function scheduledGame() {
   const driver = newDriver(settings, () => 123, {
     traceable: false,
     muted: true,
     battery: false,
   });
   driver.schedule(0, { type: "keydown", key: "Enter" });
+  return driver;
+}
+
+// Intent: the frame-timing rule also covers inputs that stop simulation.
+it("keeps the same paused state when a tick lands within a frame", () => {
+  const run = (interval: number): string => {
+    const driver = scheduledGame();
+    driver.schedule(11, { type: "keydown", key: "Escape" });
+    driver.frame(1000);
+    for (
+      let elapsed = interval;
+      elapsed <= 30 && !driver.app.paused;
+      elapsed += interval
+    )
+      driver.frame(1000 + elapsed * (1000 / 60));
+    expect(driver.app.paused).toBe(true);
+    expect(driver.ticks()).toBe(11);
+    return digest(driver.app);
+  };
+  expect(run(2)).toBe(run(1));
+});
+
+// Intent: a scheduled input takes effect before its named simulation step, not earlier.
+it("applies an input at its scheduled tick within a multi-step frame", () => {
+  const driver = scheduledGame();
   driver.schedule(10, { type: "keydown", key: "ArrowLeft" });
   expect(() => {
     driver.schedule(9, { type: "up" });

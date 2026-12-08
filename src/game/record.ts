@@ -47,7 +47,12 @@ export interface Replay {
 
 export function digest(app: App): string {
   const text = JSON.stringify(app, (key: string, value: unknown) => {
-    if (key === "saveRequested" || typeof value === "function") return;
+    if (
+      key === "saveRequested" ||
+      key === "revision" ||
+      typeof value === "function"
+    )
+      return;
     if (value instanceof Set) return [...(value as Set<unknown>)];
     return value;
   });
