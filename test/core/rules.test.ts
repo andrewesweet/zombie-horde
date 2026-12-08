@@ -21,7 +21,7 @@ import {
   synergies,
   take,
 } from "../../src/core/perks.js";
-import { pick, random, sample } from "../../src/core/random.js";
+import { pick, random, sample, stream } from "../../src/core/random.js";
 
 // Intent: the user's change to the card: "the 35% deal costs whole soldiers
 // (at least 1)".
@@ -202,6 +202,20 @@ it("draws the same numbers from the same seed", () => {
   const zero = random(0);
   expect(zero()).toBeCloseTo(0.26642920868471265, 15);
   expect(zero()).toBeCloseTo(0.0003297457005828619, 15);
+});
+
+function streamDraw(purpose: string, section: number, event: number): number[] {
+  return Array.from({ length: 3 }, stream(123, purpose, section, event));
+}
+
+// Intent: the deterministic-runs plan separates chance by purpose, section and event.
+it("derives distinct reproducible streams for each purpose and event", () => {
+  const first = streamDraw("shield", 3, 7);
+  expect(streamDraw("shield", 3, 7)).toEqual(first);
+  expect(streamDraw("zombie", 3, 7)).not.toEqual(first);
+  expect(streamDraw("shield", 4, 7)).not.toEqual(first);
+  expect(streamDraw("shield", 3, 8)).not.toEqual(first);
+  expect(first[0]).toBeCloseTo(0.8450118023902178, 15);
 });
 
 it("picks and samples without repeating", () => {

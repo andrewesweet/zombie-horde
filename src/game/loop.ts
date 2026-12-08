@@ -65,8 +65,8 @@ export function stress(game: Game, zombies: number): void {
   // Gone before they can bite, so the run never ends.
   game.zombies = game.zombies.filter((zombie) => zombie.y < 460);
   while (game.zombies.length < zombies) {
-    const x = 30 + 300 * game.random();
-    addZombie(game, "walker", x, -20 + 440 * game.random());
+    const x = 30 + 300 * game.stressRandom();
+    addZombie(game, "walker", x, -20 + 440 * game.stressRandom());
   }
   heal(game);
 }

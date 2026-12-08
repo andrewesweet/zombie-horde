@@ -1,6 +1,6 @@
 import type { Gate } from "../core/gates.js";
 import type { PerkId, Levels } from "../core/perks.js";
-import { random, type Random } from "../core/random.js";
+import { stream, type Random } from "../core/random.js";
 import type { Fork, RoadEvent } from "../core/road.js";
 import { Init, type Run } from "../core/run.js";
 import { balance } from "./balance.js";
@@ -107,7 +107,7 @@ export type Cue =
 export interface Game {
   readonly seed: number;
   readonly settings: Settings;
-  readonly random: Random;
+  readonly stressRandom: Random;
   spawnRandom: Random;
   shieldRandom: Random;
   run: Run;
@@ -175,9 +175,9 @@ export function newGame(seed: number, settings: Settings): Game {
     ...emptyRoad(),
     seed,
     settings,
-    random: random(seed),
-    spawnRandom: random(seed),
-    shieldRandom: random(seed),
+    stressRandom: stream(seed, "stress", 0, 0),
+    spawnRandom: stream(seed, "zombie", 0, 0),
+    shieldRandom: stream(seed, "shield", 0, 0),
     run: Init,
     log: [{ action: "Init", ...Init }],
     squad: roster.slice(0, Init.squad).map(({ name }) => soldier(name)),
