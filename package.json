@@ -9,7 +9,7 @@
     "types": "tsc --noEmit",
     "test": "vitest run --coverage",
     "build": "vite build",
-    "ci": "npm run format && npm run lint && npm run types && npm run markdown && npm run imports && npm run duplication && npm run unused && npm run workflows && npm run test && npm run crap && npm run build && npm run size && npm run mutation",
+    "ci": "npm run format && npm run lint && npm run types && npm run markdown && npm run imports && npm run duplication && npm run unused && npm run workflows && npm run crap && npm run build && npm run size && npm run mutation",
     "size": "node scripts/check-size.mjs",
     "markdown": "markdownlint \"**/*.md\" --ignore node_modules",
     "imports": "depcruise src scripts test vite.config.ts vitest.config.ts eslint.config.js",
@@ -17,7 +17,7 @@
     "unused": "knip",
     "workflows": "actionlint && uv tool run --from zizmor==1.33.1 zizmor --offline .github/workflows",
     "mutation": "node scripts/mutation.mjs",
-    "crap": "node scripts/check-crap.mjs"
+    "crap": "npm run test && node scripts/check-crap.mjs"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
