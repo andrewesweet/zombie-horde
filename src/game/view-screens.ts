@@ -71,6 +71,8 @@ function title(scene: Scene, app: App): void {
   for (const [index, line] of help.entries()) {
     text(scene.over, line, middle, 130 + 20 * index, 13, "#d5dbe2");
   }
+  if (app.linkNotice)
+    text(scene.over, app.linkNotice, middle, 245, 11, "#ffd166");
   squadList(scene, app.game, 260);
   labelled(
     scene,
@@ -177,6 +179,14 @@ function end(scene: Scene, app: App): void {
   const right = { x: 265, y: 420, w: 150, h: 48 };
   labelled(scene, same, "Same road (R)", left);
   labelled(scene, other, "New road (N)", right, true);
+  labelled(scene, { type: "copy" }, "Copy seed link", {
+    x: middle,
+    y: 550,
+    w: 200,
+    h: 44,
+  });
+  if (app.copyStatus)
+    text(scene.over, app.copyStatus, middle, 585, 11, "#ffd166");
   if (!app.traceable) return;
   const save = { x: middle, y: 490, w: 200, h: 44 };
   labelled(scene, { type: "save" }, "Save run log", save);

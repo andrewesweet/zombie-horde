@@ -23,7 +23,9 @@ export interface Label {
 }
 
 export type Command =
-  | { readonly type: "start" | "grenade" | "pause" | "resume" | "save" }
+  | {
+      readonly type: "start" | "grenade" | "pause" | "resume" | "save" | "copy";
+    }
   | { readonly type: "mute" | "battery" }
   | { readonly type: "choose"; readonly index: number }
   | { readonly type: "again"; readonly isSameRoad: boolean };

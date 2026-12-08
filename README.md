@@ -18,6 +18,11 @@ Tap, click or press a key to start. Drag, or hold the arrow keys or A and D, to
 steer; the squad fires on its own. Space or the round button throws a grenade.
 P, Escape or the pause button pauses.
 
+At the end of a run, select **Copy seed link** to share its seed. Open that
+link to play the same seed. You can also add `?seed=42` to the play page,
+using a whole number from 0 to 4294967295. A link from a different build
+opens the current game with a warning because the run may differ.
+
 Your squad is three to five named soldiers. Gates, crates and the Rally perk
 recruit the missing ones; a full squad gets damage instead.
 

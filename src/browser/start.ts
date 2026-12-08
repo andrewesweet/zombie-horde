@@ -3,7 +3,14 @@ import type { App } from "../game/app.js";
 import { newDriver } from "../game/driver.js";
 import type { Input } from "../game/input.js";
 import type { Replay } from "../game/record.js";
-import { fit, options, slowest, toField } from "../game/page.js";
+import {
+  fit,
+  options,
+  seedFromLink,
+  seedLink,
+  slowest,
+  toField,
+} from "../game/page.js";
 import { settings } from "../game/settings.js";
 import { synth } from "../sound/synth.js";
 
@@ -36,6 +43,22 @@ function save(app: App, replay: Replay): void {
   link.download = `run-${String(app.game.seed)}.json`;
   link.click();
   URL.revokeObjectURL(link.href);
+}
+
+async function copySeedLink(app: App, build: string): Promise<void> {
+  const game = app.game;
+  let status: string;
+  try {
+    await navigator.clipboard.writeText(
+      seedLink(location.href, game.seed, build),
+    );
+    status = "Seed link copied";
+  } catch {
+    status = "Could not copy seed link";
+  }
+  if (app.game !== game) return;
+  app.copyStatus = status;
+  app.revision += 1;
 }
 
 function listen(canvas: HTMLCanvasElement, send: (input: Input) => void): void {
@@ -88,12 +111,21 @@ export async function start(root: HTMLElement): Promise<void> {
     return;
   }
   const query = options(location.search);
-  const driver = newDriver(settings, newSeed, {
+  const build = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "development";
+  const linked = seedFromLink(location.search, build);
+  let firstSeed = linked.seed;
+  const nextSeed = () => {
+    const seed = firstSeed ?? newSeed();
+    firstSeed = undefined;
+    return seed;
+  };
+  const driver = newDriver(settings, nextSeed, {
     traceable: query.trace,
     muted: isRemembered("muted"),
     battery: isRemembered("battery"),
   });
   const { app } = driver;
+  app.linkNotice = linked.notice;
   const canvas = document.createElement("canvas");
   root.append(canvas);
   const renderer = await createRenderer(canvas);
@@ -103,10 +135,11 @@ export async function start(root: HTMLElement): Promise<void> {
     if (input.type === "down" || input.type === "keydown") audio.unlock();
     driver.send(input);
     remember(app);
-    if (!app.saveRequested) return;
-    const build =
-      typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "development";
-    save(app, driver.record(build));
+    if (app.copyRequested) {
+      app.copyRequested = false;
+      void copySeedLink(app, build);
+    }
+    if (app.saveRequested) save(app, driver.record(build));
   };
   const resize = () => {
     const size = fit(innerWidth, innerHeight, devicePixelRatio);
