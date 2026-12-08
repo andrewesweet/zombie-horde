@@ -33,7 +33,8 @@ Sound and a 30-frames-a-second battery saver are switches on the title and pause
 screens. Add `?perf` to the address for frame times, or `?trace` to save a
 replay from the end screen. Run `npm run replay -- run.json` to replay it and
 check its log against the model. Use `npm run trace -- run.json` to check the
-log without replaying it.
+log without replaying it. Add `?selfcheck` to check the fixed replays in your
+browser.
 
 `npm run ci` runs every check. `npm run perf` is a separate timing probe of the
 built game and needs `npx playwright install chromium` once.

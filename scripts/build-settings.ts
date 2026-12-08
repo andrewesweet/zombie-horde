@@ -18,9 +18,12 @@ function files(directory: string): string[] {
 }
 
 const hash = createHash("sha256");
-const sources = ["index.html", "package-lock.json", ...files("src")].toSorted(
-  (left, right) => left.localeCompare(right, "en"),
-);
+const sources = [
+  "index.html",
+  "package-lock.json",
+  ...files("src"),
+  ...files("fixtures"),
+].toSorted((left, right) => left.localeCompare(right, "en"));
 for (const file of sources) {
   hash.update(file).update(readFileSync(file));
 }

@@ -82,6 +82,11 @@ function overlay(parent: HTMLElement) {
 }
 
 export async function start(root: HTMLElement): Promise<void> {
+  if (new URLSearchParams(location.search).has("selfcheck")) {
+    const { selfcheck } = await import("./selfcheck.js");
+    selfcheck(root);
+    return;
+  }
   const query = options(location.search);
   const driver = newDriver(settings, newSeed, {
     traceable: query.trace,
