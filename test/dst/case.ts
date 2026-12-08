@@ -4,6 +4,7 @@ import { newDriver } from "../../src/game/driver.js";
 import type { App } from "../../src/game/app.js";
 import { settings } from "../../src/game/settings.js";
 import type { LogEntry } from "../../src/game/state.js";
+import { monitor } from "./invariants.js";
 
 type Pilot = "bot" | "idle" | "random" | "masher" | "pauser";
 
@@ -12,14 +13,6 @@ interface Case {
   readonly pilot: Pilot;
   readonly fps: 30 | 60 | 144;
   readonly restart: "same" | "new" | "none";
-}
-
-function checkSquad(app: App): void {
-  const { game } = app;
-  const names = game.squad.map((member) => member.name);
-  if (names.length !== game.run.squad || new Set(names).size !== names.length)
-    throw new Error("Squad names and count disagree");
-  if (game.grenadeWait < 0) throw new Error("Grenade cooldown is negative");
 }
 
 function isEnded(app: App): boolean {
@@ -58,6 +51,7 @@ function isFinished(isRestarted: boolean, restart: Case["restart"]): boolean {
 
 export function runCase(input: Case) {
   const next = random(input.seed);
+  const check = monitor();
   let nextSeed = input.seed;
   const driver = newDriver(
     settings,
@@ -67,7 +61,7 @@ export function runCase(input: Case) {
       return seed;
     },
     { traceable: true, muted: true, battery: false },
-    checkSquad,
+    check,
   );
   const logs: LogEntry[][] = [];
   let isRestarted = false;
@@ -86,7 +80,7 @@ export function runCase(input: Case) {
     interruptions(driver, frame);
     play(driver, input.pilot, frame, next);
     driver.frame(now);
-    checkSquad(driver.app);
+    check(driver.app);
     now += frame % 997 === 0 ? 125 : 1000 / input.fps;
     frame += 1;
   }
