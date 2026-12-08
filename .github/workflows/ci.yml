@@ -70,7 +70,7 @@ jobs:
       - name: Check fixed replays
         env:
           ENGINE: ${{ matrix.engine }}
-        run: node scripts/browser-replays.mjs "$ENGINE"
+        run: npm run browser-replays -- "$ENGINE"
 
   deploy:
     name: Deploy play page

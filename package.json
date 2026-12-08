@@ -13,6 +13,8 @@
     "model": "node scripts/model.mjs && node scripts/trace.mjs",
     "trace": "node scripts/trace.mjs",
     "replay": "node scripts/replay.mjs",
+    "fixtures": "node scripts/fixtures.mjs",
+    "browser-replays": "node scripts/browser-replays.mjs",
     "perf": "vite build && node scripts/performance.mjs",
     "size": "node scripts/check-size.mjs",
     "markdown": "markdownlint \"**/*.md\" --ignore node_modules",
