@@ -16,6 +16,9 @@ export interface App {
   // Bumped by anything that changes a still screen.
   revision: number;
   saveRequested: boolean;
+  copyRequested: boolean;
+  linkNotice: string;
+  copyStatus: string;
 }
 
 export function newApp(
@@ -34,5 +37,8 @@ export function newApp(
     held: { left: false, right: false },
     revision: 0,
     saveRequested: false,
+    copyRequested: false,
+    linkNotice: "",
+    copyStatus: "",
   };
 }

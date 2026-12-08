@@ -18,6 +18,36 @@ export function options(query: string): Options {
   };
 }
 
+function isValidSeed(value: string): boolean {
+  const seed = Number(value);
+  return (
+    /^\d+$/.test(value) && Number.isSafeInteger(seed) && seed <= 4_294_967_295
+  );
+}
+
+export function seedFromLink(query: string, build: string) {
+  const search = new URLSearchParams(query);
+  const values = search.getAll("seed");
+  if (values.length === 0) return { seed: undefined, notice: "" };
+  const value = values[0] ?? "";
+  if (values.length !== 1 || !isValidSeed(value))
+    return { seed: undefined, notice: "Invalid seed ignored" };
+  const isOld = search.has("build") && search.get("build") !== build;
+  return {
+    seed: Number(value),
+    notice: isOld ? "Different build: this run may differ" : "",
+  };
+}
+
+export function seedLink(address: string, seed: number, build: string): string {
+  const url = new URL(address);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("seed", String(seed));
+  url.searchParams.set("build", build);
+  return url.href;
+}
+
 // The field fitted to the window, and at most 2 device pixels for each point.
 export function fit(width: number, height: number, density: number) {
   const zoom = Math.min(width / field.width, height / field.height);
