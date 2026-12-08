@@ -82,3 +82,12 @@ it("recruits a named soldier when Rally is picked", () => {
   expect(names(game)).toEqual(["Mara", "Dex", "Ivy", "Boone"]);
   expect(game.log.at(-1)).toMatchObject({ action: "Perk", squad: 4 });
 });
+
+// Intent: two soldiers joining at once showed their messages on top of each
+// other.
+it("keeps messages made together on separate lines", () => {
+  const game = started();
+  join(game, 2);
+  const [first, second] = game.notes;
+  expect(second?.y).toBe(Number(first?.y) - 14);
+});

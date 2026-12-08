@@ -10,7 +10,7 @@ import { field, type Game } from "./state.js";
 import { drawBossBar, drawRoad } from "./view-road.js";
 import { drawScreen } from "./view-screens.js";
 
-const grenadeButton = { x: 328, y: 582, radius: 27 } as const;
+const grenadeButton = { x: 328, y: 611, radius: 27 } as const;
 
 function topBar(scene: Scene, game: Game): void {
   const { over } = scene;
@@ -37,11 +37,11 @@ function topBar(scene: Scene, game: Game): void {
 function perkList(scene: Scene, game: Game): void {
   const owned = perkIds.filter((id) => level(game.levels, id) > 0);
   for (const [index, id] of owned.entries()) {
-    const x = 20 + 34 * (index % 10);
-    const y = 46 + 18 * Math.floor(index / 10);
-    const short = `${perkCards[id][0].slice(0, 3)}${String(level(game.levels, id))}`;
-    box(scene.over, x, y, 31, 15, "#e8a33d", 0.9);
-    text(scene.over, short, x, y, 9, "#111111");
+    const x = 46 + 89 * (index % 4);
+    const y = 46 + 18 * Math.floor(index / 4);
+    const name = `${perkCards[id][0]} ${String(level(game.levels, id))}`;
+    box(scene.over, x, y, 85, 15, "#e8a33d", 0.9);
+    text(scene.over, name, x, y, 9, "#111111");
   }
 }
 

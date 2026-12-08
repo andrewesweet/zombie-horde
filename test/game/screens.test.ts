@@ -84,7 +84,7 @@ it("pauses, throws and switches from buttons on screen", () => {
   expect(game.battery).toBe(true);
   expect(game.game.run.phase).toBe("title");
   key(game, "x");
-  send(game, { type: "down", x: 328, y: 582 });
+  send(game, { type: "down", x: 328, y: 611 });
   expect(game.game.grenadeWait).toBeGreaterThan(0);
   send(game, { type: "down", x: 336, y: 18 });
   expect(game.paused).toBe(true);
