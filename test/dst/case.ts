@@ -1,12 +1,10 @@
-import { pick, random } from "../../src/core/random.js";
-import { controlBot } from "../../src/game/bot.js";
+import { random } from "../../src/core/random.js";
 import { newDriver } from "../../src/game/driver.js";
 import type { App } from "../../src/game/app.js";
 import { settings } from "../../src/game/settings.js";
 import type { LogEntry } from "../../src/game/state.js";
 import { monitor } from "./invariants.js";
-
-type Pilot = "bot" | "idle" | "random" | "masher" | "pauser";
+import { newPilot, type Pilot } from "./pilot.js";
 
 interface Case {
   readonly seed: number;
@@ -19,32 +17,6 @@ function isEnded(app: App): boolean {
   return app.game.run.phase === "over" || app.game.run.phase === "win";
 }
 
-function interruptions(
-  driver: ReturnType<typeof newDriver>,
-  frame: number,
-): void {
-  if (frame % 1201 === 600) driver.send({ type: "hide" });
-  if (frame % 1703 === 700) driver.send({ type: "resize" });
-  if (driver.app.paused) driver.send({ type: "keydown", key: "Enter" });
-}
-
-function play(
-  driver: ReturnType<typeof newDriver>,
-  pilot: Pilot,
-  frame: number,
-  next: () => number,
-): void {
-  controlBot(driver, { steers: pilot === "bot" }, frame);
-  if (pilot === "random" && frame % 53 === 0) {
-    const key = pick(next, ["ArrowLeft", "ArrowRight", " "]);
-    driver.send({ type: "keydown", key });
-    driver.send({ type: "keyup", key });
-  }
-  if (pilot === "masher" && frame % 29 === 0)
-    driver.send({ type: "keydown", key: "Enter" });
-  if (pilot === "pauser" && frame % 311 === 0) driver.send({ type: "hide" });
-}
-
 function isFinished(isRestarted: boolean, restart: Case["restart"]): boolean {
   return isRestarted || restart === "none";
 }
@@ -52,6 +24,7 @@ function isFinished(isRestarted: boolean, restart: Case["restart"]): boolean {
 export function runCase(input: Case) {
   const next = random(input.seed);
   const check = monitor();
+  const play = newPilot(input.pilot, next);
   let nextSeed = input.seed;
   const driver = newDriver(
     settings,
@@ -77,8 +50,7 @@ export function runCase(input: Case) {
         key: input.restart === "same" ? "r" : "n",
       });
     }
-    interruptions(driver, frame);
-    play(driver, input.pilot, frame, next);
+    play(driver, frame);
     driver.frame(now);
     check(driver.app);
     now += frame % 997 === 0 ? 125 : 1000 / input.fps;

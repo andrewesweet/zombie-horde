@@ -131,4 +131,5 @@ stateDiagram-v2
 
 The model checks that pause and hide start only during play, stopped screens do
 not advance ticks, the same road retains its seed, and pausing releases held
-steering. These model checks do not by themselves check the implementation.
+steering. TLC also checks that no screen leaves the player stuck. These model
+checks do not by themselves check the implementation.
