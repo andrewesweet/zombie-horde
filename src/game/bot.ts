@@ -183,6 +183,15 @@ function decide(driver: ReturnType<typeof newDriver>, pilot: Pilot): void {
   }
 }
 
+export function controlBot(
+  driver: ReturnType<typeof newDriver>,
+  pilot: Pilot,
+  frame: number,
+): void {
+  decide(driver, pilot);
+  if (frame % 6 === 0) drive(driver, pilot);
+}
+
 function isEnded(game: Game): boolean {
   return game.run.phase === "over" || game.run.phase === "win";
 }
@@ -197,8 +206,7 @@ export function playBot(seed: number, settings: Settings, pilot: Pilot): Game {
   const { game } = driver.app;
   // Thirty minutes of frames: a run that lasts longer is stuck.
   for (let tick = 0; tick < 108_000 && !isEnded(game); tick += 1) {
-    decide(driver, pilot);
-    if (tick % 6 === 0) drive(driver, pilot);
+    controlBot(driver, pilot, tick);
     driver.frame(1000 + tick * (1000 / 60));
   }
   return game;
