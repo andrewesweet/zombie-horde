@@ -24,7 +24,7 @@ export const synergyPairs = {
 } as const;
 export type SynergyId = keyof typeof synergyPairs;
 
-export const maxLevel = 3;
+const maxLevel = 3;
 
 export function level(levels: Levels, id: PerkId): number {
   return levels[id] ?? 0;

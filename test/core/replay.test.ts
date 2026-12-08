@@ -36,7 +36,9 @@ it.each(traces.map((trace, index) => [index, trace] as const))(
     let run = Init;
     expect(run).toEqual({ phase: "title", section: 0, squad: 3, score: 0 });
     for (const { phase, section, ...input } of trace.slice(1)) {
-      run = (actions[input.action] as (typeof actions)[string])(run, input);
+      const act = actions[input.action];
+      if (!act) throw new Error(`Unknown action ${input.action}`);
+      run = act(run, input);
       expect(run).toEqual({
         phase,
         section,

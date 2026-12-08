@@ -123,7 +123,7 @@ export function moveBullets(game: Game, dt: number): void {
 }
 
 // The thickest crowd on screen, for grenades.
-export function crowd(game: Game): Point | undefined {
+function crowd(game: Game): Point | undefined {
   let best: Point | undefined = game.boss;
   let most = 0;
   for (const zombie of game.zombies) {

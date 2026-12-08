@@ -6,7 +6,7 @@ import type { Game } from "./state.js";
 
 const stepSeconds = 1 / 60;
 
-export interface Pace {
+interface Pace {
   due: number;
   last: number;
   owed: number;

@@ -27,10 +27,12 @@ if (saved) {
   console.log(`20 bot games, ${states} states: all allowed by the model.`);
 
   // The check must also be able to fail.
-  const status = await checkLogs([skipSection(logs[1])], "pipe").then(
-    () => 0,
-    (error) => error.status,
-  );
+  let status = 0;
+  try {
+    await checkLogs([skipSection(logs[1])], "pipe");
+  } catch (error) {
+    status = error.status;
+  }
   if (status !== deadlock)
     throw new Error(`A skipped section was not rejected (TLC ${status}).`);
   console.log("A log with a skipped section is rejected, as it must be.");

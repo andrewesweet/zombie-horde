@@ -111,11 +111,11 @@ const wanted: readonly PerkId[] = [
   "scav",
 ];
 
-export interface Pilot {
+interface Pilot {
   readonly steers: boolean;
 }
 
-export function drive(game: Game, pilot: Pilot): void {
+function drive(game: Game, pilot: Pilot): void {
   if (!pilot.steers) return;
   game.target = bestX(game);
   if (game.zombies.length > 6 || game.boss) grenade(game);
@@ -138,7 +138,7 @@ function choice<T>(
   return pilot.steers ? preferred(offered, order) : offered[0];
 }
 
-export function decide(game: Game, pilot: Pilot): void {
+function decide(game: Game, pilot: Pilot): void {
   begin(game);
   const perk = choice(pilot, game.perks, wanted);
   if (perk) choosePerk(game, perk);
@@ -146,7 +146,7 @@ export function decide(game: Game, pilot: Pilot): void {
   if (fork) chooseFork(game, fork);
 }
 
-export function isEnded(game: Game): boolean {
+function isEnded(game: Game): boolean {
   return game.run.phase === "over" || game.run.phase === "win";
 }
 

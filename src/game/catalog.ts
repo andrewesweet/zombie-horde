@@ -64,7 +64,7 @@ export const roster: readonly Character[] = [
 
 export type EnemyKind = "walker" | "runner" | "brute" | "spitter";
 
-export interface Enemy {
+interface Enemy {
   readonly radius: number;
   readonly health: number;
   readonly speed: number;

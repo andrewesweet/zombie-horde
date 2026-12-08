@@ -55,9 +55,8 @@ vi.mock("pixi.js", () => {
   };
 });
 
-type Listener = (event: object) => void;
-
 function fakePage() {
+  type Listener = (event: object) => void;
   const listeners = new Map<string, Listener>();
   const listen = (name: string, listener: Listener) => {
     listeners.set(name, listener);
@@ -118,10 +117,10 @@ function fakePage() {
   vi.stubGlobal(
     "ResizeObserver",
     class {
-      constructor(private readonly resized: () => void) {}
-      observe = () => {
-        this.resized();
-      };
+      readonly observe: () => void;
+      constructor(resized: () => void) {
+        this.observe = resized;
+      }
     },
   );
   let now = 1000;
@@ -193,10 +192,12 @@ it("saves the run's log from the end screen and remembers mute", async () => {
     count += 1
   ) {
     page.refresh();
-    if (count % 500 === 499) {
-      page.emit("keydown", { key: "Enter", repeat: false });
-      tap(page, 180, 490);
+    if (count % 500 !== 499) {
+      continue;
     }
+
+    page.emit("keydown", { key: "Enter", repeat: false });
+    tap(page, 180, 490);
   }
   expect(page.downloads[0]).toMatch(/^run-\d+\.json$/);
   expect(made.tones).toBe(0);

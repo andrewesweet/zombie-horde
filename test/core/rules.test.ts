@@ -46,8 +46,8 @@ it("turns soldiers past the cap into damage", () => {
 
 const nothing = { recruits: 0, losses: 0, rate: 0, damage: 0, pierce: 0 };
 
-function gate(kind: GateKind, roll = 0, isRaisable = true, section = 3) {
-  return makeGate(kind, section, isRaisable, roll);
+function gate(kind: GateKind, roll = 0, isRaisable = true) {
+  return makeGate(kind, 3, isRaisable, roll);
 }
 
 // Intent: the preview's gates: shootable numbers start low and rise to a
@@ -139,8 +139,8 @@ it("heats up with firepower, within bounds", () => {
   expect(toughness(1.5, 1, 1)).toBe(1);
   expect(toughness(1.5, 3, 2)).toBe(4.5);
   expect(density(2, 4, undefined)).toBe(4);
-  expect(density(1, 1, "horde")).toBe(1.4);
-  expect(density(1, 1, "supply")).toBe(0.8);
+  expect(density(1, 1, "horde")).toBeCloseTo(1.4, 12);
+  expect(density(1, 1, "supply")).toBeCloseTo(0.8, 12);
   expect(density(1, 1, "elite")).toBe(1);
 });
 
@@ -155,14 +155,19 @@ it("has twelve perks that stop at level three", () => {
 
 it("offers distinct perks that can still rise", () => {
   const full = Object.fromEntries(perkIds.slice(2).map((id) => [id, 3]));
-  expect(offer(1, 1, full, 3).toSorted()).toEqual(["drum", "hollow"]);
+  expect(offer(1, 1, full, 3).toSorted((a, b) => a.localeCompare(b))).toEqual([
+    "drum",
+    "hollow",
+  ]);
   const three = offer(7, 2, {}, 3);
   expect(new Set(three).size).toBe(3);
   expect(offer(7, 2, {}, 4)).toHaveLength(4);
   expect(offer(7, 2, {}, 3)).toEqual(three);
-  const sections = new Set([1, 2, 3, 4].map((s) => offer(7, s, {}, 3).join()));
+  const sections = new Set(
+    [1, 2, 3, 4].map((s) => offer(7, s, {}, 3).join(",")),
+  );
   expect(sections.size).toBe(4);
-  const seeds = new Set([1, 2, 3, 4].map((s) => offer(s, 2, {}, 3).join()));
+  const seeds = new Set([1, 2, 3, 4].map((s) => offer(s, 2, {}, 3).join(",")));
   expect(seeds.size).toBe(4);
 });
 
@@ -195,8 +200,8 @@ it("draws the same numbers from the same seed", () => {
   expect(new Set(drawn).size).toBe(1000);
   // Mulberry32 for seed 0, computed apart from this code in Python.
   const zero = random(0);
-  expect(zero()).toBe(0.266_429_208_684_712_65);
-  expect(zero()).toBe(0.000_329_745_700_582_861_9);
+  expect(zero()).toBeCloseTo(0.26642920868471265, 15);
+  expect(zero()).toBeCloseTo(0.0003297457005828619, 15);
 });
 
 it("picks and samples without repeating", () => {

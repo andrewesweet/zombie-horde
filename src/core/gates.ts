@@ -9,7 +9,7 @@ export interface Gate {
   progress: number;
 }
 
-export interface Effect {
+interface Effect {
   readonly recruits: number;
   readonly losses: number;
   readonly rate: number;

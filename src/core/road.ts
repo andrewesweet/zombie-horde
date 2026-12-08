@@ -24,7 +24,7 @@ export interface GateEvent {
 
 export type RoadEvent = SpawnEvent | GateEvent;
 
-export interface RoadSettings {
+interface RoadSettings {
   readonly sectionLength_s: number;
   readonly gateRaise: boolean;
 }

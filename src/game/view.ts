@@ -10,7 +10,7 @@ import { field, type Game } from "./state.js";
 import { drawBossBar, drawRoad } from "./view-road.js";
 import { drawScreen } from "./view-screens.js";
 
-export const grenadeButton = { x: 328, y: 582, radius: 27 } as const;
+const grenadeButton = { x: 328, y: 582, radius: 27 } as const;
 
 function topBar(scene: Scene, game: Game): void {
   const { over } = scene;

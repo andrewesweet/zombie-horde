@@ -268,3 +268,21 @@ it("sounds each cue no faster than its gap, and none when muted", () => {
   expect(due(muted, last, 9, true)).toEqual([]);
   expect(muted.size).toBe(0);
 });
+
+// Intent: the card's gate rows: the number and what it is, readable before the
+// squad reaches it; the deal names its price in whole soldiers.
+it.each([
+  ["men", -1, "−1", "soldier"],
+  ["men", 2, "+2", "soldiers"],
+  ["rate", 12, "+12%", "fire rate"],
+  ["dmg", -4, "−4%", "damage"],
+  ["pierce", 1, "+1", "pierce"],
+  ["deal", 1, "−1 soldier", "pierce +30% dmg"],
+  ["deal", 2, "−1 soldier", "+40% fire rate"],
+] as const)("labels a %s gate of %i", (kind, value, big, small) => {
+  const game = app();
+  key(game, "x");
+  const gate = { kind, value, step: 0, most: value, progress: 0 };
+  game.game.rows = [{ y: 100, used: false, gates: [gate] }];
+  expect(words(game)).toEqual(expect.arrayContaining([big, small]));
+});

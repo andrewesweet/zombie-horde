@@ -105,7 +105,7 @@ export function damageFactor(game: Game): number {
   );
 }
 
-export function rateFactor(game: Game): number {
+function rateFactor(game: Game): number {
   return (
     (1 + Math.max(-50, game.boost.rate) / 100) *
     (1 + 0.25 * level(game.levels, "drum"))

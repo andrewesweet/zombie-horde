@@ -2,7 +2,7 @@
 
 export const lastSection = 8;
 export const squadCap = 5;
-export const squadStart = 3;
+const squadStart = 3;
 const bossSections = new Set([3, 6, lastSection]);
 
 export type Phase =

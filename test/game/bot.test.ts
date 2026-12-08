@@ -1,36 +1,28 @@
-import { beforeAll, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import { playBot } from "../../src/game/bot.js";
 import { settings } from "../../src/game/settings.js";
-import type { Game } from "../../src/game/state.js";
 
 // Intent: ZOH-7's plan, "never steering finishes 0 of 20 seeded runs;
 // steering with gate picks finishes at least 12" and "a full run takes 9 to 11
 // minutes".
 const seeds = Array.from({ length: 20 }, (_, index) => index + 1);
-let idle: Game[] = [];
-let steered: Game[] = [];
+const idle = seeds.map((seed) => playBot(seed, settings, { steers: false }));
+const steered = seeds.map((seed) => playBot(seed, settings, { steers: true }));
 
-beforeAll(() => {
-  idle = seeds.map((seed) => playBot(seed, settings, { steers: false }));
-  steered = seeds.map((seed) => playBot(seed, settings, { steers: true }));
-}, 600_000);
-
-function wins(games: readonly Game[]): Game[] {
-  return games.filter((game) => game.run.phase === "win");
-}
+const won = steered.filter((game) => game.run.phase === "win");
 
 it("never lets a squad that does not steer finish", () => {
   expect(idle.map((game) => game.run.phase)).toEqual(seeds.map(() => "over"));
 });
 
 it("lets a steering squad finish at least 12 of 20", () => {
-  expect(wins(steered).length).toBeGreaterThanOrEqual(12);
+  expect(won.length).toBeGreaterThanOrEqual(12);
 });
 
 // The bot picks at once; a person is allowed 9 seconds for the perk and the
 // road after each of the first seven sections.
 it("takes 9 to 11 minutes for a full run, picks included", () => {
-  const minutes = wins(steered)
+  const minutes = won
     .map((game) => (game.time + 7 * 9) / 60)
     .toSorted((a, b) => a - b);
   const median = minutes[Math.floor(minutes.length / 2)];

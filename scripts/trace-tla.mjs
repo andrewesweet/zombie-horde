@@ -14,7 +14,7 @@ function record(state) {
       field(
         state,
         name,
-        (value) => /^[A-Za-z]+$/.test(value),
+        (value) => typeof value === "string" && /^[A-Za-z]+$/.test(value),
         (value) => `"${value}"`,
       ),
     ),

@@ -1,6 +1,6 @@
 import { field } from "./state.js";
 
-export interface Options {
+interface Options {
   readonly trace: boolean;
   // Zombies to hold on the road for the speed check, 0 for a normal game.
   readonly stress: number;
@@ -40,8 +40,6 @@ export function toField(
 
 // The busiest 1% of the last frames, in milliseconds.
 export function slowest(times: readonly number[]): number {
-  // A typed array sorts by number.
-  const sorted = Float64Array.from(times);
-  sorted.sort();
+  const sorted = times.toSorted((a, b) => a - b);
   return sorted[Math.floor(0.99 * (sorted.length - 1))] ?? 0;
 }

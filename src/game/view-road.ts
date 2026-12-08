@@ -29,7 +29,7 @@ function signed(value: number): string {
   return value < 0 ? `−${String(-value)}` : `+${String(value)}`;
 }
 
-export function gateText(gate: Gate, squad: number): [string, string] {
+function gateText(gate: Gate, squad: number): [string, string] {
   const { kind, value } = gate;
   if (kind === "men") {
     return [signed(value), Math.abs(value) === 1 ? "soldier" : "soldiers"];

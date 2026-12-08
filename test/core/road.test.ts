@@ -41,16 +41,20 @@ function all(section: number, fork?: Fork): RoadEvent[] {
   ).flat();
 }
 
+function alphabetical(words: Iterable<string>): string[] {
+  return [...new Set(words)].toSorted((a, b) => a.localeCompare(b));
+}
+
 function kinds(events: readonly RoadEvent[]): string[] {
-  return [...new Set(events.map(({ kind }) => kind))].toSorted();
+  return alphabetical(events.map(({ kind }) => kind));
 }
 
 // Intent: the card's run timeline: S1 walkers, gates and crates; S2 adds
 // runners, barrels and burning wrecks; S3 on adds brutes and spitters.
 it("adds enemy kinds in steps over the first three sections", () => {
   const first = ["crate", "gates", "wave"];
-  const second = [...first, "barrels", "runners", "wreck"].toSorted();
-  const third = [...second, "brute", "spitters"].toSorted();
+  const second = alphabetical([...first, "barrels", "runners", "wreck"]);
+  const third = alphabetical([...second, "brute", "spitters"]);
   expect(kinds(all(1))).toEqual(first);
   expect(kinds(all(2))).toEqual(second);
   expect(kinds(all(3))).toEqual(third);
@@ -64,6 +68,10 @@ function share(events: readonly RoadEvent[], wanted: string[]): number {
   );
 }
 
+function gateRows(events: readonly RoadEvent[]): number {
+  return events.filter(({ kind }) => kind === "gates").length;
+}
+
 // Intent: the card's roads: elite brings brutes and spitters, supply brings
 // more crates and an extra gate row.
 it("changes what a road spawns", () => {
@@ -72,9 +80,7 @@ it("changes what a road spawns", () => {
   expect(share(all(4, "elite"), ["brute", "spitters"])).toBeGreaterThan(0.45);
   expect(share(all(4, "supply"), ["crate"])).toBeGreaterThan(0.25);
   expect(share(plain, ["crate"])).toBeLessThan(0.2);
-  const rows = (events: RoadEvent[]) =>
-    events.filter(({ kind }) => kind === "gates").length;
-  expect(rows(all(4, "supply"))).toBeGreaterThan(rows(plain) * 1.15);
+  expect(gateRows(all(4, "supply"))).toBeGreaterThan(gateRows(plain) * 1.15);
   expect(kinds(all(1, "elite"))).toContain("brute");
 });
 
@@ -95,15 +101,17 @@ it("puts two or three gates on different axes in every row", () => {
   }
 });
 
+function axes(section: number): string[] {
+  return alphabetical(
+    rows(section).flatMap(({ gates }) => gates.map(({ kind }) => kind)),
+  );
+}
+
+function threats(section: number): string[] {
+  return alphabetical(rows(section).map(({ threat }) => threat));
+}
+
 it("introduces gate kinds and lane threats in steps", () => {
-  const axes = (section: number) =>
-    [
-      ...new Set(
-        rows(section).flatMap(({ gates }) => gates.map((gate) => gate.kind)),
-      ),
-    ].toSorted();
-  const threats = (section: number) =>
-    [...new Set(rows(section).map(({ threat }) => threat))].toSorted();
   expect(axes(1)).toEqual(["dmg", "men", "rate"]);
   expect(rows(1).every(({ gates }) => gates.length === 2)).toBe(true);
   expect(
@@ -123,12 +131,14 @@ it("introduces gate kinds and lane threats in steps", () => {
 it("guards the lane of the most valuable gate", () => {
   for (const { gates, lane } of rows(5)) {
     const men = gates.findIndex(({ kind }) => kind === "men");
-    if (men >= 0) expect(lane).toBe(men);
-    else expect(gates[lane]?.kind).not.toBe(undefined);
+    if (men === -1) {
+      expect(gates[lane]?.kind).toBeDefined();
+    } else {
+      expect(lane).toBe(men);
+    }
   }
-  const deals = rows(5).filter(
-    ({ gates }) =>
-      !gates.some(({ kind }) => kind === "men" || kind === "pierce"),
+  const deals = rows(5).filter(({ gates }) =>
+    gates.every(({ kind }) => !(kind === "men" || kind === "pierce")),
   );
   for (const { gates, lane } of deals) {
     if (gates.some(({ kind }) => kind === "deal")) {
@@ -166,15 +176,16 @@ it("spaces events by what they spawn", () => {
   };
   const events = road(3, 7, undefined, settings);
   for (const [index, event] of events.slice(1).entries()) {
-    const before = events[index] as RoadEvent;
-    expect(event.at - before.at).toBeCloseTo(pause[before.kind] as number, 9);
+    const before = events[index];
+    const wait = pause[before?.kind ?? ""];
+    expect(event.at - (before?.at ?? 0)).toBeCloseTo(wait ?? 0, 9);
   }
 });
 
 it("places spawns across the road", () => {
-  const spots = all(4).flatMap((event) =>
-    event.kind === "gates" ? [] : [event.x],
-  );
+  const spots = all(4)
+    .filter((event) => event.kind !== "gates")
+    .map((event) => event.x);
   expect(Math.min(...spots)).toBeGreaterThanOrEqual(62);
   expect(Math.min(...spots)).toBeLessThan(75);
   expect(Math.max(...spots)).toBeLessThanOrEqual(298);
@@ -188,7 +199,7 @@ it("offers two different roads, each of the three over many seeds", () => {
   expect(new Set(offers.flat())).toEqual(new Set(["horde", "supply", "elite"]));
   expect(forks(9, 2)).toEqual(forks(9, 2));
   const bySection = new Set(
-    [1, 2, 3, 4, 5, 6].map((section) => forks(9, section).join()),
+    [1, 2, 3, 4, 5, 6].map((section) => forks(9, section).join(",")),
   );
   expect(bySection.size).toBeGreaterThan(1);
 });

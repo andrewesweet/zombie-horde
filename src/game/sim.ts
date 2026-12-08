@@ -1,4 +1,4 @@
-import { level, medicReturns, offer, synergies, take } from "../core/perks.js";
+import { medicReturns, offer, synergies, take } from "../core/perks.js";
 import type { PerkId } from "../core/perks.js";
 import { forks, road, type Fork } from "../core/road.js";
 import { Clear, Enter, Fight, lastSection, Perk } from "../core/run.js";
@@ -151,8 +151,4 @@ export function step(game: Game, dt: number): void {
   // A boss's points are committed as a Fight before the Clear.
   commit(game);
   if (isDone) clear(game);
-}
-
-export function perkRank(game: Game, id: PerkId): number {
-  return level(game.levels, id);
 }

@@ -73,7 +73,7 @@ const commands: {
   },
 };
 
-export function run(app: App, command: Command): void {
+function run(app: App, command: Command): void {
   const handle = commands[command.type] as (app: App, value: Command) => void;
   handle(app, command);
 }
