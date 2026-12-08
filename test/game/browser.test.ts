@@ -100,6 +100,10 @@ function fakePage() {
       stop: vi.fn(),
     });
   }
+  // A fixed road, so that every run of the test covers the same code.
+  vi.stubGlobal("crypto", {
+    getRandomValues: (values: Uint32Array) => values.fill(7),
+  });
   vi.stubGlobal("AudioContext", AudioContext);
   vi.stubGlobal("document", { createElement: element });
   vi.stubGlobal("addEventListener", listen);

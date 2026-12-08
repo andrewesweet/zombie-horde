@@ -26,7 +26,7 @@ function remember(app: App): void {
 }
 
 function newSeed(): number {
-  return (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 1_000_000;
+  return crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 }
 
 function save(app: App): void {

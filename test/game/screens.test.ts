@@ -286,3 +286,19 @@ it.each([
   game.game.rows = [{ y: 100, used: false, gates: [gate] }];
   expect(words(game)).toEqual(expect.arrayContaining([big, small]));
 });
+
+// Intent: ZOH-7's plan: crates, barrels and burning wrecks are on the road,
+// and the player sees what a crate or a dropped reward gives.
+it("draws crates, barrels, wrecks and drops with what they give", () => {
+  const game = app();
+  key(game, "x");
+  const bare = view(game).road.shapes.length;
+  game.game.wrecks.push({ x: 40, y: 100, width: 80, wait: 0 });
+  game.game.crates.push({ x: 180, y: 200, health: 21.4, reward: "rate" });
+  game.game.barrels.push({ x: 250, y: 200, health: 5 });
+  game.game.drops.push({ x: 90, y: 300, reward: "men" });
+  expect(view(game).road.shapes).toHaveLength(bare + 6);
+  expect(words(game)).toEqual(
+    expect.arrayContaining(["22", "+10% rate", "+1 soldier"]),
+  );
+});
