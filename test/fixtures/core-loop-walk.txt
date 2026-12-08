@@ -1,0 +1,86 @@
+---------------- MODULE sim/t_0_0 -----------------
+STATE_1 == 
+/\ section = 0
+/\ score = 0
+/\ phase = "title"
+/\ squad = 3
+
+
+STATE_2 == 
+/\ section = 1
+/\ score = 0
+/\ phase = "section"
+/\ squad = 3
+
+
+STATE_3 == 
+/\ section = 1
+/\ score = 2
+/\ phase = "pick"
+/\ squad = 4
+
+
+STATE_4 == 
+/\ section = 1
+/\ score = 2
+/\ phase = "road"
+/\ squad = 4
+
+
+STATE_5 == 
+/\ section = 2
+/\ score = 2
+/\ phase = "section"
+/\ squad = 4
+
+
+STATE_6 == 
+/\ section = 2
+/\ score = 2
+/\ phase = "section"
+/\ squad = 5
+
+
+STATE_7 == 
+/\ section = 2
+/\ score = 2
+/\ phase = "pick"
+/\ squad = 5
+
+
+STATE_8 == 
+/\ section = 2
+/\ score = 2
+/\ phase = "road"
+/\ squad = 5
+
+
+STATE_9 == 
+/\ section = 3
+/\ score = 2
+/\ phase = "section"
+/\ squad = 5
+
+
+STATE_10 == 
+/\ section = 3
+/\ score = 2
+/\ phase = "boss"
+/\ squad = 5
+
+
+STATE_11 == 
+/\ section = 3
+/\ score = 2
+/\ phase = "boss"
+/\ squad = 3
+
+
+STATE_12 == 
+/\ section = 3
+/\ score = 2
+/\ phase = "over"
+/\ squad = 0
+
+
+=================================================

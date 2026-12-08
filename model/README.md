@@ -1,0 +1,77 @@
+# The core loop model
+
+`CoreLoop.tla` is one run as phases and events. It is the source of truth for
+what a correct run is. `npm run model` checks its rules with TLC and checks that
+`traces.json` is what the model writes. It needs Java.
+
+```mermaid
+stateDiagram-v2
+  s0: Title screen
+  s1: Driving a section
+  s2: Squad lost
+  s3: Picking a perk
+  s4: Picking a road
+  s5: Fighting a boss
+  s6: Run won
+  [*] --> s0
+  s0 --> s1: you start
+  s1 --> s2: the last soldier falls
+  s1 --> s3: section cleared [other]
+  s3 --> s4: you pick a perk
+  s4 --> s1: you pick a road
+  s1 --> s5: section cleared [3, 6 or 8]
+  s5 --> s2: the last soldier falls
+  s5 --> s3: boss falls [3 or 6]
+  s5 --> s6: last boss falls
+```
+
+Fights that leave the phase unchanged are not drawn.
+
+## Variables and actions
+
+Four variables: `phase`, `section`, `squad` (living soldiers) and `score`.
+
+| Action  | When it happens                                      |
+| ------- | ---------------------------------------------------- |
+| `Enter` | The run starts, or the player picks a road.          |
+| `Fight` | Anything in a section or boss fight short of ending. |
+| `Clear` | The squad survives a section, or a boss falls.       |
+| `Perk`  | The player takes a perk.                             |
+
+## Rules
+
+| Rule                                      | Name in the model                                        |
+| ----------------------------------------- | -------------------------------------------------------- |
+| The squad stays between 0 and the cap.    | `SquadWithinCap`                                         |
+| A run is over exactly when none are left. | `OverExactlyWhenWiped`                                   |
+| Bosses follow sections 3, 6 and the last. | `BossOnlyAfterBossSections`, `BossAfterEveryBossSection` |
+| Picks come only between sections.         | `PicksOnlyBetweenSections`                               |
+| A win comes only after the last boss.     | `WinOnlyAfterLastBoss`                                   |
+| The score never falls.                    | `ScoreNeverFalls`                                        |
+| Every run ends.                           | `EveryRunEnds`                                           |
+
+"Every run ends" assumes that a section or boss fight does not last forever and
+that the player does not wait on a menu forever.
+
+## What was cut
+
+- Positions, steering, time and frame rate: no rule depends on them.
+- Which soldier, their guns and skills: the rules only count soldiers.
+- Gates, hits, deals, grenades, barrels and enemy kinds: all are `Fight`.
+- Which perk and which road: they change no rule.
+- A separate action for beating a boss: it is `Clear`.
+- A separate action for picking a road: it is `Enter`, as is starting.
+- A fairness assumption on `Fight`: runs end without it.
+- Pause, restart and the seed: a restart is a new run.
+
+The `title` and `road` phases stay because the game shows those screens, although
+the rules alone would not need them.
+
+## Traces
+
+`traces.json` is a list of runs. Each run is a list of states, and each state
+names the action that led to it. TLC walks the model 2,000 times with a fixed
+seed, and the script keeps the walks that add a new step, so that every kind of
+step in every section is replayed. The scores and squad sizes in them are
+arbitrary values the model allows, not game balance: the game core must accept
+them as given.
