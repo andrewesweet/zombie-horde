@@ -22,6 +22,30 @@ function isFinished(isRestarted: boolean, restart: Case["restart"]): boolean {
   return isRestarted || restart === "none";
 }
 
+function endFrame(driver: ReturnType<typeof newDriver>, now: number): void {
+  watchStill(driver.app, () => {
+    driver.send({ type: "resize" });
+  });
+  watchStill(driver.app, () => {
+    driver.frame(now);
+  });
+}
+
+function holdEnd(
+  driver: ReturnType<typeof newDriver>,
+  next: () => number,
+  now: number,
+  frame: number,
+  fps: Case["fps"],
+) {
+  const frames = 2 + Math.floor(5 * next());
+  for (let index = 0; index < frames; index += 1) {
+    endFrame(driver, now);
+    now += (frame + index) % 997 === 0 ? 125 : 1000 / fps;
+  }
+  return { frames, now };
+}
+
 function run(input: Case, isSavingEvents: boolean) {
   const next = random(input.seed);
   const check = monitor();
@@ -44,6 +68,9 @@ function run(input: Case, isSavingEvents: boolean) {
   let now = 1000;
   while (frame < 300_000) {
     if (isEnded(driver.app)) {
+      const held = holdEnd(driver, next, now, frame, input.fps);
+      frame += held.frames;
+      now = held.now;
       logs.push([...driver.app.game.log]);
       if (isFinished(isRestarted, input.restart)) break;
       isRestarted = true;

@@ -13,7 +13,36 @@ it("replays an input-driven seeded idle game", () => {
   expect(run.logs).toHaveLength(1);
   expect(run.logs[0]?.at(-1)?.phase).toBe("over");
   expect(run.replay.seeds).toEqual([1]);
+  const endEvents = run.replay.events.slice(-4);
+  expect(endEvents.map((event) => event.kind)).toEqual([
+    "input",
+    "frame",
+    "input",
+    "frame",
+  ]);
+  expect(new Set(endEvents.map((event) => event.tick)).size).toBe(1);
   expect(() => {
     playReplay(run.replay);
   }).not.toThrow();
+});
+
+// Intent: the review requires watching the end screen before restarting as well as before finishing.
+it("holds the end screen before restarting the same road", () => {
+  const run = runCase({ seed: 1, pilot: "idle", fps: 30, restart: "same" });
+  expect(run.logs).toHaveLength(2);
+  const restart = run.replay.events.findIndex(
+    (event) =>
+      event.kind === "input" &&
+      event.input.type === "keydown" &&
+      event.input.key === "r",
+  );
+  expect(restart).toBeGreaterThan(3);
+  const before = run.replay.events.slice(restart - 4, restart);
+  expect(before.map((event) => event.kind)).toEqual([
+    "input",
+    "frame",
+    "input",
+    "frame",
+  ]);
+  expect(new Set(before.map((event) => event.tick)).size).toBe(1);
 });
