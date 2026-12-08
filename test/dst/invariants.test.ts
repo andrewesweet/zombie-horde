@@ -2,12 +2,14 @@ import { expect, it } from "vitest";
 import { road } from "../../src/core/road.js";
 import { moveBoss, summonBoss } from "../../src/game/boss.js";
 import { blast } from "../../src/game/combat.js";
+import { newDriver } from "../../src/game/driver.js";
+import { settings } from "../../src/game/settings.js";
 import { fire } from "../../src/game/squad.js";
 import { field, note } from "../../src/game/state.js";
 import { moveWorld } from "../../src/game/world.js";
 import { addZombie, spawnDue } from "../../src/game/spawn.js";
 import { app } from "../game/support.js";
-import { checkGame, monitor } from "./invariants.js";
+import { checkGame, monitor, watchStill } from "./invariants.js";
 
 // Intent: the approved simulation plan checks squad, cooldown and position.
 it("rejects a duplicate soldier, a negative cooldown and a non-finite position", () => {
@@ -146,6 +148,42 @@ it("rejects non-finite entity coordinates and an out-of-field player", () => {
       checkGame(state);
     }).toThrow("Player is outside the field");
   }
+});
+
+// Intent: the approved simulation plan requires no movement on a still screen.
+it("detects movement on title and pause screens", () => {
+  const driver = newDriver(settings, () => 1, {
+    traceable: false,
+    muted: true,
+    battery: false,
+  });
+  expect(() => {
+    watchStill(driver.app, () => {
+      driver.app.game.x += 1;
+    });
+  }).toThrow("Game moved on a still screen");
+  driver.send({ type: "keydown", key: "Enter" });
+  driver.frame(1000);
+  driver.send({ type: "hide" });
+  expect(driver.app.paused).toBe(true);
+  addZombie(driver.app.game, "spitter", 180, -20);
+  const zombie = driver.app.game.zombies[0];
+  if (!zombie) throw new Error("Missing zombie");
+  expect(() => {
+    watchStill(driver.app, () => {
+      zombie.y += 1;
+    });
+  }).toThrow("Game moved on a still screen");
+  expect(() => {
+    watchStill(driver.app, () => {
+      driver.frame(1100);
+    });
+  }).not.toThrow();
+  expect(() => {
+    watchStill(driver.app, () => {
+      driver.app.game.x += 1;
+    });
+  }).toThrow("Game moved on a still screen");
 });
 
 // Intent: the approved simulation plan requires score never to fall in a run.

@@ -4,7 +4,7 @@ import { digest } from "../../src/game/record.js";
 import type { App } from "../../src/game/app.js";
 import { settings } from "../../src/game/settings.js";
 import type { LogEntry } from "../../src/game/state.js";
-import { monitor } from "./invariants.js";
+import { monitor, watchStill } from "./invariants.js";
 import { newPilot, type Pilot } from "./pilot.js";
 
 interface Case {
@@ -47,13 +47,19 @@ function run(input: Case, isSavingEvents: boolean) {
       logs.push([...driver.app.game.log]);
       if (isFinished(isRestarted, input.restart)) break;
       isRestarted = true;
-      driver.send({
-        type: "keydown",
-        key: input.restart === "same" ? "r" : "n",
+      watchStill(driver.app, () => {
+        driver.send({
+          type: "keydown",
+          key: input.restart === "same" ? "r" : "n",
+        });
       });
     }
-    play(driver, frame);
-    driver.frame(now);
+    watchStill(driver.app, () => {
+      play(driver, frame);
+    });
+    watchStill(driver.app, () => {
+      driver.frame(now);
+    });
     check(driver.app);
     now += frame % 997 === 0 ? 125 : 1000 / input.fps;
     frame += 1;

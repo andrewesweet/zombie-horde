@@ -1,4 +1,5 @@
 import type { App } from "../../src/game/app.js";
+import { isFighting } from "../../src/game/sim.js";
 import { field, type Game } from "../../src/game/state.js";
 
 function checkCooldown(value: number): void {
@@ -57,6 +58,48 @@ export function checkGame(app: App): void {
   checkCooldowns(game);
   checkPlayer(game);
   checkPositions(game);
+}
+
+function positions(game: Game): string {
+  const points = [
+    game.zombies,
+    game.bullets,
+    game.crates,
+    game.barrels,
+    game.wrecks,
+    game.drops,
+    game.marks,
+    game.blasts,
+    game.notes,
+  ];
+  return JSON.stringify({
+    x: game.x,
+    points: points.map((group) => group.map(({ x, y }) => [x, y])),
+    rows: game.rows.map(({ y }) => y),
+    boss: game.boss && [game.boss.x, game.boss.y],
+  });
+}
+
+function isStill(app: App): boolean {
+  return app.paused || !isFighting(app.game);
+}
+
+export function watchStill(app: App, action: () => void): void {
+  if (!isStill(app)) {
+    action();
+    return;
+  }
+  const { game } = app;
+  const phase = game.run.phase;
+  const before = positions(game);
+  action();
+  if (
+    app.game === game &&
+    game.run.phase === phase &&
+    isStill(app) &&
+    positions(game) !== before
+  )
+    throw new Error("Game moved on a still screen");
 }
 
 export function monitor() {
