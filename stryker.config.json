@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "thresholds": { "high": 100, "low": 90, "break": 90 },
+  "incremental": true,
+  "concurrency": 2,
+  "reporters": ["clear-text", "progress"]
+}
