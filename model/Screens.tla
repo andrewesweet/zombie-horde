@@ -7,8 +7,10 @@ Init == /\ screen = "title" /\ seed \in 0..1 /\ tick = 0 /\ held = FALSE
         /\ previous = Snapshot /\ action = "init"
 Start == /\ screen = "title" /\ screen' = "play" /\ action' = "start"
          /\ UNCHANGED <<seed, tick, held>> /\ previous' = Snapshot
-Hold == /\ screen = "play" /\ held' = TRUE /\ action' = "hold"
+Hold == /\ screen = "play" /\ ~held /\ held' = TRUE /\ action' = "hold"
         /\ UNCHANGED <<screen, seed, tick>> /\ previous' = Snapshot
+Release == /\ held /\ held' = FALSE /\ action' = "release"
+           /\ UNCHANGED <<screen, seed, tick>> /\ previous' = Snapshot
 Tick == /\ screen = "play" /\ tick < 2 /\ tick' = tick + 1
         /\ action' = "tick" /\ UNCHANGED <<screen, seed, held>> /\ previous' = Snapshot
 Pause == /\ screen = "play" /\ screen' = "pause" /\ held' = FALSE
@@ -16,14 +18,15 @@ Pause == /\ screen = "play" /\ screen' = "pause" /\ held' = FALSE
 Resume == /\ screen = "pause" /\ screen' = "play" /\ action' = "resume"
           /\ UNCHANGED <<seed, tick, held>> /\ previous' = Snapshot
 Finish == /\ screen = "play" /\ screen' \in {"pick", "end"}
-          /\ action' = "finish" /\ UNCHANGED <<seed, tick, held>> /\ previous' = Snapshot
+          /\ action' = "finish" /\ tick' = (IF tick < 2 THEN tick + 1 ELSE tick)
+          /\ UNCHANGED <<seed, held>> /\ previous' = Snapshot
 Choose == /\ screen \in {"pick", "road"} /\ screen' = IF screen = "pick" THEN "road" ELSE "play"
           /\ action' = "choose" /\ UNCHANGED <<seed, tick, held>> /\ previous' = Snapshot
 Again == /\ screen = "end" /\ screen' = "play" /\ seed' = seed
          /\ action' = "again" /\ UNCHANGED <<tick, held>> /\ previous' = Snapshot
 NewRoad == /\ screen = "end" /\ screen' = "play" /\ seed' \in 0..1
            /\ action' = "new" /\ UNCHANGED <<tick, held>> /\ previous' = Snapshot
-Next == Start \/ Hold \/ Tick \/ Pause \/ Resume \/ Finish \/ Choose \/ Again \/ NewRoad
+Next == Start \/ Hold \/ Release \/ Tick \/ Pause \/ Resume \/ Finish \/ Choose \/ Again \/ NewRoad
 Spec == Init /\ [][Next]_vars
 TypeOK == /\ screen \in {"title", "play", "pause", "pick", "road", "end"}
           /\ seed \in 0..1 /\ tick \in 0..2 /\ held \in BOOLEAN
