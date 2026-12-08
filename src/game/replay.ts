@@ -34,7 +34,7 @@ function apply(
   }
 }
 
-function replayDriver(replay: Replay) {
+function replayDriver(replay: Replay, isSavingEvents = true) {
   let index = 0;
   const driver = newDriver(
     replay.settings,
@@ -45,6 +45,8 @@ function replayDriver(replay: Replay) {
       return seed;
     },
     replay.options,
+    undefined,
+    isSavingEvents,
   );
   return { driver, used: () => index };
 }
@@ -58,7 +60,7 @@ export function rerecord(replay: Replay): Replay {
 }
 
 export function playReplay(replay: Replay): void {
-  const { driver, used } = replayDriver(replay);
+  const { driver, used } = replayDriver(replay, false);
   if (digest(driver.app) !== replay.initial)
     throw new Error("Replay differs at initial state");
   for (const [step, event] of replay.events.entries()) {
