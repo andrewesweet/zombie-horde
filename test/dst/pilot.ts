@@ -1,14 +1,10 @@
 import { pick } from "../../src/core/random.js";
 import { controlBot } from "../../src/game/bot.js";
 import type { newDriver } from "../../src/game/driver.js";
+import { isFighting } from "../../src/game/sim.js";
 
 export type Pilot = "bot" | "idle" | "random" | "masher" | "pauser";
 type Driver = ReturnType<typeof newDriver>;
-
-function isFighting(driver: Driver): boolean {
-  const phase = driver.app.game.run.phase;
-  return phase === "section" || phase === "boss";
-}
 
 function menu(driver: Driver, frame: number): void {
   const phase = driver.app.game.run.phase;
@@ -18,8 +14,16 @@ function menu(driver: Driver, frame: number): void {
   if (frame % 7 === 0) driver.send({ type: "keydown", key: "Enter" });
 }
 
+function pointer(driver: Driver, frame: number, next: () => number): void {
+  if (frame % 113 === 0)
+    driver.send({ type: "down", x: 40 + 200 * next(), y: 300 });
+  if (frame % 113 === 1 || frame % 113 === 2)
+    driver.send({ type: "move", x: 300, y: 300 });
+  if (frame % 113 === 12) driver.send({ type: "up" });
+}
+
 function randomInput(driver: Driver, frame: number, next: () => number): void {
-  if (!isFighting(driver)) return;
+  if (!isFighting(driver.app.game)) return;
   if (frame % 53 === 0) {
     const key = pick(next, ["ArrowLeft", "ArrowRight"]);
     driver.send({ type: "keydown", key });
@@ -28,9 +32,7 @@ function randomInput(driver: Driver, frame: number, next: () => number): void {
     driver.send({ type: "keyup", key: "ArrowLeft" });
     driver.send({ type: "keyup", key: "ArrowRight" });
   }
-  if (frame % 113 !== 0) return;
-  driver.send({ type: "down", x: 40 + 280 * next(), y: 300 });
-  driver.send({ type: "up" });
+  pointer(driver, frame, next);
 }
 
 function isHideFrame(pilot: Pilot, frame: number): boolean {
@@ -51,6 +53,10 @@ function active(
 function pauseCounter(next: () => number) {
   let remaining = 0;
   return (driver: Driver) => {
+    driver.send({ type: "resize" });
+    driver.send({ type: "down", x: 10 + 20 * next(), y: 10 });
+    driver.send({ type: "move", x: 30 + 20 * next(), y: 10 });
+    driver.send({ type: "up" });
     if (remaining === 0) remaining = 2 + Math.floor(5 * next());
     remaining -= 1;
     if (remaining === 0) driver.send({ type: "keydown", key: "Enter" });
@@ -65,10 +71,13 @@ export function newPilot(pilot: Pilot, next: () => number) {
       pause(driver);
       return;
     }
-    if (isHideFrame(pilot, frame) && isFighting(driver)) {
-      driver.send({ type: "keydown", key: "ArrowLeft" });
+    if (isHideFrame(pilot, frame) && isFighting(driver.app.game)) {
       driver.send({ type: "hide" });
       return;
+    }
+    if (isHideFrame(pilot, frame + 1) && isFighting(driver.app.game)) {
+      driver.send({ type: "keydown", key: "ArrowLeft" });
+      driver.send({ type: "down", x: driver.app.game.x, y: 300 });
     }
     active(driver, pilot, frame, next);
   };

@@ -21,14 +21,21 @@ it("holds random steering and keeps a hide paused across frames", () => {
   play(driver, 0);
   expect(driver.app.held.left || driver.app.held.right).toBe(true);
   driver.frame(1020);
+  play(driver, 1);
+  expect(driver.app.game.target).toBeGreaterThan(driver.app.game.x);
   play(driver, 12);
   expect(driver.app.held).toEqual({ left: false, right: false });
+  play(driver, 599);
+  expect(driver.app.held.left).toBe(true);
+  expect(driver.app.drag).toBeDefined();
+  driver.frame(1040);
   play(driver, 600);
   expect(driver.app.paused).toBe(true);
   expect(driver.app.held).toEqual({ left: false, right: false });
+  expect(driver.app.drag).toBeUndefined();
   const stopped = driver.ticks();
   for (let frame = 601; frame <= 602; frame += 1) {
-    driver.frame(1020 + (frame - 600) * 20);
+    driver.frame(1040 + (frame - 600) * 20);
     expect(driver.ticks()).toBe(stopped);
     play(driver, frame);
   }
@@ -38,14 +45,18 @@ it("holds random steering and keeps a hide paused across frames", () => {
       (event) => event.kind === "input" && event.input.type === "down",
     ),
   ).toBe(true);
-  expect(
-    events.some(
-      (event) =>
-        event.kind === "input" &&
-        event.input.type === "hide" &&
-        event.tick === stopped,
-    ),
-  ).toBe(true);
+  const hidden = events.findIndex(
+    (event) => event.kind === "input" && event.input.type === "hide",
+  );
+  expect(hidden).toBeGreaterThan(-1);
+  const pausedInputs = events
+    .slice(hidden + 1)
+    .filter((event) => event.kind === "input");
+  expect(pausedInputs.some((event) => event.input.type === "resize")).toBe(
+    true,
+  );
+  expect(pausedInputs.some((event) => event.input.type === "move")).toBe(true);
+  expect(pausedInputs.every((event) => event.tick === stopped)).toBe(true);
 });
 
 // Intent: the simulation plan includes a pilot that exercises menus.
