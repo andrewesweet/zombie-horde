@@ -1,4 +1,4 @@
-import { random, sample } from "./random.js";
+import { sample, stream } from "./random.js";
 
 export const perkIds = [
   "hollow",
@@ -37,7 +37,7 @@ export function offer(
   count: number,
 ): PerkId[] {
   const open = perkIds.filter((id) => level(levels, id) < maxLevel);
-  return sample(random(31 * seed + 131 * section), open, count);
+  return sample(stream(seed, "perks", section, 0), open, count);
 }
 
 export function take(levels: Levels, id: PerkId, gain: number): Levels {
@@ -53,5 +53,5 @@ export function synergies(levels: Levels): SynergyId[] {
 
 // Medic returns half the section's losses per level, rounded up.
 export function medicReturns(levels: Levels, lost: number): number {
-  return Math.ceil(lost * Math.min(1, 0.5 * level(levels, "medic")));
+  return -Math.floor(-lost * Math.min(1, 0.5 * level(levels, "medic")));
 }

@@ -1,4 +1,5 @@
 import { medicReturns, offer, synergies, take } from "../core/perks.js";
+import { stream } from "../core/random.js";
 import type { PerkId } from "../core/perks.js";
 import { forks, road, type Fork } from "../core/road.js";
 import { Clear, Enter, Fight, lastSection, Perk } from "../core/run.js";
@@ -24,6 +25,7 @@ export function isFighting(game: Game): boolean {
 function startSection(game: Game): void {
   record(game, "Enter", Enter(game.run));
   const { section } = game.run;
+  game.shieldRandom = stream(game.seed, "shield", section, 0);
   game.events = road(game.seed, section, game.fork, game.settings);
   game.next = 0;
   game.clock = 0;
@@ -107,6 +109,7 @@ function clear(game: Game): void {
   record(game, "Clear", { ...next, score: next.score + final });
   game.cues.add("clear");
   if (next.phase === "boss") {
+    game.spawnRandom = stream(game.seed, "boss", next.section, 0);
     summonBoss(game, next.section < lastSection);
     return;
   }

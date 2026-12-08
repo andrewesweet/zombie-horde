@@ -1,11 +1,10 @@
 import { createRenderer } from "../drawing/renderer.js";
-import { newApp, type App } from "../game/app.js";
-import { handle, type Input } from "../game/input.js";
-import { shouldDraw, newPace, stress } from "../game/loop.js";
+import type { App } from "../game/app.js";
+import { newDriver } from "../game/driver.js";
+import type { Input } from "../game/input.js";
+import type { Replay } from "../game/record.js";
 import { fit, options, slowest, toField } from "../game/page.js";
-import type { Scene } from "../game/scene.js";
 import { settings } from "../game/settings.js";
-import { view } from "../game/view.js";
 import { synth } from "../sound/synth.js";
 
 function isRemembered(key: string): boolean {
@@ -29,10 +28,10 @@ function newSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 }
 
-function save(app: App): void {
+function save(app: App, replay: Replay): void {
   app.saveRequested = false;
   const link = document.createElement("a");
-  const blob = new Blob([JSON.stringify(app.game.log)]);
+  const blob = new Blob([JSON.stringify(replay)]);
   link.href = URL.createObjectURL(blob);
   link.download = `run-${String(app.game.seed)}.json`;
   link.click();
@@ -83,25 +82,31 @@ function overlay(parent: HTMLElement) {
 }
 
 export async function start(root: HTMLElement): Promise<void> {
+  if (new URLSearchParams(location.search).has("selfcheck")) {
+    const { selfcheck } = await import("./selfcheck.js");
+    selfcheck(root);
+    return;
+  }
   const query = options(location.search);
-  const app = newApp(settings, newSeed, {
+  const driver = newDriver(settings, newSeed, {
     traceable: query.trace,
     muted: isRemembered("muted"),
     battery: isRemembered("battery"),
   });
+  const { app } = driver;
   const canvas = document.createElement("canvas");
   root.append(canvas);
   const renderer = await createRenderer(canvas);
   const audio = synth();
   const report = query.perf ? overlay(root) : undefined;
-  const pace = newPace();
-  let scene: Scene = view(app);
-
   const send = (input: Input) => {
     if (input.type === "down" || input.type === "keydown") audio.unlock();
-    handle(app, input, scene);
+    driver.send(input);
     remember(app);
-    if (app.saveRequested) save(app);
+    if (!app.saveRequested) return;
+    const build =
+      typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "development";
+    save(app, driver.record(build));
   };
   const resize = () => {
     const size = fit(innerWidth, innerHeight, devicePixelRatio);
@@ -112,11 +117,10 @@ export async function start(root: HTMLElement): Promise<void> {
   };
   const draw = (now: number) => {
     const begun = performance.now();
-    if (query.stress > 0) stress(app.game, query.stress);
-    if (!shouldDraw(app, pace, now)) return;
-    scene = view(app);
-    renderer.draw(scene);
-    audio.sound(app.game.cues, app.muted);
+    if (query.stress > 0) driver.stress(query.stress);
+    if (!driver.frame(now)) return;
+    renderer.draw(driver.scene());
+    audio.sound(driver.cues(), app.muted);
     report?.(performance.now() - begun);
   };
   const tick = (now: number) => {

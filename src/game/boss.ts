@@ -1,3 +1,4 @@
+import { sine } from "../core/arithmetic.js";
 import { balance } from "./balance.js";
 import { tough } from "./combat.js";
 import { expected } from "./director.js";
@@ -45,7 +46,7 @@ function call(game: Game, boss: Boss, haste: number): void {
 export function moveBoss(game: Game, boss: Boss, dt: number): void {
   boss.age += dt;
   if (boss.y < 130) boss.y += 60 * dt;
-  boss.x = field.width / 2 + 70 * Math.sin(0.6 * boss.age);
+  boss.x = field.width / 2 + 70 * sine(0.6 * boss.age);
   const haste = boss.age > 60 ? 0.6 : 1;
   boss.slamWait -= dt;
   boss.callWait -= dt;

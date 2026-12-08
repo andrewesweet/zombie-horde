@@ -1,0 +1,67 @@
+import type { App } from "./app.js";
+import type { Input } from "./input.js";
+import type { Settings } from "./settings.js";
+import type { LogEntry } from "./state.js";
+
+export type RecordedEvent =
+  | {
+      readonly kind: "scheduled";
+      readonly at: number;
+      readonly input: Input;
+      readonly tick: number;
+      readonly digest: string;
+    }
+  | {
+      readonly kind: "stress";
+      readonly count: number;
+      readonly tick: number;
+      readonly digest: string;
+    }
+  | {
+      readonly kind: "frame";
+      readonly now: number;
+      readonly tick: number;
+      readonly digest: string;
+    }
+  | {
+      readonly kind: "input";
+      readonly input: Input;
+      readonly tick: number;
+      readonly digest: string;
+    };
+
+export interface Replay {
+  readonly version: 1;
+  readonly build: string;
+  readonly settings: Settings;
+  readonly options: {
+    readonly traceable: boolean;
+    readonly muted: boolean;
+    readonly battery: boolean;
+  };
+  readonly seeds: readonly number[];
+  readonly initial: string;
+  readonly events: readonly RecordedEvent[];
+  readonly log: readonly LogEntry[];
+}
+
+export function digest(app: App): string {
+  const text = JSON.stringify(app, (key: string, value: unknown) => {
+    if (
+      key === "saveRequested" ||
+      key === "revision" ||
+      typeof value === "function"
+    )
+      return;
+    if (value instanceof Set) return [...(value as Set<unknown>)];
+    return value;
+  });
+  let first = 5381;
+  let second = 0;
+  for (const character of text) {
+    const value = Number(character.codePointAt(0));
+    first = (first * 33 + value) >>> 0;
+    second = (second * 65_599 + value) >>> 0;
+  }
+  return `${first.toString(16).padStart(8, "0")}${second.toString(16).padStart(8, "0")}`;
+}

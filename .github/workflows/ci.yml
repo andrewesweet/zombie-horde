@@ -44,10 +44,38 @@ jobs:
         with:
           path: dist
 
+  replay:
+    name: Replay (${{ matrix.engine }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install browser
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: npx playwright install --with-deps "$ENGINE"
+      - run: npm run build
+      - name: Check fixed replays
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: npm run browser-replays -- "$ENGINE"
+
   deploy:
     name: Deploy play page
     if: github.event_name == 'push'
-    needs: checks
+    needs: [checks, replay]
     runs-on: ubuntu-latest
     permissions:
       pages: write

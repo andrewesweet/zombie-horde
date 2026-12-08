@@ -1,3 +1,5 @@
+import { integerPower, positivePower } from "./arithmetic.js";
+
 // The director reads the squad's firepower and scales what it meets.
 
 export function expectedPower(
@@ -5,7 +7,7 @@ export function expectedPower(
   growth: number,
   section: number,
 ): number {
-  return startPower * growth ** (Math.max(1, section) - 1);
+  return startPower * integerPower(growth, Math.max(1, section) - 1);
 }
 
 export function heat(
@@ -14,7 +16,7 @@ export function heat(
   adapts_pct: number,
 ): number {
   const ratio = Math.min(6, Math.max(0.4, power / expected));
-  return ratio ** ((0.6 * adapts_pct) / 100);
+  return positivePower(ratio, (0.6 * adapts_pct) / 100);
 }
 
 export function toughness(
@@ -22,7 +24,7 @@ export function toughness(
   section: number,
   currentHeat: number,
 ): number {
-  return growth ** (section - 1) * currentHeat;
+  return integerPower(growth, section - 1) * currentHeat;
 }
 
 const forkDensity = { horde: 1.4, supply: 0.8, elite: 1 };

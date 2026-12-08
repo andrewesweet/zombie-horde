@@ -2,9 +2,9 @@ import type { PerkId } from "../core/perks.js";
 import type { Fork } from "../core/road.js";
 import { gateEffect, type Gate } from "../core/gates.js";
 import { enemies } from "./catalog.js";
-import { begin, chooseFork, choosePerk, grenade, step } from "./sim.js";
+import { newDriver } from "./driver.js";
 import type { Settings } from "./settings.js";
-import { field, newGame, type Game, type Wreck } from "./state.js";
+import { field, type Game, type Wreck } from "./state.js";
 
 const half = 28;
 
@@ -115,10 +115,22 @@ interface Pilot {
   readonly steers: boolean;
 }
 
-function drive(game: Game, pilot: Pilot): void {
-  if (!pilot.steers) return;
-  game.target = bestX(game);
-  if (game.zombies.length > 6 || game.boss) grenade(game);
+function drive(driver: ReturnType<typeof newDriver>, pilot: Pilot): void {
+  const { game } = driver.app;
+  if (
+    !pilot.steers ||
+    (game.run.phase !== "section" && game.run.phase !== "boss")
+  )
+    return;
+  driver.send({ type: "down", x: game.x, y: 300 });
+  driver.send({
+    type: "move",
+    x: game.x + (bestX(game) - game.x) / 1.4,
+    y: 300,
+  });
+  driver.send({ type: "up" });
+  if (game.zombies.length > 6 || game.boss)
+    driver.send({ type: "keydown", key: " " });
 }
 
 function preferred<T>(
@@ -138,12 +150,37 @@ function choice<T>(
   return pilot.steers ? preferred(offered, order) : offered[0];
 }
 
-function decide(game: Game, pilot: Pilot): void {
-  begin(game);
-  const perk = choice(pilot, game.perks, wanted);
-  if (perk) choosePerk(game, perk);
-  const fork = choice(pilot, game.forks, forkOrder);
-  if (fork) chooseFork(game, fork);
+function select<T>(
+  driver: ReturnType<typeof newDriver>,
+  offered: readonly T[],
+  picked: T | undefined,
+): void {
+  const index = offered.findIndex((item) => item === picked);
+  if (index === -1) return;
+  for (let move = 0; move < index; move += 1)
+    driver.send({ type: "keydown", key: "ArrowRight" });
+  driver.send({ type: "keydown", key: "Enter" });
+}
+
+function decide(driver: ReturnType<typeof newDriver>, pilot: Pilot): void {
+  const { game } = driver.app;
+  switch (game.run.phase) {
+    case "title": {
+      driver.send({ type: "keydown", key: "Enter" });
+      break;
+    }
+    case "pick": {
+      select(driver, game.perks, choice(pilot, game.perks, wanted));
+      break;
+    }
+    case "road": {
+      select(driver, game.forks, choice(pilot, game.forks, forkOrder));
+      break;
+    }
+    default: {
+      break;
+    }
+  }
 }
 
 function isEnded(game: Game): boolean {
@@ -152,13 +189,17 @@ function isEnded(game: Game): boolean {
 
 // A whole headless run at 60 steps a second.
 export function playBot(seed: number, settings: Settings, pilot: Pilot): Game {
-  const game = newGame(seed, settings);
-  // Thirty minutes of steps: a run that lasts longer is stuck.
+  const driver = newDriver(settings, () => seed, {
+    traceable: false,
+    muted: true,
+    battery: false,
+  });
+  const { game } = driver.app;
+  // Thirty minutes of frames: a run that lasts longer is stuck.
   for (let tick = 0; tick < 108_000 && !isEnded(game); tick += 1) {
-    decide(game, pilot);
-    if (tick % 6 === 0) drive(game, pilot);
-    step(game, 1 / 60);
-    game.cues.clear();
+    decide(driver, pilot);
+    if (tick % 6 === 0) drive(driver, pilot);
+    driver.frame(1000 + tick * (1000 / 60));
   }
   return game;
 }

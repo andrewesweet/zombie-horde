@@ -1,4 +1,5 @@
 import { density } from "../core/director.js";
+import { stream } from "../core/random.js";
 import type {
   GateEvent,
   Hazard,
@@ -24,10 +25,10 @@ export function addZombie(
     y,
     health,
     full: health,
-    speed: enemies[kind].speed * (0.85 + 0.3 * game.random()),
+    speed: enemies[kind].speed * (0.85 + 0.3 * game.spawnRandom()),
     burn: 0,
-    wait: 1 + 2 * game.random(),
-    stopY: 120 + 80 * game.random(),
+    wait: 1 + 2 * game.spawnRandom(),
+    stopY: 120 + 80 * game.spawnRandom(),
   });
 }
 
@@ -102,7 +103,7 @@ function barrels(game: Game, event: SpawnEvent): void {
   }
   const size = count(game, 4 + game.run.section);
   for (let index = 0; index < size; index += 1) {
-    const x = event.x + 90 * (game.random() - 0.5);
+    const x = event.x + 90 * (game.spawnRandom() - 0.5);
     addZombie(game, "walker", x, -40 - 10 * index);
   }
 }
@@ -161,6 +162,7 @@ function spawn(game: Game, event: RoadEvent): void {
 export function spawnDue(game: Game): void {
   let event = game.events[game.next];
   while (event && event.at <= game.clock) {
+    game.spawnRandom = stream(game.seed, "zombie", game.run.section, game.next);
     spawn(game, event);
     game.next += 1;
     event = game.events[game.next];
