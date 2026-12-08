@@ -28,10 +28,13 @@ function apply(
       driver.send(event.input);
       break;
     }
+    default: {
+      throw new Error("Unknown replay event");
+    }
   }
 }
 
-export function playReplay(replay: Replay): void {
+function replayDriver(replay: Replay) {
   let index = 0;
   const driver = newDriver(
     replay.settings,
@@ -43,6 +46,19 @@ export function playReplay(replay: Replay): void {
     },
     replay.options,
   );
+  return { driver, used: () => index };
+}
+
+export function rerecord(replay: Replay): Replay {
+  const { driver, used } = replayDriver(replay);
+  for (const event of replay.events) apply(driver, event);
+  if (used() !== replay.seeds.length)
+    throw new Error("Replay has unused seeds");
+  return driver.record(replay.build);
+}
+
+export function playReplay(replay: Replay): void {
+  const { driver, used } = replayDriver(replay);
   if (digest(driver.app) !== replay.initial)
     throw new Error("Replay differs at initial state");
   for (const [step, event] of replay.events.entries()) {
@@ -51,6 +67,7 @@ export function playReplay(replay: Replay): void {
       throw new Error(`Replay differs at step ${String(step + 1)}`);
     }
   }
-  if (index !== replay.seeds.length) throw new Error("Replay has unused seeds");
+  if (used() !== replay.seeds.length)
+    throw new Error("Replay has unused seeds");
   checkLog(driver.app.game.log, replay.log);
 }

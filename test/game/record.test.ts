@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { newDriver } from "../../src/game/driver.js";
-import { playReplay } from "../../src/game/replay.js";
+import { playReplay, rerecord } from "../../src/game/replay.js";
 import { settings } from "../../src/game/settings.js";
 
 // Intent: the deterministic-runs plan records each outside input and detects divergence.
@@ -31,4 +31,5 @@ it("replays frames and inputs and stops at the first changed digest", () => {
   expect(() => {
     playReplay({ ...saved, events });
   }).toThrow("Replay differs at step 3");
+  expect(rerecord({ ...saved, events })).toEqual(saved);
 });
