@@ -84,5 +84,19 @@ The script also fails if the kept walks miss a step of the approved run.
 
 In a replay, each state's `action`, `squad` and `score` are inputs to the game
 core, and its `phase` and `section` are what the core must produce. That checks
-only the paths in the file. Logs of real game runs need their own TLC check
-against this model.
+only the paths in the file. Logs of real game runs get their own TLC check.
+
+## Checking game logs
+
+The game changes its squad and score only through the core's four functions and
+logs the state after each one. `TraceCheck.tla` reads such logs as data, apart
+from `traces.json`. At each step it first sets `phase`, `section`, `squad` and
+`score` from the log and then requires the logged action, so every part of the
+action becomes a check. A step the model does not allow has no successor, and
+TLC reports a deadlock.
+
+`npm run model` ends by playing 20 seeded bot games, checking their logs, and
+then checking that a copy with its second section skipped is rejected.
+
+`npm run trace -- file.json` checks one saved log. In the browser, open the game
+with `?trace` and use "Save run log" on the end screen.

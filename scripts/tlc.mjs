@@ -39,11 +39,11 @@ async function ensureJar() {
 const { JAVA_HOME } = process.env;
 const java = JAVA_HOME ? path.join(JAVA_HOME, "bin", "java") : "java";
 
-export async function tlc(directory, options) {
+export async function tlc(directory, options, stdio = "inherit") {
   await ensureJar();
   const arguments_ = ["-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC"];
   execFileSync(java, [...arguments_, "-workers", "1", ...options], {
     cwd: directory,
-    stdio: "inherit",
+    stdio,
   });
 }
