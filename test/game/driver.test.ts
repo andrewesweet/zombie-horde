@@ -2,6 +2,26 @@ import { expect, it } from "vitest";
 import { newDriver } from "../../src/game/driver.js";
 import { settings } from "../../src/game/settings.js";
 
+// Intent: the simulation-testing plan checks invariants after every game step.
+it("observes every simulated tick, including multiple ticks in one frame", () => {
+  const ticks: number[] = [];
+  const game = newDriver(
+    settings,
+    () => 123,
+    { traceable: false, muted: false, battery: false },
+    (_app, tick) => {
+      ticks.push(tick);
+    },
+  );
+  game.send({ type: "keydown", key: "Enter" });
+  game.frame(100);
+  game.frame(200);
+  expect(ticks).toEqual([1, 2, 3, 4, 5, 6]);
+  game.send({ type: "hide" });
+  game.frame(300);
+  expect(ticks).toHaveLength(6);
+});
+
 // Intent: the deterministic-runs plan drives input, frames and views together.
 it("starts, advances, pauses on hide and resumes through the shared driver", () => {
   const game = newDriver(settings, () => 123, {

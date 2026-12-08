@@ -43,6 +43,7 @@ function simulate(
   pace: Pace,
   seconds: number,
   beforeStep?: (tick: number) => void,
+  afterStep?: (tick: number) => void,
 ): void {
   pace.owed += Math.min(0.1, seconds);
   while (pace.owed >= stepSeconds - 1e-6) {
@@ -53,6 +54,7 @@ function simulate(
     }
     step(app.game, stepSeconds);
     pace.steps += 1;
+    afterStep?.(pace.steps);
     pace.owed -= stepSeconds;
   }
 }
@@ -63,12 +65,13 @@ export function shouldDraw(
   pace: Pace,
   now: number,
   beforeStep?: (tick: number) => void,
+  afterStep?: (tick: number) => void,
 ): boolean {
   if (!isDue(pace, now, frameCap(app))) return false;
   const seconds = pace.last === 0 ? 0 : (now - pace.last) / 1000;
   pace.last = now;
   const wasMoving = isMoving(app);
-  if (wasMoving) simulate(app, pace, seconds, beforeStep);
+  if (wasMoving) simulate(app, pace, seconds, beforeStep, afterStep);
   // A still title, pick, pause or end screen is drawn once.
   const isNeedsDraw = wasMoving || pace.drawn !== app.revision;
   if (wasMoving && !isMoving(app)) app.revision += 1;

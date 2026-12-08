@@ -1,4 +1,4 @@
-import { newApp } from "./app.js";
+import { newApp, type App } from "./app.js";
 import { handle, type Input } from "./input.js";
 import { newPace, shouldDraw, stress } from "./loop.js";
 import { digest, type RecordedEvent, type Replay } from "./record.js";
@@ -9,6 +9,7 @@ export function newDriver(
   settings: Settings,
   newSeed: () => number,
   options: { traceable: boolean; muted: boolean; battery: boolean },
+  afterStep?: (app: App, tick: number) => void,
 ) {
   const seeds: number[] = [];
   const events: RecordedEvent[] = [];
@@ -78,7 +79,9 @@ export function newDriver(
     },
     frame: (now: number) => {
       dispatch(pace.steps);
-      const isDrawn = shouldDraw(app, pace, now, dispatch);
+      const isDrawn = shouldDraw(app, pace, now, dispatch, (tick) => {
+        afterStep?.(app, tick);
+      });
       if (isDrawn) {
         scene = view(app);
         cues = new Set(app.game.cues);
