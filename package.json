@@ -35,7 +35,6 @@
     "globals": "^17.15.0",
     "jscpd": "^5.4.3",
     "knip": "^5.88.1",
-    "lodash": "^4.17.20",
     "markdownlint-cli": "^0.50.1",
     "prettier": "^3.10.2",
     "typescript": "^6.0.3",
