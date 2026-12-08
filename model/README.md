@@ -102,3 +102,33 @@ then checking that a copy with its second section skipped is rejected.
 browser, open the game with `?trace` and use "Save run log" on the end screen.
 `npm run replay -- file.json` also replays the recorded inputs before checking
 the log.
+
+## The screen flow model
+
+`Screens.tla` describes the title, play, pause, perk, road and end screens.
+`npm run model` checks the screen rules with TLC. The bounds are two seeds and
+three tick values. The model does not describe combat or individual positions.
+The chart hides held-steering changes and ticks that stay on the same screen.
+
+```mermaid
+stateDiagram-v2
+  s0: Title
+  s1: Playing
+  s2: Run ended
+  s3: Pick a perk
+  s4: Paused
+  s5: Pick a road
+  [*] --> s0
+  s0 --> s1: start
+  s1 --> s2: fight ends
+  s1 --> s3: fight ends
+  s1 --> s4: pause or hide
+  s2 --> s1: same road or new road
+  s3 --> s5: choose
+  s4 --> s1: resume
+  s5 --> s1: choose
+```
+
+The model checks that pause and hide start only during play, stopped screens do
+not advance ticks, the same road retains its seed, and pausing releases held
+steering. These model checks do not by themselves check the implementation.
