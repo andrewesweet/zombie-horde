@@ -1,4 +1,4 @@
-import { random, sample } from "./random.js";
+import { sample, stream } from "./random.js";
 
 export const perkIds = [
   "hollow",
@@ -37,7 +37,7 @@ export function offer(
   count: number,
 ): PerkId[] {
   const open = perkIds.filter((id) => level(levels, id) < maxLevel);
-  return sample(random(31 * seed + 131 * section), open, count);
+  return sample(stream(seed, "perks", section, 0), open, count);
 }
 
 export function take(levels: Levels, id: PerkId, gain: number): Levels {

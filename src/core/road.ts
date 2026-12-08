@@ -1,5 +1,5 @@
 import { makeGate, type Gate, type GateKind } from "./gates.js";
-import { pick, random, sample, type Random } from "./random.js";
+import { pick, sample, stream, type Random } from "./random.js";
 
 export type Fork = "horde" | "supply" | "elite";
 export type Hazard =
@@ -104,7 +104,7 @@ export function road(
   fork: Fork | undefined,
   settings: RoadSettings,
 ): RoadEvent[] {
-  const next = random(9973 * seed + 7919 * section + 1);
+  const next = stream(seed, "road", section, 0);
   const kinds = hazards(section, fork);
   const every = fork === "supply" ? 2 : 3;
   const events: RoadEvent[] = [];
@@ -125,6 +125,6 @@ export function road(
 }
 
 export function forks(seed: number, section: number): Fork[] {
-  const next = random(53 * seed + 977 * section);
+  const next = stream(seed, "forks", section, 0);
   return sample(next, ["horde", "supply", "elite"] as const, 2);
 }
