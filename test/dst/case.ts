@@ -1,5 +1,6 @@
 import { random } from "../../src/core/random.js";
 import { newDriver } from "../../src/game/driver.js";
+import { digest } from "../../src/game/record.js";
 import type { App } from "../../src/game/app.js";
 import { settings } from "../../src/game/settings.js";
 import type { LogEntry } from "../../src/game/state.js";
@@ -21,7 +22,7 @@ function isFinished(isRestarted: boolean, restart: Case["restart"]): boolean {
   return isRestarted || restart === "none";
 }
 
-export function runCase(input: Case) {
+function run(input: Case, isSavingEvents: boolean) {
   const next = random(input.seed);
   const check = monitor();
   const play = newPilot(input.pilot, next);
@@ -35,6 +36,7 @@ export function runCase(input: Case) {
     },
     { traceable: true, muted: true, battery: false },
     check,
+    isSavingEvents,
   );
   const logs: LogEntry[][] = [];
   let isRestarted = false;
@@ -57,5 +59,15 @@ export function runCase(input: Case) {
     frame += 1;
   }
   if (!isEnded(driver.app)) throw new Error("Game did not end");
-  return { replay: driver.record("dst"), logs, frames: frame };
+  return { driver, logs, frames: frame };
+}
+
+export function runCase(input: Case) {
+  const { driver, logs, frames } = run(input, true);
+  return { replay: driver.record("dst"), logs, frames };
+}
+
+export function repeatCase(input: Case) {
+  const { driver, logs, frames } = run(input, false);
+  return { finalDigest: digest(driver.app), logs, frames };
 }
