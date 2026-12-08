@@ -1,5 +1,5 @@
 import {
-  cpSync,
+  copyFileSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -9,12 +9,13 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { tlc } from "./tlc.mjs";
-import { coveringTraces, parseTrace } from "./traces.mjs";
+import { coveringTraces, missingSteps, parseTrace } from "./traces.mjs";
 
 const committed = "model/traces.json";
 const work = mkdtempSync(path.join(os.tmpdir(), "core-loop-"));
 try {
-  cpSync("model", work, { recursive: true });
+  for (const name of ["CoreLoop.tla", "CoreLoop.cfg", "Traces.cfg"])
+    copyFileSync(path.join("model", name), path.join(work, name));
   await tlc(work, ["-metadir", "check", "CoreLoop"]);
   const simulate = ["-simulate", "file=walk,num=2000", "-depth", "100"];
   const seeded = ["-seed", "1", "-aril", "0", "-metadir", "walks"];
@@ -26,7 +27,11 @@ try {
       left.localeCompare(right, "en", { numeric: true }),
     )
     .map((name) => parseTrace(readFileSync(path.join(work, name), "utf8")));
-  const traces = `${JSON.stringify(coveringTraces(walks))}\n`;
+  const covering = coveringTraces(walks);
+  const missing = missingSteps(covering);
+  if (missing.length > 0)
+    throw new Error(`The traces miss approved steps: ${missing.join(", ")}`);
+  const traces = `${JSON.stringify(covering)}\n`;
   if (process.argv.includes("--write")) writeFileSync(committed, traces);
   else if (readFileSync(committed, "utf8") !== traces)
     throw new Error(`${committed} is stale: run npm run model -- --write`);
