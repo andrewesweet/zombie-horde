@@ -1,11 +1,10 @@
 import { createRenderer } from "../drawing/renderer.js";
-import { newApp, type App } from "../game/app.js";
-import { handle, type Input } from "../game/input.js";
-import { shouldDraw, newPace, stress } from "../game/loop.js";
+import type { App } from "../game/app.js";
+import { newDriver } from "../game/driver.js";
+import type { Input } from "../game/input.js";
+import { stress } from "../game/loop.js";
 import { fit, options, slowest, toField } from "../game/page.js";
-import type { Scene } from "../game/scene.js";
 import { settings } from "../game/settings.js";
-import { view } from "../game/view.js";
 import { synth } from "../sound/synth.js";
 
 function isRemembered(key: string): boolean {
@@ -84,22 +83,20 @@ function overlay(parent: HTMLElement) {
 
 export async function start(root: HTMLElement): Promise<void> {
   const query = options(location.search);
-  const app = newApp(settings, newSeed, {
+  const driver = newDriver(settings, newSeed, {
     traceable: query.trace,
     muted: isRemembered("muted"),
     battery: isRemembered("battery"),
   });
+  const { app } = driver;
   const canvas = document.createElement("canvas");
   root.append(canvas);
   const renderer = await createRenderer(canvas);
   const audio = synth();
   const report = query.perf ? overlay(root) : undefined;
-  const pace = newPace();
-  let scene: Scene = view(app);
-
   const send = (input: Input) => {
     if (input.type === "down" || input.type === "keydown") audio.unlock();
-    handle(app, input, scene);
+    driver.send(input);
     remember(app);
     if (app.saveRequested) save(app);
   };
@@ -113,9 +110,8 @@ export async function start(root: HTMLElement): Promise<void> {
   const draw = (now: number) => {
     const begun = performance.now();
     if (query.stress > 0) stress(app.game, query.stress);
-    if (!shouldDraw(app, pace, now)) return;
-    scene = view(app);
-    renderer.draw(scene);
+    if (!driver.frame(now)) return;
+    renderer.draw(driver.scene());
     audio.sound(app.game.cues, app.muted);
     report?.(performance.now() - begun);
   };
