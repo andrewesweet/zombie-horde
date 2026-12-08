@@ -10,7 +10,9 @@ export function newDriver(
   newSeed: () => number,
   options: { traceable: boolean; muted: boolean; battery: boolean },
   afterStep?: (app: App, tick: number) => void,
+  isSavingEvents = true,
 ) {
+  const isRecording = options.traceable && isSavingEvents;
   const seeds: number[] = [];
   const events: RecordedEvent[] = [];
   const app = newApp(
@@ -40,7 +42,7 @@ export function newDriver(
     ticks: () => pace.steps,
     send: (input: Input) => {
       handle(app, input, scene);
-      if (options.traceable)
+      if (isRecording)
         events.push({
           kind: "input",
           input,
@@ -58,7 +60,7 @@ export function newDriver(
           "Scheduled inputs must be in tick order and not in the past",
         );
       pending.push({ tick: at, input });
-      if (options.traceable)
+      if (isRecording)
         events.push({
           kind: "scheduled",
           at,
@@ -69,7 +71,7 @@ export function newDriver(
     },
     stress: (count: number) => {
       stress(app.game, count);
-      if (options.traceable)
+      if (isRecording)
         events.push({
           kind: "stress",
           count,
@@ -87,7 +89,7 @@ export function newDriver(
         cues = new Set(app.game.cues);
         app.game.cues.clear();
       }
-      if (options.traceable)
+      if (isRecording)
         events.push({
           kind: "frame",
           now,
@@ -96,15 +98,18 @@ export function newDriver(
         });
       return isDrawn;
     },
-    record: (build: string): Replay => ({
-      version: 1,
-      build,
-      settings,
-      options,
-      seeds: [...seeds],
-      initial,
-      events: [...events],
-      log: [...app.game.log],
-    }),
+    record: (build: string): Replay => {
+      if (!isSavingEvents) throw new Error("Event recording is disabled");
+      return {
+        version: 1,
+        build,
+        settings,
+        options,
+        seeds: [...seeds],
+        initial,
+        events: [...events],
+        log: [...app.game.log],
+      };
+    },
   };
 }
