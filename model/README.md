@@ -2,7 +2,8 @@
 
 `CoreLoop.tla` is one run as phases and events. It is the source of truth for
 what a correct run is. `npm run model` checks its rules with TLC and checks that
-`traces.json` is what the model writes. It needs Java.
+`traces.json` is what the model writes. It needs Java, taken from `JAVA_HOME`
+when that is set and from `PATH` otherwise.
 
 ```mermaid
 stateDiagram-v2
@@ -48,7 +49,11 @@ Four variables: `phase`, `section`, `squad` (living soldiers) and `score`.
 | Picks come only between sections.         | `PicksOnlyBetweenSections`                               |
 | A win comes only after the last boss.     | `WinOnlyAfterLastBoss`                                   |
 | The score never falls.                    | `ScoreNeverFalls`                                        |
+| Sections are visited one at a time.       | `SectionsOneAtATime`                                     |
+| Screens and fights follow in order.       | `PhasesInOrder`                                          |
 | Every run ends.                           | `EveryRunEnds`                                           |
+
+TLC checks every state with scores up to 20, the largest the traces replay.
 
 "Every run ends" assumes that a section or boss fight does not last forever and
 that the player does not wait on a menu forever.
@@ -75,3 +80,9 @@ seed, and the script keeps the walks that add a new step, so that every kind of
 step in every section is replayed. The scores and squad sizes in them are
 arbitrary values the model allows, not game balance: the game core must accept
 them as given.
+The script also fails if the kept walks miss a step of the approved run.
+
+In a replay, each state's `action`, `squad` and `score` are inputs to the game
+core, and its `phase` and `section` are what the core must produce. That checks
+only the paths in the file. Logs of real game runs need their own TLC check
+against this model.

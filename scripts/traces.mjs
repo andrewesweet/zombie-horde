@@ -35,6 +35,39 @@ function stepKeys(trace) {
     );
 }
 
+// The approved run: eight sections, a boss after 3, 6 and 8, then a perk and a
+// road pick between sections. Written apart from the model, so that a model
+// that loses a path cannot also drop it from this list.
+const last = 8;
+const bossSections = new Set([3, 6, last]);
+
+function fightSteps(phase, next, section) {
+  return [
+    `Fight ${phase}>${phase} ${section}`,
+    `Fight ${phase}>over ${section}`,
+    `Clear ${phase}>${next} ${section}`,
+  ];
+}
+
+function sectionSteps(section) {
+  const from = section === 1 ? "title" : "road";
+  const after = section === last ? "win" : "pick";
+  const hasBoss = bossSections.has(section);
+  return [
+    `Enter ${from}>section ${section}`,
+    ...fightSteps("section", hasBoss ? "boss" : after, section),
+    ...(hasBoss ? fightSteps("boss", after, section) : []),
+    ...(section === last ? [] : [`Perk pick>road ${section}`]),
+  ];
+}
+
+export function missingSteps(traces) {
+  const seen = new Set(traces.flatMap((trace) => stepKeys(trace)));
+  return Array.from({ length: last }, (_, index) => sectionSteps(index + 1))
+    .flat()
+    .filter((step) => !seen.has(step));
+}
+
 // Greedy cover: keep the trace that adds the most unseen steps until none does.
 export function coveringTraces(traces) {
   const seen = new Set();

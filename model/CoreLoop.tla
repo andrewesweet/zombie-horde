@@ -83,6 +83,21 @@ WinOnlyAfterLastBoss ==
 
 ScoreNeverFalls == [][score' >= score]_vars
 
+(* The approved order, written out apart from the actions above. *)
+SectionsOneAtATime ==
+    [][section' = IF phase \in {"title", "road"} /\ phase' = "section"
+                  THEN section + 1 ELSE section]_vars
+
+MayFollow ==
+    CASE phase \in {"title", "road"} -> {"section"}
+      [] phase = "section" ->
+             {"over", IF section \in {3, 6, Last} THEN "boss" ELSE "pick"}
+      [] phase = "boss" -> {"over", IF section = Last THEN "win" ELSE "pick"}
+      [] phase = "pick" -> {"road"}
+      [] OTHER -> {}
+
+PhasesInOrder == [][phase' /= phase => phase' \in MayFollow]_vars
+
 EveryRunEnds == <>[]Ended
 
 =============================================================================
