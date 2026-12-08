@@ -1,6 +1,10 @@
 import { expect, it } from "vitest";
 import { road } from "../../src/core/road.js";
-import { summonBoss } from "../../src/game/boss.js";
+import { moveBoss, summonBoss } from "../../src/game/boss.js";
+import { blast } from "../../src/game/combat.js";
+import { fire } from "../../src/game/squad.js";
+import { field, note } from "../../src/game/state.js";
+import { moveWorld } from "../../src/game/world.js";
 import { addZombie, spawnDue } from "../../src/game/spawn.js";
 import { app } from "../game/support.js";
 import { checkGame, monitor } from "./invariants.js";
@@ -68,6 +72,80 @@ it("rejects negative cooldowns for soldiers, enemies and the boss", () => {
   expect(() => {
     checkGame(state);
   }).toThrow("Cooldown is negative or not finite");
+});
+
+function positionedGame() {
+  const state = app();
+  const { game } = state;
+  game.events = road(1, 2, undefined, game.settings);
+  game.clock = game.settings.sectionLength_s;
+  spawnDue(game);
+  summonBoss(game, true);
+  if (!game.boss || !game.crates[0]) throw new Error("Missing boss or crate");
+  game.boss.slamWait = 0;
+  moveBoss(game, game.boss, 1 / 60);
+  game.crates[0].health = 0;
+  moveWorld(game, 1 / 60);
+  game.next = 0;
+  spawnDue(game);
+  fire(game, 1 / 60);
+  blast(game, { x: 100, y: 100 }, 1, 0);
+  note(game, { x: 100, y: 100 }, "test", "white");
+  return { state, boss: game.boss };
+}
+
+// Intent: the approved position decision preserves off-field spawns but checks finite positions and player bounds.
+it("rejects non-finite entity coordinates and an out-of-field player", () => {
+  const { state, boss } = positionedGame();
+  const { game } = state;
+  for (const group of [
+    game.zombies,
+    game.bullets,
+    game.wrecks,
+    game.crates,
+    game.barrels,
+    game.drops,
+    game.marks,
+    game.blasts,
+    game.notes,
+  ])
+    expect(group.length).toBeGreaterThan(0);
+  const objects = [
+    ...game.zombies,
+    ...game.bullets,
+    ...game.wrecks,
+    ...game.crates,
+    ...game.barrels,
+    ...game.drops,
+    ...game.marks,
+    ...game.blasts,
+    ...game.notes,
+    boss,
+  ];
+  expect(objects.length).toBeGreaterThan(0);
+  for (const object of objects) {
+    for (const axis of ["x", "y"] as const) {
+      const previous = object[axis];
+      object[axis] = NaN;
+      expect(() => {
+        checkGame(state);
+      }).toThrow("Entity position is not finite");
+      object[axis] = previous;
+    }
+  }
+  const row = game.rows[0];
+  if (!row) throw new Error("Missing gate row");
+  row.y = Infinity;
+  expect(() => {
+    checkGame(state);
+  }).toThrow("Entity position is not finite");
+  row.y = -34;
+  for (const x of [field.left - 1, field.right + 1]) {
+    game.x = x;
+    expect(() => {
+      checkGame(state);
+    }).toThrow("Player is outside the field");
+  }
 });
 
 // Intent: the approved simulation plan requires score never to fall in a run.

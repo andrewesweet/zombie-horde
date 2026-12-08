@@ -1,5 +1,5 @@
 import type { App } from "../../src/game/app.js";
-import type { Game } from "../../src/game/state.js";
+import { field, type Game } from "../../src/game/state.js";
 
 function checkCooldown(value: number): void {
   if (!Number.isFinite(value) || value < 0)
@@ -15,6 +15,38 @@ function checkCooldowns(game: Game): void {
   checkCooldown(game.boss.callWait);
 }
 
+function checkPoint(object: { x: number; y: number }): void {
+  if (!Number.isFinite(object.x) || !Number.isFinite(object.y))
+    throw new TypeError("Entity position is not finite");
+}
+
+function checkPositions(game: Game): void {
+  const objects = [
+    ...game.zombies,
+    ...game.bullets,
+    ...game.crates,
+    ...game.barrels,
+    ...game.wrecks,
+    ...game.drops,
+    ...game.marks,
+    ...game.blasts,
+    ...game.notes,
+    ...(game.boss ? [game.boss] : []),
+  ];
+  for (const object of objects) checkPoint(object);
+  for (const row of game.rows) {
+    if (!Number.isFinite(row.y))
+      throw new TypeError("Entity position is not finite");
+  }
+}
+
+function checkPlayer(game: Game): void {
+  if (!Number.isFinite(game.x) || !Number.isFinite(game.target))
+    throw new TypeError("Player position is not finite");
+  if (game.x < field.left || game.x > field.right)
+    throw new Error("Player is outside the field");
+}
+
 export function checkGame(app: App): void {
   const { game } = app;
   const names = game.squad.map((member) => member.name);
@@ -23,8 +55,8 @@ export function checkGame(app: App): void {
   if (game.grenadeWait < 0) throw new Error("Grenade cooldown is negative");
   checkCooldown(game.grenadeWait);
   checkCooldowns(game);
-  if (!Number.isFinite(game.x) || !Number.isFinite(game.target))
-    throw new TypeError("Player position is not finite");
+  checkPlayer(game);
+  checkPositions(game);
 }
 
 export function monitor() {
