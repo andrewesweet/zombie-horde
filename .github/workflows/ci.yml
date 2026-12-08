@@ -63,6 +63,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4
+        with:
+          fail-on-scopes: runtime, development, unknown
 
   title:
     name: Conventional title
