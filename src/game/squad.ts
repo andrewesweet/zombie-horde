@@ -1,3 +1,4 @@
+import { cosine, sine } from "../core/arithmetic.js";
 import { recruit } from "../core/gates.js";
 import { level } from "../core/perks.js";
 import { squadCap } from "../core/run.js";
@@ -180,8 +181,8 @@ function shoot(
     ...base,
     x: from.x,
     y: from.y - soldierRadius,
-    vx: 620 * Math.sin(angle),
-    vy: -620 * Math.cos(angle),
+    vx: 620 * sine(angle),
+    vy: -620 * cosine(angle),
   });
 }
 

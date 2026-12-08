@@ -31,6 +31,33 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/core/**/*.ts", "src/game/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "MemberExpression[object.name='Math']:not([property.name=/^(abs|floor|round|min|max|sqrt|PI)$/])",
+          message: "Simulation maths must be engine-independent.",
+        },
+        {
+          selector:
+            "BinaryExpression[operator='**'], AssignmentExpression[operator='**=']",
+          message: "Simulation powers must use deterministic arithmetic.",
+        },
+        {
+          selector: "Identifier[name='Date']",
+          message: "Record time outside the simulation.",
+        },
+        {
+          selector:
+            "MemberExpression[object.name='performance'][property.name='now']",
+          message: "Record time outside the simulation.",
+        },
+      ],
+    },
+  },
+  {
     files: ["**/*.js", "**/*.mjs", "**/*.cjs"],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },

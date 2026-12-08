@@ -74,7 +74,7 @@ function things(layer: Layer, game: Game): void {
   }
   for (const crate of game.crates) {
     box(layer, crate.x, crate.y, 34, 30, "#6b4a2b");
-    text(layer, String(Math.ceil(crate.health)), crate.x, crate.y, 12);
+    text(layer, String(-Math.floor(-crate.health)), crate.x, crate.y, 12);
     text(layer, rewardText[crate.reward], crate.x, crate.y - 22, 9, "#ffd9a0");
   }
   for (const barrel of game.barrels) {

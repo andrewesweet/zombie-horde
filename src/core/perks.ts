@@ -53,5 +53,5 @@ export function synergies(levels: Levels): SynergyId[] {
 
 // Medic returns half the section's losses per level, rounded up.
 export function medicReturns(levels: Levels, lost: number): number {
-  return Math.ceil(lost * Math.min(1, 0.5 * level(levels, "medic")));
+  return -Math.floor(-lost * Math.min(1, 0.5 * level(levels, "medic")));
 }

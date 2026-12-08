@@ -1,12 +1,22 @@
 export type Random = () => number;
 
+function multiply(left: number, right: number): number {
+  const low = (left & 65_535) * (right & 65_535);
+  const high =
+    (left >>> 16) * (right & 65_535) + (left & 65_535) * (right >>> 16);
+  const value = low + (high << 16);
+  return (
+    value - 4_294_967_296 * Math.floor((value + 2_147_483_648) / 4_294_967_296)
+  );
+}
+
 // Mulberry32: small, seeded and the same on every browser.
 export function random(seed: number): Random {
-  let state = Math.trunc(seed);
+  let state = seed - (seed % 1);
   return () => {
-    state = Math.imul(state + 1_831_565_813, 1);
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed);
+    state = multiply(state + 1_831_565_813, 1);
+    let mixed = multiply(state ^ (state >>> 15), 1 | state);
+    mixed ^= mixed + multiply(mixed ^ (mixed >>> 7), 61 | mixed);
     return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296;
   };
 }
@@ -17,12 +27,12 @@ export function stream(
   section: number,
   event: number,
 ): Random {
-  let hash = Math.trunc(seed);
+  let hash = seed - (seed % 1);
   for (const character of purpose) {
-    hash = Math.imul(hash ^ Number(character.codePointAt(0)), 16_777_619);
+    hash = multiply(hash ^ Number(character.codePointAt(0)), 16_777_619);
   }
-  hash = Math.imul(hash ^ section, 16_777_619);
-  return random(Math.imul(hash ^ event, 16_777_619));
+  hash = multiply(hash ^ section, 16_777_619);
+  return random(multiply(hash ^ event, 16_777_619));
 }
 
 export function pick<T>(next: Random, items: readonly T[]): T {
