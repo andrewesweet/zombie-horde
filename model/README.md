@@ -98,5 +98,7 @@ TLC reports a deadlock.
 `npm run model` ends by playing 20 seeded bot games, checking their logs, and
 then checking that a copy with its second section skipped is rejected.
 
-`npm run trace -- file.json` checks one saved log. In the browser, open the game
-with `?trace` and use "Save run log" on the end screen.
+`npm run trace -- file.json` checks a saved log or the log in a replay. In the
+browser, open the game with `?trace` and use "Save run log" on the end screen.
+`npm run replay -- file.json` also replays the recorded inputs before checking
+the log.

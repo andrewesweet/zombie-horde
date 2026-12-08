@@ -2,7 +2,7 @@ import { createRenderer } from "../drawing/renderer.js";
 import type { App } from "../game/app.js";
 import { newDriver } from "../game/driver.js";
 import type { Input } from "../game/input.js";
-import { stress } from "../game/loop.js";
+import type { Replay } from "../game/record.js";
 import { fit, options, slowest, toField } from "../game/page.js";
 import { settings } from "../game/settings.js";
 import { synth } from "../sound/synth.js";
@@ -28,10 +28,10 @@ function newSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 }
 
-function save(app: App): void {
+function save(app: App, replay: Replay): void {
   app.saveRequested = false;
   const link = document.createElement("a");
-  const blob = new Blob([JSON.stringify(app.game.log)]);
+  const blob = new Blob([JSON.stringify(replay)]);
   link.href = URL.createObjectURL(blob);
   link.download = `run-${String(app.game.seed)}.json`;
   link.click();
@@ -98,7 +98,10 @@ export async function start(root: HTMLElement): Promise<void> {
     if (input.type === "down" || input.type === "keydown") audio.unlock();
     driver.send(input);
     remember(app);
-    if (app.saveRequested) save(app);
+    if (!app.saveRequested) return;
+    const build =
+      typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "development";
+    save(app, driver.record(build));
   };
   const resize = () => {
     const size = fit(innerWidth, innerHeight, devicePixelRatio);
@@ -109,10 +112,10 @@ export async function start(root: HTMLElement): Promise<void> {
   };
   const draw = (now: number) => {
     const begun = performance.now();
-    if (query.stress > 0) stress(app.game, query.stress);
+    if (query.stress > 0) driver.stress(query.stress);
     if (!driver.frame(now)) return;
     renderer.draw(driver.scene());
-    audio.sound(app.game.cues, app.muted);
+    audio.sound(driver.cues(), app.muted);
     report?.(performance.now() - begun);
   };
   const tick = (now: number) => {

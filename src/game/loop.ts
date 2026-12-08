@@ -11,10 +11,11 @@ interface Pace {
   last: number;
   owed: number;
   drawn: number;
+  steps: number;
 }
 
 export function newPace(): Pace {
-  return { due: 0, last: 0, owed: 0, drawn: -1 };
+  return { due: 0, last: 0, owed: 0, drawn: -1, steps: 0 };
 }
 
 export function frameCap(app: App): number {
@@ -41,6 +42,7 @@ function simulate(app: App, pace: Pace, seconds: number): void {
   pace.owed += Math.min(0.1, seconds);
   while (pace.owed >= stepSeconds - 1e-6) {
     step(app.game, stepSeconds);
+    pace.steps += 1;
     pace.owed -= stepSeconds;
   }
 }

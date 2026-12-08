@@ -1,6 +1,7 @@
 import { newApp } from "./app.js";
 import { handle, type Input } from "./input.js";
-import { newPace, shouldDraw } from "./loop.js";
+import { newPace, shouldDraw, stress } from "./loop.js";
+import { digest, type RecordedEvent, type Replay } from "./record.js";
 import type { Settings } from "./settings.js";
 import { view } from "./view.js";
 
@@ -9,19 +10,71 @@ export function newDriver(
   newSeed: () => number,
   options: { traceable: boolean; muted: boolean; battery: boolean },
 ) {
-  const app = newApp(settings, newSeed, options);
+  const seeds: number[] = [];
+  const events: RecordedEvent[] = [];
+  const app = newApp(
+    settings,
+    () => {
+      const seed = newSeed();
+      seeds.push(seed);
+      return seed;
+    },
+    options,
+  );
+  const initial = options.traceable ? digest(app) : "";
   const pace = newPace();
   let scene = view(app);
+  let cues = new Set(app.game.cues);
   return {
     app,
     scene: () => scene,
+    cues: () => cues,
+    ticks: () => pace.steps,
     send: (input: Input) => {
       handle(app, input, scene);
+      if (options.traceable)
+        events.push({
+          kind: "input",
+          input,
+          tick: pace.steps,
+          digest: digest(app),
+        });
+    },
+    stress: (count: number) => {
+      stress(app.game, count);
+      if (options.traceable)
+        events.push({
+          kind: "stress",
+          count,
+          tick: pace.steps,
+          digest: digest(app),
+        });
     },
     frame: (now: number) => {
-      if (!shouldDraw(app, pace, now)) return false;
-      scene = view(app);
-      return true;
+      const isDrawn = shouldDraw(app, pace, now);
+      if (isDrawn) {
+        scene = view(app);
+        cues = new Set(app.game.cues);
+        app.game.cues.clear();
+      }
+      if (options.traceable)
+        events.push({
+          kind: "frame",
+          now,
+          tick: pace.steps,
+          digest: digest(app),
+        });
+      return isDrawn;
     },
+    record: (build: string): Replay => ({
+      version: 1,
+      build,
+      settings,
+      options,
+      seeds: [...seeds],
+      initial,
+      events: [...events],
+      log: [...app.game.log],
+    }),
   };
 }

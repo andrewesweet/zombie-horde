@@ -1,0 +1,23 @@
+import { readFileSync } from "node:fs";
+import { runnerImport } from "vite";
+import { checkLogs } from "./trace-check.mjs";
+
+const file = process.argv[2];
+if (!file) throw new Error("Usage: npm run replay -- run.json");
+const replay = JSON.parse(readFileSync(file, "utf8"));
+if (
+  replay.version !== 1 ||
+  !Array.isArray(replay.events) ||
+  !Array.isArray(replay.seeds) ||
+  !Array.isArray(replay.log)
+) {
+  throw new Error("Invalid replay file");
+}
+const { module } = await runnerImport("/src/game/replay.ts", {
+  configFile: false,
+});
+module.playReplay(replay);
+await checkLogs([replay.log]);
+console.log(
+  `${file}: ${String(replay.events.length)} steps match and the run log is allowed.`,
+);

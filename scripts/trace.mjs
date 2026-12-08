@@ -13,7 +13,8 @@ async function load(file) {
 
 const saved = process.argv[2];
 if (saved) {
-  await checkLogs([JSON.parse(readFileSync(saved, "utf8"))]);
+  const value = JSON.parse(readFileSync(saved, "utf8"));
+  await checkLogs([Array.isArray(value) ? value : value.log]);
   console.log(`${saved} is a run the model allows.`);
 } else {
   const { playBot } = await load("/src/game/bot.ts");
