@@ -25,6 +25,7 @@ function again(app: App, isSameRoad: boolean): void {
   const seed = isSameRoad ? app.game.seed : app.newSeed();
   app.game = newGame(seed, app.settings);
   app.copyStatus = "";
+  app.copyRequested = false;
   begin(app.game);
 }
 

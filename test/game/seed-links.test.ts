@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { expect, it } from "vitest";
-import { newDriver } from "../../src/game/driver.js";
+import { newApp } from "../../src/game/app.js";
+import { handle } from "../../src/game/input.js";
 import { seedFromLink, seedLink } from "../../src/game/page.js";
 import { settings } from "../../src/game/settings.js";
 import { view } from "../../src/game/view.js";
@@ -44,45 +45,23 @@ it("warns about another build but still opens its seed", () => {
   expect(seedFromLink("", "current")).toEqual({ seed: undefined, notice: "" });
 });
 
-it("shows the linked seed, starts it and handles the end-screen copy button", () => {
-  const linked = seedFromLink("?seed=4294967295&build=current", "current");
-  const driver = newDriver(settings, () => linked.seed ?? 1, {
+it("draws a seed notice and handles the end-screen copy command", () => {
+  const app = newApp(settings, () => 42, {
     traceable: false,
     muted: false,
     battery: false,
   });
-  expect(
-    driver
-      .scene()
-      .over.labels.some(({ text }) => text.includes("seed 4294967295")),
-  ).toBe(true);
-  driver.send({ type: "keydown", key: "Enter" });
-  expect(driver.app.game.seed).toBe(4_294_967_295);
-  driver.app.game.run = { ...driver.app.game.run, phase: "over", squad: 0 };
-  const scene = view(driver.app);
-  expect(scene.over.labels.map(({ text }) => text)).toContain("Copy seed link");
-  driver.frame(100);
-  driver.send({ type: "down", x: 180, y: 550 });
-  expect(driver.app.copyRequested).toBe(true);
-  driver.app.copyStatus = "Seed link copied";
-  driver.send({ type: "keydown", key: "r" });
-  expect(driver.app.copyStatus).toBe("");
-});
-
-it.each([
-  ["?seed=42&build=old", "Different build: this run may differ", 42],
-  ["?seed=bad", "Invalid seed ignored", 123],
-])("shows a link notice before starting with %s", (query, notice, seed) => {
-  const linked = seedFromLink(query, "current");
-  const driver = newDriver(settings, () => linked.seed ?? 123, {
-    traceable: false,
-    muted: false,
-    battery: false,
-  });
-  driver.app.linkNotice = linked.notice;
-  expect(view(driver.app).over.labels.map(({ text }) => text)).toContain(
-    notice,
+  app.linkNotice = "Different build: this run may differ";
+  expect(view(app).over.labels.map(({ text }) => text)).toContain(
+    app.linkNotice,
   );
-  driver.send({ type: "keydown", key: "Enter" });
-  expect(driver.app.game.seed).toBe(seed);
+  app.game.run = { ...app.game.run, phase: "over", squad: 0 };
+  const scene = view(app);
+  expect(scene.over.labels.map(({ text }) => text)).toContain("Copy seed link");
+  handle(app, { type: "down", x: 180, y: 550 }, scene);
+  expect(app.copyRequested).toBe(true);
+  app.copyStatus = "Seed link copied";
+  handle(app, { type: "keydown", key: "r" }, scene);
+  expect(app.copyStatus).toBe("");
+  expect(app.copyRequested).toBe(false);
 });

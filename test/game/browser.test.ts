@@ -2,7 +2,13 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 // Intent: the thin adapters: a tap starts and draws, mute is remembered,
 // hiding pauses, sprites are pooled, sounds are synthesized.
-const made = { sprites: 0, texts: 0, renders: 0, tones: 0 };
+const made: {
+  sprites: number;
+  texts: number;
+  renders: number;
+  tones: number;
+  labels: { text: string; visible: boolean }[];
+} = { sprites: 0, texts: 0, renders: 0, tones: 0, labels: [] };
 
 vi.mock("pixi.js", () => {
   class Node {
@@ -30,6 +36,7 @@ vi.mock("pixi.js", () => {
     constructor() {
       super();
       made.texts += 1;
+      made.labels.push(this);
     }
   }
   class Graphics {
@@ -143,12 +150,24 @@ function fakePage() {
 }
 
 beforeEach(() => {
-  Object.assign(made, { sprites: 0, texts: 0, renders: 0, tones: 0 });
+  Object.assign(made, {
+    sprites: 0,
+    texts: 0,
+    renders: 0,
+    tones: 0,
+    labels: [],
+  });
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+
+function words(): string[] {
+  return made.labels
+    .filter((label) => label.visible)
+    .map((label) => label.text);
+}
 
 function tap(page: ReturnType<typeof fakePage>, x: number, y: number) {
   page.emit("pointerdown", { clientX: x, clientY: y, pointerId: 1 });
@@ -205,4 +224,53 @@ it("saves the run's log from the end screen and remembers mute", async () => {
   }
   expect(page.downloads[0]).toMatch(/^run-\d+\.json$/);
   expect(made.tones).toBe(0);
+}, 60_000);
+
+// Intent: approved seed links open once, warn for old builds, and copy on touch release.
+it("opens a linked seed, copies it, and uses a fresh seed for a new road", async () => {
+  const page = fakePage();
+  vi.stubGlobal("location", {
+    search: "?seed=42&build=old",
+    href: "https://example.com/game/?seed=42&build=old",
+  });
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  const { start } = await import("../../src/browser/start.js");
+  await start(page.root);
+  page.refresh();
+
+  expect(words()).toContain("Different build: this run may differ");
+  expect(words().some((text) => text.includes("seed 42"))).toBe(true);
+  tap(page, 180, 460);
+  const reachEnd = () => {
+    for (let count = 0; count < 20_000; count += 1) {
+      page.refresh();
+      if (words().includes("Copy seed link")) return;
+      if (count % 500 === 499)
+        page.emit("keydown", { key: "Enter", repeat: false });
+    }
+    throw new Error("Run did not reach the end screen");
+  };
+  reachEnd();
+  expect(words()).toContain("42");
+  page.emit("pointerdown", { clientX: 180, clientY: 550, pointerId: 1 });
+  expect(writeText).not.toHaveBeenCalled();
+  page.emit("pointercancel");
+  expect(writeText).not.toHaveBeenCalled();
+  page.emit("pointerdown", { clientX: 180, clientY: 550, pointerId: 2 });
+  page.emit("pointerup");
+  await Promise.resolve();
+  page.refresh();
+  expect(writeText).toHaveBeenCalledWith(
+    "https://example.com/game/?seed=42&build=development",
+  );
+  expect(words()).toContain("Seed link copied");
+  writeText.mockRejectedValueOnce(new Error("Clipboard refused"));
+  tap(page, 180, 550);
+  await Promise.resolve();
+  page.refresh();
+  expect(words()).toContain("Could not copy seed link");
+  page.emit("keydown", { key: "n", repeat: false });
+  reachEnd();
+  expect(words()).toContain("7");
 }, 60_000);

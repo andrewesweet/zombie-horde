@@ -61,7 +61,21 @@ async function copySeedLink(app: App, build: string): Promise<void> {
   app.revision += 1;
 }
 
-function listen(canvas: HTMLCanvasElement, send: (input: Input) => void): void {
+function finishCopy(
+  app: App,
+  input: Input,
+  isCancelled: boolean,
+  build: string,
+): void {
+  if (input.type !== "up" || !app.copyRequested) return;
+  app.copyRequested = false;
+  if (!isCancelled) void copySeedLink(app, build);
+}
+
+function listen(
+  canvas: HTMLCanvasElement,
+  send: (input: Input, isCancelled?: boolean) => void,
+): void {
   const point = (type: "down" | "move", event: PointerEvent) => {
     const at = { x: event.clientX, y: event.clientY };
     send({ type, ...toField(at, canvas.getBoundingClientRect()) });
@@ -75,7 +89,7 @@ function listen(canvas: HTMLCanvasElement, send: (input: Input) => void): void {
   });
   for (const name of ["pointerup", "pointercancel"] as const) {
     canvas.addEventListener(name, () => {
-      send({ type: "up" });
+      send({ type: "up" }, name === "pointercancel");
     });
   }
   for (const type of ["keydown", "keyup"] as const) {
@@ -131,14 +145,11 @@ export async function start(root: HTMLElement): Promise<void> {
   const renderer = await createRenderer(canvas);
   const audio = synth();
   const report = query.perf ? overlay(root) : undefined;
-  const send = (input: Input) => {
+  const send = (input: Input, isCancelled = false) => {
     if (input.type === "down" || input.type === "keydown") audio.unlock();
     driver.send(input);
     remember(app);
-    if (app.copyRequested) {
-      app.copyRequested = false;
-      void copySeedLink(app, build);
-    }
+    finishCopy(app, input, isCancelled, build);
     if (app.saveRequested) save(app, driver.record(build));
   };
   const resize = () => {
