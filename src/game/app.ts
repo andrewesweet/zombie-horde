@@ -11,7 +11,7 @@ export interface App {
   selected: number;
   muted: boolean;
   battery: boolean;
-  drag: { from: number; x: number } | undefined;
+  drag: { from: number; x: number; pointer: number | undefined } | undefined;
   held: { left: boolean; right: boolean };
   // Bumped by anything that changes a still screen.
   revision: number;

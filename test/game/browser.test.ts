@@ -1,3 +1,4 @@
+import type { Replay } from "../../src/game/record.js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 // Intent: the thin adapters: a tap starts and draws, mute is remembered,
@@ -171,7 +172,7 @@ function words(): string[] {
 
 function tap(page: ReturnType<typeof fakePage>, x: number, y: number) {
   page.emit("pointerdown", { clientX: x, clientY: y, pointerId: 1 });
-  page.emit("pointerup");
+  page.emit("pointerup", { pointerId: 1 });
 }
 
 it("boots, draws a still title once, then plays on a tap", async () => {
@@ -207,7 +208,11 @@ it("saves the run's log from the end screen and remembers mute", async () => {
   page.stored.set("muted", "yes");
   const { start } = await import("../../src/browser/start.js");
   await start(page.root);
+  const saved = vi.spyOn(URL, "createObjectURL");
   tap(page, 180, 460);
+  page.emit("pointerdown", { clientX: 180, clientY: 300, pointerId: 7 });
+  page.emit("pointermove", { clientX: 180, clientY: 300, pointerId: 8 });
+  page.emit("pointerup", { pointerId: 7 });
   // Never steering loses within five minutes of play.
   for (
     let count = 0;
@@ -224,6 +229,18 @@ it("saves the run's log from the end screen and remembers mute", async () => {
   }
   expect(page.downloads[0]).toMatch(/^run-\d+\.json$/);
   expect(made.tones).toBe(0);
+  const log = await (saved.mock.calls[0]?.[0] as Blob).text();
+  const { events } = JSON.parse(log) as Replay;
+  const fingers = events.flatMap((event) =>
+    event.kind === "input" && "pointer" in event.input
+      ? [[event.input.type, event.input.pointer]]
+      : [],
+  );
+  expect(fingers.slice(2, 5)).toEqual([
+    ["down", 7],
+    ["move", 8],
+    ["up", 7],
+  ]);
 }, 60_000);
 
 // Intent: approved seed links open once, warn for old builds, and copy on touch release.

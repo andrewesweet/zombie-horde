@@ -17,16 +17,49 @@ const { settings } = await load("/src/game/settings.ts");
 
 export { seedLink };
 
-// What a person does for each input of the game.
-const actions = {
-  frames: ({ page }, { times }) =>
-    page.evaluate((values) => globalThis.verifyFrames(values), times),
+const mouse = {
   move: ({ page }, { x, y }) => page.mouse.move(x, y),
   down: async ({ page }, { x, y }) => {
     await page.mouse.move(x, y);
     await page.mouse.down();
   },
   up: ({ page }) => page.mouse.up(),
+};
+
+// An input that names its pointer is a finger. Chromium wants every finger that
+// is down, except in touchEnd, where it wants the one that lifts.
+const touch = {
+  async down({ fingers, touches }, { x, y, pointer }) {
+    fingers.set(pointer, { x, y, id: pointer });
+    await touches("touchStart", fingers.values().toArray());
+  },
+  async move({ page, fingers, touches }, { x, y, pointer }) {
+    fingers.set(pointer, { x, y, id: pointer });
+    await touches("touchMove", fingers.values().toArray());
+    // Chromium may hold a touch move back for 200 ms.
+    await page.waitForFunction((at) => globalThis.verifyMoved === at, x, {
+      polling: 20,
+    });
+  },
+  async up({ fingers, touches }, { pointer }) {
+    const lifted = fingers.get(pointer);
+    fingers.delete(pointer);
+    await touches("touchEnd", [lifted]);
+  },
+};
+
+function point(browser, input) {
+  const device = "pointer" in input ? touch : mouse;
+  return device[input.type](browser, input);
+}
+
+// What a person does for each input of the game.
+const actions = {
+  move: point,
+  down: point,
+  up: point,
+  frames: ({ page }, { times }) =>
+    page.evaluate((values) => globalThis.verifyFrames(values), times),
   keydown: ({ page }, { key }) => page.keyboard.down(key),
   keyup: ({ page }, { key }) => page.keyboard.up(key),
   // Headless Chromium keeps every tab visible, so leaving the page is the one
@@ -48,6 +81,9 @@ export function control(firstSeed) {
   };
   Reflect.set(globalThis, "verifyFrames", (times) => {
     for (const now of times) draw(now);
+  });
+  globalThis.addEventListener("pointermove", ({ clientX }) => {
+    Reflect.set(globalThis, "verifyMoved", clientX);
   });
   crypto.getRandomValues = (values) => {
     values[0] = seed;
@@ -131,19 +167,19 @@ export function newSession({ browser, folder, query, build, saved = {} }) {
       session.send({ type: "keyup", key });
       session.frames(1);
     },
-    tap(x, y) {
-      session.send({ type: "down", x, y });
-      session.send({ type: "up" });
+    tap(x, y, finger = {}) {
+      session.send({ type: "down", x, y, ...finger });
+      session.send({ type: "up", ...finger });
       session.frames(1);
     },
     // Taps a button where the game drew it. Commands are in src/game/scene.ts.
-    press(wanted) {
+    press(wanted, finger) {
       const { x, y } = driver
         .scene()
         .buttons.find(({ command }) =>
           isDeepStrictEqual(command, { ...command, ...wanted }),
         );
-      session.tap(x, y);
+      session.tap(x, y, finger);
     },
     // Plays with the bot until the condition holds.
     play(isDone, isSteering = true) {

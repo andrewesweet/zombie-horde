@@ -50,6 +50,7 @@ async function reset(browser) {
   await browser.context?.close();
   browser.context = await browser.engine.newContext({
     viewport,
+    hasTouch: true,
     permissions: ["clipboard-read", "clipboard-write"],
   });
 }
@@ -62,6 +63,10 @@ async function newPage(browser, query, firstSeed) {
   if (firstSeed !== undefined) await page.addInitScript(control, firstSeed);
   await page.goto(`${browser.address}${query}`);
   browser.page = page;
+  const protocol = await browser.context.newCDPSession(page);
+  browser.touches = (type, touchPoints) =>
+    protocol.send("Input.dispatchTouchEvent", { type, touchPoints });
+  browser.fingers = new Map();
   return page;
 }
 

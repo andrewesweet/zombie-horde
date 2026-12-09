@@ -26,4 +26,4 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 - The wait is 8 seconds, or 6 with Boone in the squad.
 - The grenade lands 230 units ahead, not where you tap.
 - The Grenadier perk throws its own grenades. They do not use this wait.
-- Known defect on 9 December 2026: a second finger on the screen takes over steering, so a tap on **Grenade** while dragging throws the squad to the right. `src/browser/start.ts` does not tell fingers apart. No journey uses two fingers yet.
+- The `steering` journey covers a throw while another finger steers.
