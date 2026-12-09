@@ -34,19 +34,24 @@ async function launch() {
     preview: { host: "127.0.0.1", port: 0, strictPort: true },
   });
   const engine = await chromium.launch();
-  const context = await engine.newContext({
-    viewport,
-    permissions: ["clipboard-read", "clipboard-write"],
-  });
   const { port } = server.httpServer.address();
   return {
+    engine,
     address: `http://127.0.0.1:${port}/`,
-    context,
     async close() {
       await engine.close();
       await server.close();
     },
   };
+}
+
+// An empty profile, so that no journey sees settings saved by another.
+async function reset(browser) {
+  await browser.context?.close();
+  browser.context = await browser.engine.newContext({
+    viewport,
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
 }
 
 async function newPage(browser, query, firstSeed) {
@@ -61,6 +66,7 @@ async function newPage(browser, query, firstSeed) {
 }
 
 async function checkPage(browser) {
+  await reset(browser);
   const page = await newPage(browser, "?seed=8", 9);
   await page.locator("canvas[style*=width]").waitFor();
   await page.close();
@@ -93,6 +99,7 @@ function toolsFor(browser, folder) {
 async function drive(name, browser, folder) {
   mkdirSync(folder, { recursive: true });
   console.log(name);
+  if (browser) await reset(browser);
   await known[name](toolsFor(browser, folder));
   if (errors.length > 0) throw errors[0];
   console.log(`  evidence: ${folder}`);

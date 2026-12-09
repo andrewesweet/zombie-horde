@@ -55,7 +55,9 @@ Run these from the root of the repository:
 ```
 
 A name is the name of a feature file, except `win`. Use `--headless` while you work: all 13 of
-its journeys take about 20 seconds. Finish on the page, because the headless run
+its journeys take about 20 seconds. On the page a journey
+takes one to four minutes, and `all` took 15 minutes when it was first run. Finish
+on the page, because the headless run
 does not touch `src/browser/` or the drawing. `perf` and `selfcheck` run only on
 the page, and `win` runs only without it.
 

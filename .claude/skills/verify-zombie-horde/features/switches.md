@@ -23,4 +23,4 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 ## Gotchas
 
 - No journey can hear sound. Muting is proved only as a setting.
-- Each drive starts with an empty profile, so nothing is remembered from an earlier drive.
+- Each journey starts with an empty profile, so nothing is remembered from an earlier one.

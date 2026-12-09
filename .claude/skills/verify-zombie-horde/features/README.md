@@ -6,7 +6,7 @@ name in [`../scripts/journeys.mjs`](../scripts/journeys.mjs).
 ## Baseline
 
 - `drive.mjs doctor` prints `Ready:`.
-- Each session has its own page. Sessions in one drive share a browser profile.
+- Each journey starts with an empty browser profile. Its sessions share that profile.
 - Runs use seed 8. An idle squad loses on it after about 65 seconds of play, which
   makes it the quickest way to the end screen.
 
