@@ -95,8 +95,8 @@ from `traces.json`. At each step it first sets `phase`, `section`, `squad` and
 action becomes a check. A step the model does not allow has no successor, and
 TLC reports a deadlock.
 
-`npm run model` ends by playing 20 seeded bot games, checking their logs, and
-then checking that a copy with its second section skipped is rejected.
+`npm run model` plays 20 seeded bot games, checks their logs, and checks that a
+copy with its second section skipped is rejected.
 
 `npm run trace -- file.json` checks a saved log or the log in a replay. In the
 browser, open the game with `?trace` and use "Save run log" on the end screen.
@@ -138,6 +138,8 @@ checks do not by themselves check the implementation.
 `ScreensTrace.tla`. Each observation binds the source and destination screens,
 the tick and whether the change came from a simulation tick or an input. The
 check requires stopped-screen transitions to keep the stopped tick and fight
-endings to come from a tick. It currently does not bind the model's seed,
+endings to come from a tick. `npm run model` checks a captured screen trace and
+requires TLC to reject a stopped-screen tick advance and an input-driven fight
+ending. The trace check currently does not bind the model's seed,
 steering state or exact input action, so it does not check seed preservation or
 steering release against the implementation.
