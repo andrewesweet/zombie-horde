@@ -1,5 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [".claude/skills/*/scripts/drive.mjs"],
   "vitest": { "config": ["vitest.config.ts", "vitest.stryker.config.ts"] },
   "ignoreBinaries": ["actionlint", "uv"]
 }

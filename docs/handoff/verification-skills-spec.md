@@ -1,8 +1,11 @@
 # Verification skills and the major-change rule
 
-This is the remaining approved work. Nobody has started it. The sections "Goal",
-"Done when" and "Limits" are the approved specification. "Starting points" is
-advice from the code as it stands, and you can choose differently.
+This is the specification that
+[`verify-zombie-horde`](../../.claude/skills/verify-zombie-horde/SKILL.md),
+[`verify-zombie-horde-models`](../../.claude/skills/verify-zombie-horde-models/SKILL.md)
+and `npm run verification-sync` were built from. The sections "Goal", "Done when"
+and "Limits" are what the owner approved. "Starting points" was advice, and the
+skills replace it.
 
 ## Goal
 

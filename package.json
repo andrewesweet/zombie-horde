@@ -9,7 +9,7 @@
     "types": "tsc --noEmit",
     "test": "vitest run --coverage",
     "build": "vite build",
-    "ci": "npm run format && npm run lint && npm run types && npm run markdown && npm run imports && npm run duplication && npm run unused && npm run workflows && npm run crap && npm run model && npm run dst && npm run build && npm run size && npm run mutation",
+    "ci": "npm run format && npm run lint && npm run types && npm run markdown && npm run imports && npm run duplication && npm run unused && npm run workflows && npm run verification-sync && npm run crap && npm run model && npm run dst && npm run build && npm run size && npm run mutation",
     "dst": "node scripts/simulation.mjs",
     "model": "node scripts/model.mjs && node scripts/trace.mjs && node scripts/screens-rejection.mjs",
     "trace": "node scripts/trace.mjs",
@@ -23,6 +23,7 @@
     "duplication": "jscpd src scripts test --threshold 0",
     "unused": "knip",
     "workflows": "actionlint && uv tool run --from zizmor==1.33.1 zizmor --offline .github/workflows",
+    "verification-sync": "node scripts/check-verification-sync.mjs",
     "mutation": "node scripts/mutation.mjs",
     "crap": "npm run test && node scripts/check-crap.mjs"
   },

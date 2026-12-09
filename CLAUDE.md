@@ -9,3 +9,22 @@ In an Infinitary crew session, read the installed pstack `poteto-mode` skill for
 agent definitions; read the relevant instructions rather than assuming a hook
 ran. Follow the host's instructions when pstack conflicts with them: merges go
 through the host and questions go on its cards.
+
+## Major changes
+
+A major change is any change to the game's rules, flow, input handling or models.
+Changes to drawing and sound are not major changes.
+
+Before a major change merges:
+
+1. Run `/statechart` for each model it touches.
+2. Run `/maintain-verification-skill` on `.claude/skills/verify-zombie-horde`.
+3. Run `/maintain-formal-verification-skill` on
+   `.claude/skills/verify-zombie-horde-models`.
+
+`npm run verification-sync` is part of `npm run ci`. It fails when a covered file
+no longer matches the digest that a skill records. Only the upkeep in steps 2 and 3
+refreshes a digest. Balance numbers in `src/game/balance.ts` are not covered.
+
+To prove any change in the game itself, follow
+`.claude/skills/verify-zombie-horde/SKILL.md`.

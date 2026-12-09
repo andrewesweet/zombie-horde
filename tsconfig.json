@@ -9,6 +9,7 @@
     "types": ["vite/client"]
   },
   "include": [
+    "scripts/*.ts",
     "src/**/*",
     "test/**/*.ts",
     "vite.config.ts",

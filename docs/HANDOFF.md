@@ -6,22 +6,24 @@ continue from the repository alone. It describes `main` at
 on 9 December 2026.
 
 The game is playable and published. Runs are reproducible from a seed, and a
-simulation plays whole games and checks them against two formal models. One
-approved piece of work is left: the
-[verification skills and the major-change rule](handoff/verification-skills-spec.md).
-Nobody has started it.
+simulation plays whole games and checks them against two formal models. The last
+approved piece of work, the
+[verification skills and the major-change rule](handoff/verification-skills-spec.md),
+was built after this page was written. The sections on it below say so.
 
 ## Read in this order
 
 1. This page.
-2. [The specification for the remaining work](handoff/verification-skills-spec.md).
+2. The two verification skills:
+   [the game](../.claude/skills/verify-zombie-horde/SKILL.md) and
+   [the models](../.claude/skills/verify-zombie-horde-models/SKILL.md).
 3. The [README](../README.md), the [model notes](../model/README.md) and
    [CLAUDE.md](../CLAUDE.md).
 4. The background pages below, when you need the reason for something.
 
 | Page                                                                   | What it keeps                                                                |
 | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [Verification skills](handoff/verification-skills-spec.md)             | The full specification of the remaining work                                 |
+| [Verification skills](handoff/verification-skills-spec.md)             | The specification the two verification skills were built from                |
 | [Reproducibility and simulation plan](handoff/reproducibility-plan.md) | The approved plan for seeds, replays and simulation, with what each PR did   |
 | [Prototype plan](handoff/prototype-plan.md)                            | The approved plan for the checks, the core model, the game and the play page |
 | [Genre research](handoff/genre-research.md)                            | Why the game is designed this way, with sources                              |
@@ -72,9 +74,8 @@ The second is about reproducible play:
 The owner defined a major change as any change to the game's rules, flow, input
 handling or models. Drawing and sound changes are exempt.
 
-The second rule cannot be followed in full yet. The two maintain skills update
-project skills that the remaining work creates. Until then, run `/statechart` for
-each model you change, update the checks by hand, and say so in the pull request.
+[CLAUDE.md](../CLAUDE.md) gives the steps for the second rule, and
+`npm run verification-sync` fails when a major change skips them.
 
 Two more decisions apply to all work:
 
@@ -228,6 +229,7 @@ npm run ci
 | `npm run fixtures`                   | Record the fixed replays again after an intended rule change           |
 | `node scripts/model.mjs --write`     | Generate the model walks again after an intended model change          |
 | `npm run perf`                       | Measure frame time in Chromium                                         |
+| `npm run verification-sync`          | Check that the verification skills match the code they cover           |
 
 Do not use `npm run fixtures` or `--write` to make an unexplained failure pass.
 
@@ -304,29 +306,15 @@ The owner or an approved plan settled these. Do not reopen them without asking.
   reported a violation that looked false when it also checked temporal rules. The
   cause was not found.
 
-## Why the remaining work has not started
-
-The owner asked for a careful review of the remaining work, because it changes
-the instructions for every agent and adds a check that can block merges. The
-orchestration app used for this project requires its sessions to open a
-review-procedure skill file before such work. The installed app did not have that
-file, so the session stopped before it wrote any code.
-
-The fault was in that app, not in this repository. There is no hidden branch or
-partial work. The owner chose to keep the careful review rather than lower it.
-
-You can do the same without the app. Commit the change, have someone who did not
-write it review that exact commit against the specification, fix what they find,
-and then prove each check on the final commit.
-
 ## Next steps
 
 1. Run `npm run ci` on `main` to confirm your setup.
 2. Read the result of the first scheduled nightly run. It is the first proof that
    the schedule works.
-3. Build the [verification skills and the major-change rule](handoff/verification-skills-spec.md).
-   It is approved and specified. Everything it depends on is merged.
-4. Ask the owner what comes after that. No later work is approved.
+3. Let the game tell fingers apart. A second finger on the screen takes over
+   steering, so a tap on the grenade button while dragging throws the squad to the
+   right. The owner approved this fix on 9 December 2026.
+4. Ask the owner what comes after that.
 
 These ideas came up during the work. The owner has approved none of them:
 
