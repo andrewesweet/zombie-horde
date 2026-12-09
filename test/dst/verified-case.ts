@@ -1,23 +1,22 @@
-import { playReplay } from "../../src/game/replay.js";
-import { repeatCase, runCase } from "./case.js";
+import { replayActions } from "./action-replay.js";
+import { captureCase, repeatCase } from "./case.js";
 
-export function verifyRuns(
-  first: ReturnType<typeof runCase>,
-  second: ReturnType<typeof repeatCase>,
-): void {
-  const final = first.replay.events.at(-1)?.digest;
-  if (
-    final !== second.finalDigest ||
-    first.frames !== second.frames ||
-    JSON.stringify(first.logs) !== JSON.stringify(second.logs)
-  )
-    throw new Error("Repeated case differs from its recorded run");
-  playReplay(first.replay);
+type Result = ReturnType<typeof repeatCase>;
+
+export function verifyRuns(first: Result, second: Result): void {
+  if (first.finalDigest !== second.finalDigest)
+    throw new Error("Case final digest differs");
+  if (first.frames !== second.frames)
+    throw new Error(
+      `Case frame counts differ: ${String(first.frames)} and ${String(second.frames)}`,
+    );
+  if (JSON.stringify(first.logs) !== JSON.stringify(second.logs))
+    throw new Error("Case run logs differ");
 }
 
-export function verifyCase(input: Parameters<typeof runCase>[0]) {
-  const first = runCase(input);
-  const second = repeatCase(input);
-  verifyRuns(first, second);
+export function verifyCase(input: Parameters<typeof captureCase>[0]) {
+  const first = captureCase(input);
+  verifyRuns(first, repeatCase(input));
+  verifyRuns(first, replayActions(first.actions, first));
   return first;
 }
