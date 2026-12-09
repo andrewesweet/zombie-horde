@@ -41,7 +41,8 @@ check its log against the model. Use `npm run trace -- run.json` to check the
 log without replaying it. Add `?selfcheck` to check the fixed replays in your
 browser.
 
-`npm run ci` runs the local checks. To run a fixed replay check in a browser,
+`npm run ci` runs the local checks, including `npm run dst` for 100 seeded
+whole-game simulations and their repeats and action replays. To run a fixed replay check in a browser,
 install the browsers with `npx playwright install chromium firefox webkit`, build
 the game with `npm run build`, and run `npm run browser-replays -- chromium`
 (or `firefox` or `webkit`). `npm run perf` is a separate Chromium timing probe.
