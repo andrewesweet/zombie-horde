@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { newDriver } from "../../src/game/driver.js";
+import { isSteeringHeld, newDriver, screen } from "../../src/game/driver.js";
 import { settings } from "../../src/game/settings.js";
 
 // Intent: the simulation-testing plan replays Screens model walks through the app.
@@ -23,7 +23,7 @@ const actions: Record<string, (driver: Driver, step: Step) => void> = {
     driver.send({ type: "keydown", key: "Enter" });
   },
   hold: (driver) => {
-    driver.send({ type: "keydown", key: "ArrowLeft" });
+    driver.send({ type: "down", x: 180, y: 300 });
   },
   pause: (driver) => {
     driver.send({ type: "keydown", key: "Escape" });
@@ -38,14 +38,6 @@ const actions: Record<string, (driver: Driver, step: Step) => void> = {
     driver.frame(1 + step.tick * 17);
   },
 };
-
-function screen(driver: Driver): string {
-  if (driver.app.paused) return "pause";
-  const phase = driver.app.game.run.phase;
-  if (phase === "section" || phase === "boss") return "play";
-  if (phase === "over" || phase === "win") return "end";
-  return phase;
-}
 
 it.each(walks.map((walk, index) => [index, walk] as const))(
   "replays Screens walk %i through the driver",
@@ -64,10 +56,10 @@ it.each(walks.map((walk, index) => [index, walk] as const))(
       act(driver, step);
       const app = driver.app;
       expect({
-        screen: screen(driver),
+        screen: screen(app),
         seed: app.game.seed,
         tick: driver.ticks(),
-        held: app.held.left || app.held.right,
+        held: isSteeringHeld(app),
       }).toEqual({
         screen: step.screen,
         seed: step.seed,

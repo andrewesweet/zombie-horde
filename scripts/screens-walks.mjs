@@ -39,7 +39,7 @@ function prefix(work, index) {
 function compare(data) {
   if (readFileSync("model/screens-walks.json", "utf8") !== data)
     throw new Error(
-      "model/screens-walks.json is stale: run npm run model -- --write",
+      "model/screens-walks.json is stale: run node scripts/model.mjs --write",
     );
 }
 

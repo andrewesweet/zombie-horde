@@ -30,11 +30,11 @@ export type ScreenObservation =
   | { kind: "held"; held: boolean; seed: number; tick: number }
   | { kind: "restart"; same: boolean; seed: number; tick: number };
 
-function isSteeringHeld(app: App): boolean {
+export function isSteeringHeld(app: App): boolean {
   return app.held.left || app.held.right || app.drag !== undefined;
 }
 
-function screen(app: App): Screen {
+export function screen(app: App): Screen {
   if (app.paused) return "pause";
   const phase = app.game.run.phase;
   if (phase === "section" || phase === "boss") return "play";

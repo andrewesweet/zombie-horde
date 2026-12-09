@@ -133,8 +133,9 @@ The model checks that pause and hide start only during play, stopped screens do
 not advance ticks, the same road retains its seed, and pausing releases held
 steering. TLC also checks that no screen leaves the player stuck. These model
 checks do not by themselves check the implementation. `npm run model` also
-regenerates two fixed-seed walk prefixes for the driver acceptance tests. They
-cover play, steering, ticks, pause, hide and resume before a fight ends.
+checks two fixed-seed walk prefixes for the driver acceptance tests. Run
+`node scripts/model.mjs --write` to regenerate them. They cover play, steering,
+ticks, pause, hide and resume before a fight ends.
 
 `npm run dst` also checks each simulation's observed screen changes with
 `ScreensTrace.tla`. The trace records screen changes, held-steering changes and

@@ -43,7 +43,9 @@ try {
   const traces = `${JSON.stringify(covering)}\n`;
   if (process.argv.includes("--write")) writeFileSync(committed, traces);
   else if (readFileSync(committed, "utf8") !== traces)
-    throw new Error(`${committed} is stale: run npm run model -- --write`);
+    throw new Error(
+      `${committed} is stale: run node scripts/model.mjs --write`,
+    );
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
