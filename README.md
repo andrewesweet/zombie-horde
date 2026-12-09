@@ -41,7 +41,16 @@ check its log against the model. Use `npm run trace -- run.json` to check the
 log without replaying it. Add `?selfcheck` to check the fixed replays in your
 browser.
 
-`npm run ci` runs the local checks. To run a fixed replay check in a browser,
+`npm run ci` runs the local checks, including `npm run dst` for 100 seeded
+whole-game simulations, their repeats and action replays. The simulation check
+also validates game logs against CoreLoop and screen transitions against Screens
+with TLC. Extra seeded games cover late losses; the check fails if any approved
+CoreLoop step is missing. A failed case writes `reports/dst-failures/<name>.json`;
+run `npm run replay -- reports/dst-failures/<name>.json` to reproduce the failure,
+including still-screen movement and unfinished-run checks. A nightly workflow
+runs 300 cases from a fresh master seed alongside the fixed 100-case matrix and
+uploads failing replays. Repeat its logged seed with
+`npm run dst -- <master-seed> 300`. To run a fixed replay check in a browser,
 install the browsers with `npx playwright install chromium firefox webkit`, build
 the game with `npm run build`, and run `npm run browser-replays -- chromium`
 (or `firefox` or `webkit`). `npm run perf` is a separate Chromium timing probe.

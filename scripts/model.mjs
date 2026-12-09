@@ -8,15 +8,24 @@ import {
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { checkScreensWalks } from "./screens-walks.mjs";
 import { tlc } from "./tlc.mjs";
 import { coveringTraces, missingSteps, parseTrace } from "./traces.mjs";
 
 const committed = "model/traces.json";
 const work = mkdtempSync(path.join(os.tmpdir(), "core-loop-"));
 try {
-  for (const name of ["CoreLoop.tla", "CoreLoop.cfg", "Traces.cfg"])
+  for (const name of [
+    "CoreLoop.tla",
+    "CoreLoop.cfg",
+    "Traces.cfg",
+    "Screens.tla",
+    "Screens.cfg",
+  ])
     copyFileSync(path.join("model", name), path.join(work, name));
   await tlc(work, ["-metadir", "check", "CoreLoop"]);
+  await tlc(work, ["-metadir", "screens-check", "Screens"]);
+  await checkScreensWalks(work, process.argv.includes("--write"));
   const simulate = ["-simulate", "file=walk,num=2000", "-depth", "100"];
   const seeded = ["-seed", "1", "-aril", "0", "-metadir", "walks"];
   const config = ["-config", "Traces.cfg", "CoreLoop"];
@@ -34,7 +43,9 @@ try {
   const traces = `${JSON.stringify(covering)}\n`;
   if (process.argv.includes("--write")) writeFileSync(committed, traces);
   else if (readFileSync(committed, "utf8") !== traces)
-    throw new Error(`${committed} is stale: run npm run model -- --write`);
+    throw new Error(
+      `${committed} is stale: run node scripts/model.mjs --write`,
+    );
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

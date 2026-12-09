@@ -1,5 +1,5 @@
 import { newDriver } from "./driver.js";
-import { digest, type RecordedEvent, type Replay } from "./record.js";
+import { digest, type Replay, type ReplayAction } from "./record.js";
 
 function checkLog(actual: unknown, expected: unknown): void {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -7,9 +7,9 @@ function checkLog(actual: unknown, expected: unknown): void {
   }
 }
 
-function apply(
+export function apply(
   driver: ReturnType<typeof newDriver>,
-  event: RecordedEvent,
+  event: ReplayAction,
 ): void {
   switch (event.kind) {
     case "frame": {
@@ -34,7 +34,10 @@ function apply(
   }
 }
 
-function replayDriver(replay: Replay) {
+export function replayDriver(
+  replay: Pick<Replay, "settings" | "options" | "seeds">,
+  hooks: Parameters<typeof newDriver>[3] = {},
+) {
   let index = 0;
   const driver = newDriver(
     replay.settings,
@@ -45,20 +48,28 @@ function replayDriver(replay: Replay) {
       return seed;
     },
     replay.options,
+    hooks,
   );
-  return { driver, used: () => index };
+  return {
+    driver,
+    checkSeeds: () => {
+      if (index !== replay.seeds.length)
+        throw new Error("Replay has unused seeds");
+    },
+  };
 }
 
 export function rerecord(replay: Replay): Replay {
-  const { driver, used } = replayDriver(replay);
+  const { driver, checkSeeds } = replayDriver(replay);
   for (const event of replay.events) apply(driver, event);
-  if (used() !== replay.seeds.length)
-    throw new Error("Replay has unused seeds");
+  checkSeeds();
   return driver.record(replay.build);
 }
 
 export function playReplay(replay: Replay): void {
-  const { driver, used } = replayDriver(replay);
+  const { driver, checkSeeds } = replayDriver(replay, {
+    isSavingEvents: false,
+  });
   if (digest(driver.app) !== replay.initial)
     throw new Error("Replay differs at initial state");
   for (const [step, event] of replay.events.entries()) {
@@ -67,7 +78,6 @@ export function playReplay(replay: Replay): void {
       throw new Error(`Replay differs at step ${String(step + 1)}`);
     }
   }
-  if (used() !== replay.seeds.length)
-    throw new Error("Replay has unused seeds");
+  checkSeeds();
   checkLog(driver.app.game.log, replay.log);
 }

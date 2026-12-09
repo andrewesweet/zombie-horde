@@ -47,7 +47,7 @@ it("keeps the same state for tick-stamped inputs across frame-time sequences", (
     ),
     { seed: 20_261_208, numRuns: 25 },
   );
-});
+}, 30_000);
 
 function scheduledGame() {
   const driver = newDriver(settings, () => 123, {

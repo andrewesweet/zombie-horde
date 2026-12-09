@@ -95,10 +95,58 @@ from `traces.json`. At each step it first sets `phase`, `section`, `squad` and
 action becomes a check. A step the model does not allow has no successor, and
 TLC reports a deadlock.
 
-`npm run model` ends by playing 20 seeded bot games, checking their logs, and
-then checking that a copy with its second section skipped is rejected.
+`npm run model` plays 20 seeded bot games, checks their logs, and checks that a
+copy with its second section skipped is rejected.
 
 `npm run trace -- file.json` checks a saved log or the log in a replay. In the
 browser, open the game with `?trace` and use "Save run log" on the end screen.
 `npm run replay -- file.json` also replays the recorded inputs before checking
 the log.
+
+## The screen flow model
+
+`Screens.tla` describes the title, play, pause, perk, road and end screens.
+`npm run model` checks the screen rules with TLC. The bounds are two seeds and
+three tick values. The model does not describe combat or individual positions.
+The chart hides held-steering changes and ticks that stay on the same screen.
+
+```mermaid
+stateDiagram-v2
+  s0: Title
+  s1: Playing
+  s2: Run ended
+  s3: Pick a perk
+  s4: Paused
+  s5: Pick a road
+  [*] --> s0
+  s0 --> s1: start
+  s1 --> s2: fight ends
+  s1 --> s3: fight ends
+  s1 --> s4: pause or hide
+  s2 --> s1: same road or new road
+  s3 --> s5: choose
+  s4 --> s1: resume
+  s5 --> s1: choose
+```
+
+The model checks that pause and hide start only during play, stopped screens do
+not advance ticks, the same road retains its seed, and pausing releases held
+steering. TLC also checks that no screen leaves the player stuck. These model
+checks do not by themselves check the implementation. `npm run model` also
+checks fixed-seed walks selected to cover the approved screen transitions. Run
+`node scripts/model.mjs --write` to regenerate them. The driver acceptance tests
+currently replay their prefixes through play, steering, ticks, pause, hide and
+resume before a fight ends.
+
+`npm run dst` also checks each simulation's observed screen changes with
+`ScreensTrace.tla`. Three pinned real-game runs cover the 16 screen transitions;
+the check names any transition its assigned run misses and checks every pinned
+trace with TLC. `screens-steps.json` lists the transitions and their assigned
+witness targets for both checks. The trace records screen changes, held-steering changes and
+restart requests before the game selects a seed. It binds the actual seed and
+held state, and distinguishes same-road from new-road requests. The check
+requires stopped-screen transitions to keep the stopped tick and fight endings
+to come from a tick. `npm run model` checks captured screen traces and requires
+TLC to reject a stopped-screen tick advance, an input-driven fight ending, a
+swapped restart request, a missing held-steering change and held steering through
+pause.

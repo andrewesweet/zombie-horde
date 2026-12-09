@@ -1,0 +1,103 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { tlc } from "./tlc.mjs";
+import { coveringTraces } from "./traces.mjs";
+
+function walk(text) {
+  return text
+    .split(/^STATE_\d+ ==/m)
+    .slice(1)
+    .map((block) => {
+      const fields = Object.fromEntries(
+        block
+          .matchAll(/^\/\\ (seed|action|held|screen|tick) = (.+)$/gm)
+          .map(([, key, value]) => [
+            key,
+            JSON.parse(
+              value.replaceAll("TRUE", "true").replaceAll("FALSE", "false"),
+            ),
+          ]),
+      );
+      return {
+        action: fields.action,
+        screen: fields.screen,
+        seed: fields.seed,
+        tick: fields.tick,
+        held: fields.held,
+      };
+    });
+}
+
+const required = [
+  ...Object.keys(JSON.parse(readFileSync("model/screens-steps.json", "utf8"))),
+  "initial-held-pause",
+  "initial-hide",
+  "initial-tick",
+];
+
+function initialPrefix(trace) {
+  const finish = trace.findIndex(({ action }) => action === "finish");
+  return finish === -1 ? trace : trace.slice(0, finish);
+}
+
+function initialKeys(trace) {
+  const initial = initialPrefix(trace);
+  const found = initial.map(({ action }) => `initial-${action}`);
+  if (
+    initial.some(
+      (state, index) => state.action === "pause" && initial[index - 1]?.held,
+    )
+  )
+    found.push("initial-held-pause");
+  return found;
+}
+
+function keys(trace) {
+  const found = trace
+    .slice(1)
+    .map(
+      (state, index) =>
+        `${state.action}:${trace[index].screen}>${state.screen}`,
+    );
+  return new Set(
+    [...found, ...initialKeys(trace)].filter((key) => required.includes(key)),
+  );
+}
+
+export function covering(traces) {
+  const selected = coveringTraces(traces, keys);
+  const seen = new Set(selected.flatMap((trace) => [...keys(trace)]));
+  const missing = required.filter((step) => !seen.has(step));
+  if (missing.length > 0)
+    throw new Error(`Screens walks miss approved steps: ${missing.join(", ")}`);
+  return selected;
+}
+
+function compare(data) {
+  if (readFileSync("model/screens-walks.json", "utf8") !== data)
+    throw new Error(
+      "model/screens-walks.json is stale: run node scripts/model.mjs --write",
+    );
+}
+
+export async function checkScreensWalks(work, write) {
+  await tlc(work, [
+    "-simulate",
+    "file=screenwalk,num=300",
+    "-depth",
+    "20",
+    "-seed",
+    "1",
+    "-aril",
+    "0",
+    "-metadir",
+    "screenwalks",
+    "Screens",
+  ]);
+  const traces = Array.from({ length: 300 }, (_, index) =>
+    walk(readFileSync(path.join(work, `screenwalk_0_${index}`), "utf8")),
+  );
+  const data = `${JSON.stringify(covering(traces), undefined, 2)}\n`;
+  if (write) writeFileSync("model/screens-walks.json", data);
+  else compare(data);
+}
