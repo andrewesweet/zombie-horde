@@ -5,7 +5,7 @@ import type { App } from "../../src/game/app.js";
 import { settings } from "../../src/game/settings.js";
 import type { LogEntry } from "../../src/game/state.js";
 import { monitor, watchStill } from "./invariants.js";
-import { newPilot, type Pilot } from "./pilot.js";
+import { newPilot, pressEnd, type Pilot } from "./pilot.js";
 
 interface Case {
   readonly seed: number;
@@ -90,6 +90,9 @@ function run(
       const held = holdEnd(driver, next, now, frame, input.fps);
       frame += held.frames;
       now = held.now;
+      watchStill(driver.app, () => {
+        pressEnd(driver);
+      });
       logs.push([...driver.app.game.log]);
       if (isFinished(isRestarted, input.restart)) break;
       isRestarted = true;

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { playReplay } from "../../src/game/replay.js";
+import { apply, playReplay, replayDriver } from "../../src/game/replay.js";
 import { repeatCase, runCase } from "./case.js";
 
 // Intent: the approved simulation plan runs the whole game and replays it.
@@ -13,14 +13,20 @@ it("replays an input-driven seeded idle game", () => {
   expect(run.logs).toHaveLength(1);
   expect(run.logs[0]?.at(-1)?.phase).toBe("over");
   expect(run.replay.seeds).toEqual([1]);
-  const endEvents = run.replay.events.slice(-4);
+  const endEvents = run.replay.events.slice(-6);
   expect(endEvents.map((event) => event.kind)).toEqual([
     "input",
     "frame",
     "input",
     "frame",
+    "input",
+    "input",
   ]);
   expect(new Set(endEvents.map((event) => event.tick)).size).toBe(1);
+  const { driver } = replayDriver(run.replay, false);
+  for (const event of run.replay.events) apply(driver, event);
+  expect(driver.app.copyRequested).toBe(true);
+  expect(driver.app.saveRequested).toBe(true);
   expect(() => {
     playReplay(run.replay);
   }).not.toThrow();
@@ -37,12 +43,14 @@ it("holds the end screen before restarting the same road", () => {
       event.input.key === "r",
   );
   expect(restart).toBeGreaterThan(3);
-  const before = run.replay.events.slice(restart - 4, restart);
+  const before = run.replay.events.slice(restart - 6, restart);
   expect(before.map((event) => event.kind)).toEqual([
     "input",
     "frame",
     "input",
     "frame",
+    "input",
+    "input",
   ]);
   expect(new Set(before.map((event) => event.tick)).size).toBe(1);
 });

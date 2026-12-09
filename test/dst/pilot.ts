@@ -63,6 +63,16 @@ function pauseCounter(next: () => number) {
   };
 }
 
+export function pressEnd(driver: Driver): void {
+  for (const type of ["copy", "save"] as const) {
+    const button = driver
+      .scene()
+      .buttons.find((item) => item.command.type === type);
+    if (!button) throw new Error(`End screen has no ${type} button`);
+    driver.send({ type: "down", x: button.x, y: button.y });
+  }
+}
+
 export function newPilot(pilot: Pilot, next: () => number) {
   const pause = pauseCounter(next);
   return (driver: Driver, frame: number) => {
