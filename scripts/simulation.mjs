@@ -46,7 +46,9 @@ for (const [index, input] of cases.entries()) {
   } catch (error) {
     const capture = error?.capture ?? result;
     const file = capture
-      ? saveFailure(`case-${String(index + 1)}`, capture)
+      ? saveFailure(`case-${String(index + 1)}`, capture, {
+          isUnfinished: error?.unfinished,
+        })
       : "unavailable";
     throw new Error(
       `Case ${String(index + 1)} ${JSON.stringify(input)} failed; replay: ${file}`,

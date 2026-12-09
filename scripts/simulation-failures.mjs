@@ -8,11 +8,14 @@ const {
   module: { failureReplay },
 } = await runnerImport("/test/dst/failure.ts", { configFile: false });
 
-export function saveFailure(label, capture, logIndex = -1) {
+export function saveFailure(label, capture, metadata = {}) {
   const directory = "reports/dst-failures";
   mkdirSync(directory, { recursive: true });
   const file = path.join(directory, `${label}.json`);
-  writeFileSync(file, `${JSON.stringify(failureReplay(capture, logIndex))}\n`);
+  writeFileSync(
+    file,
+    `${JSON.stringify(failureReplay(capture, metadata.logIndex, metadata.isUnfinished))}\n`,
+  );
   return file;
 }
 
@@ -22,7 +25,9 @@ function captureFrom(error) {
 
 function saveCapturedError(label, error) {
   const capture = captureFrom(error);
-  return capture ? saveFailure(label, capture) : "unavailable";
+  return capture
+    ? saveFailure(label, capture, { isUnfinished: error.unfinished })
+    : "unavailable";
 }
 
 export function runWitness(label, input, run) {
@@ -42,11 +47,9 @@ async function checkCoreRecord({ label, capture, input, index, log }) {
     await checkLogs([log], "pipe");
     return [];
   } catch {
-    const file = saveFailure(
-      `${label}-run-${String(index + 1)}`,
-      capture,
-      index,
-    );
+    const file = saveFailure(`${label}-run-${String(index + 1)}`, capture, {
+      logIndex: index,
+    });
     return [`${label} ${JSON.stringify(input)}: ${file}`];
   }
 }

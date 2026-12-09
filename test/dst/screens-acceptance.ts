@@ -6,7 +6,7 @@ import {
   screen,
   type ScreenObservation,
 } from "../../src/game/driver.js";
-import { CaseFailure, newCapture } from "./case.js";
+import { CaseFailure, UnfinishedCase, newCapture } from "./case.js";
 
 type Target = "pick" | "road" | "end";
 type Restart = "same" | "new" | "none";
@@ -58,7 +58,9 @@ function playToEnd(driver: ReturnType<typeof newDriver>, input: Witness): void {
     now += 17;
     driver.frame(now);
   }
-  throw new Error(`Witness did not reach end: ${JSON.stringify(input)}`);
+  throw new UnfinishedCase(
+    `Witness did not reach end: ${JSON.stringify(input)}`,
+  );
 }
 
 export function runWitness(input: Witness) {

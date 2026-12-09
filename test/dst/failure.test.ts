@@ -22,4 +22,8 @@ it("makes a standard replay from a captured partial game", () => {
   expect(() => {
     playReplay(replay);
   }).not.toThrow();
+  const unfinished = failureReplay(partial, -1, true);
+  expect(() => {
+    replayObservations(unfinished);
+  }).toThrow("Game did not end");
 }, 30_000);

@@ -113,7 +113,7 @@ function run(
     now += frame % 997 === 0 ? 125 : 1000 / input.fps;
     frame += 1;
   }
-  if (!isEnded(driver.app)) throw new Error("Game did not end");
+  if (!isEnded(driver.app)) throw new UnfinishedCase("Game did not end");
   return { driver, logs, frames: frame, seeds };
 }
 
@@ -122,7 +122,11 @@ export function runCase(input: Case) {
   return { replay: driver.record("dst"), logs, frames };
 }
 
+export class UnfinishedCase extends Error {}
+
 export class CaseFailure extends Error {
+  readonly unfinished: boolean;
+
   constructor(
     readonly capture: {
       actions: ReplayAction[];
@@ -134,6 +138,7 @@ export class CaseFailure extends Error {
     cause: unknown,
   ) {
     super("Captured game case failed", { cause });
+    this.unfinished = cause instanceof UnfinishedCase;
   }
 }
 

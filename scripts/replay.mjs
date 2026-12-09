@@ -18,7 +18,7 @@ const { module } = await runnerImport("/src/game/replay.ts", {
   configFile: false,
 });
 module.playReplay(replay);
-if (replay.build === "dst-failure") {
+if (["dst-failure", "dst-failure-unfinished"].includes(replay.build)) {
   const { module: failure } = await runnerImport("/test/dst/failure.ts", {
     configFile: false,
   });

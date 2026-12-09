@@ -1,7 +1,7 @@
 import type { Run } from "../../src/core/run.js";
 import { controlBot } from "../../src/game/bot.js";
 import { newDriver } from "../../src/game/driver.js";
-import { CaseFailure, newCapture } from "./case.js";
+import { CaseFailure, UnfinishedCase, newCapture } from "./case.js";
 import { monitor } from "./invariants.js";
 
 export const sectionWitnesses = [
@@ -64,7 +64,9 @@ export function sectionLoss(input: WitnessInput) {
       driver.frame(now);
       check(driver.app);
     }
-    throw new Error(`CoreLoop witness did not end: ${JSON.stringify(input)}`);
+    throw new UnfinishedCase(
+      `CoreLoop witness did not end: ${JSON.stringify(input)}`,
+    );
   } catch (error) {
     throw new CaseFailure(capture, error);
   }
