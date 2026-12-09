@@ -3,10 +3,20 @@ import type { Button, Command, Scene } from "./scene.js";
 import { begin, chooseFork, choosePerk, grenade, isFighting } from "./sim.js";
 import { newGame } from "./state.js";
 
+// Tells fingers apart. Replays from before it was recorded leave it out.
+interface Pointed {
+  readonly pointer?: number;
+}
+
+interface At extends Pointed {
+  readonly x: number;
+  readonly y: number;
+}
+
 export type Input =
-  | { readonly type: "down"; readonly x: number; readonly y: number }
-  | { readonly type: "move"; readonly x: number; readonly y: number }
-  | { readonly type: "up" }
+  | ({ readonly type: "down" } & At)
+  | ({ readonly type: "move" } & At)
+  | ({ readonly type: "up" } & Pointed)
   | { readonly type: "hide" }
   | { readonly type: "resize" }
   | { readonly type: "keydown"; readonly key: string }
@@ -33,6 +43,8 @@ function again(
   app.game = newGame(seed, app.settings);
   app.copyStatus = "";
   app.copyRequested = false;
+  // Measured from where the squad was in the run before.
+  app.drag = undefined;
   begin(app.game);
 }
 
@@ -102,23 +114,28 @@ function isInside(button: Button, x: number, y: number): boolean {
   );
 }
 
+function isSteering(app: App, pointer: number | undefined): boolean {
+  return app.drag !== undefined && app.drag.pointer === pointer;
+}
+
 function down(
   app: App,
   scene: Scene,
-  x: number,
-  y: number,
+  { x, y, pointer }: At,
   onRestart?: RestartObserver,
 ): void {
   const button = scene.buttons.find((item) => isInside(item, x, y));
   if (button) run(app, button.command, onRestart);
   else if (app.game.run.phase === "title") begin(app.game);
   else if (isFighting(app.game) && !app.paused) {
-    app.drag = { from: x, x: app.game.x };
+    // The first finger keeps steering until it lifts.
+    if (app.drag && !isSteering(app, pointer)) return;
+    app.drag = { from: x, x: app.game.x, pointer };
   }
 }
 
-function move(app: App, x: number): void {
-  if (!app.drag || app.paused) return;
+function move(app: App, { x, pointer }: At): void {
+  if (!app.drag || !isSteering(app, pointer) || app.paused) return;
   app.game.target = app.drag.x + 1.4 * (x - app.drag.from);
 }
 
@@ -186,16 +203,20 @@ const handlers: {
     onRestart?: RestartObserver,
   ) => void;
 } = {
-  down: (app, { x, y }, scene, onRestart) => {
-    down(app, scene, x, y, onRestart);
+  down: (app, input, scene, onRestart) => {
+    down(app, scene, input, onRestart);
   },
-  move: (app, { x }) => {
-    move(app, x);
+  move: (app, input) => {
+    move(app, input);
   },
-  up: (app) => {
+  up: (app, { pointer }) => {
+    if (isSteering(app, pointer)) app.drag = undefined;
+  },
+  hide: (app) => {
+    pause(app);
+    // The finger may lift while the page cannot see it.
     app.drag = undefined;
   },
-  hide: pause,
   resize: () => {
     // Only the redraw below.
   },

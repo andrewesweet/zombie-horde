@@ -311,10 +311,7 @@ The owner or an approved plan settled these. Do not reopen them without asking.
 1. Run `npm run ci` on `main` to confirm your setup.
 2. Read the result of the first scheduled nightly run. It is the first proof that
    the schedule works.
-3. Let the game tell fingers apart. A second finger on the screen takes over
-   steering, so a tap on the grenade button while dragging throws the squad to the
-   right. The owner approved this fix on 9 December 2026.
-4. Ask the owner what comes after that.
+3. Ask the owner what comes after that.
 
 These ideas came up during the work. The owner has approved none of them:
 

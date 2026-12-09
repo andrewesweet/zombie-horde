@@ -78,7 +78,11 @@ function listen(
 ): void {
   const point = (type: "down" | "move", event: PointerEvent) => {
     const at = { x: event.clientX, y: event.clientY };
-    send({ type, ...toField(at, canvas.getBoundingClientRect()) });
+    send({
+      type,
+      ...toField(at, canvas.getBoundingClientRect()),
+      pointer: event.pointerId,
+    });
   };
   canvas.addEventListener("pointerdown", (event) => {
     canvas.setPointerCapture(event.pointerId);
@@ -88,8 +92,8 @@ function listen(
     point("move", event);
   });
   for (const name of ["pointerup", "pointercancel"] as const) {
-    canvas.addEventListener(name, () => {
-      send({ type: "up" }, name === "pointercancel");
+    canvas.addEventListener(name, (event) => {
+      send({ type: "up", pointer: event.pointerId }, name === "pointercancel");
     });
   }
   for (const type of ["keydown", "keyup"] as const) {

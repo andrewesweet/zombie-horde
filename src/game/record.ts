@@ -57,6 +57,8 @@ const omitted = new Set([
   "linkNotice",
   "copyStatus",
   "revision",
+  // The browser's own number for a finger, which differs between browsers.
+  "pointer",
 ]);
 
 export function digest(app: App): string {

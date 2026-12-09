@@ -59,6 +59,27 @@ async function steering({ open }) {
   await game.shot("dragged");
   game.send({ type: "up" });
   await prove(game);
+  await twoFingers(open);
+}
+
+async function twoFingers(open) {
+  const game = await open("?seed=8&trace");
+  game.key("Enter");
+  const thumb = { pointer: 1 };
+  game.send({ type: "down", x: 180, y: 400, ...thumb });
+  game.send({ type: "move", x: 120, y: 400, ...thumb });
+  game.frames(60);
+  const { x } = game.game();
+  game.press({ type: "grenade" }, { pointer: 2 });
+  game.frames(30);
+  game.check(game.game().grenadeWait > 0, "a second finger throws a grenade");
+  game.check(game.game().x === x, "the squad stays where the first put it");
+  await game.shot("thrown-while-dragging");
+  game.send({ type: "move", x: 180, y: 400, ...thumb });
+  game.frames(60);
+  game.check(game.game().x > x + 60, "the first finger still steers");
+  game.send({ type: "up", ...thumb });
+  await prove(game);
 }
 
 async function grenade({ open }) {

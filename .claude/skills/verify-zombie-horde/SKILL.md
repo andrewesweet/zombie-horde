@@ -75,6 +75,9 @@ To prove something new, add to the journey for that feature. A session gives you
 | `check(isTrue, "claim")`             | Prints the claim, or fails with it                            |
 | `await shot("name")`, `await save()` | Writes a screenshot and its labels, or saves and checks a run |
 
+These use the mouse. For touch, add `pointer: 1` to a raw input, or pass
+`{ pointer: 2 }` as the last argument of `press` or `tap`. Each number is a finger.
+
 Calls reach the page at the next `shot` or `save`, so end each session with one of
 them. The field is 360 by 640 units and the viewport is the same size, so one unit
 is one pixel.

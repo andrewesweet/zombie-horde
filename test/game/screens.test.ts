@@ -60,6 +60,48 @@ it("steers by dragging and stops when the finger lifts", () => {
   expect(game.game.target).toBe(250);
 });
 
+// Intent: a player steers with one thumb and throws with the other.
+it("keeps steering with the first finger while another taps", () => {
+  const game = app();
+  key(game, "x");
+  send(game, { type: "down", x: 100, y: 400, pointer: 1 });
+  send(game, { type: "move", x: 150, y: 400, pointer: 1 });
+  send(game, { type: "down", x: 328, y: 611, pointer: 2 });
+  expect(game.game.grenadeWait).toBeGreaterThan(0);
+  send(game, { type: "move", x: 330, y: 611, pointer: 2 });
+  expect(game.game.target).toBe(250);
+  send(game, { type: "up", pointer: 2 });
+  send(game, { type: "down", x: 300, y: 400, pointer: 3 });
+  send(game, { type: "move", x: 100, y: 400, pointer: 1 });
+  expect(game.game.target).toBe(180);
+  send(game, { type: "up", pointer: 1 });
+  expect(game.drag).toBeUndefined();
+});
+
+// The finger may lift where the page cannot see it, so nothing may wait for it.
+it("lets a new finger steer after the page was hidden on any screen", () => {
+  const game = app();
+  key(game, "x");
+  send(game, { type: "down", x: 100, y: 400, pointer: 1 });
+  game.game.run = { ...game.game.run, phase: "over" };
+  send(game, { type: "hide" });
+  expect(game.drag).toBeUndefined();
+});
+
+it.each(["r", "n"])(
+  "starts a run with %s from the middle of the road",
+  (name) => {
+    const game = app();
+    key(game, "x");
+    send(game, { type: "down", x: 180, y: 400, pointer: 1 });
+    send(game, { type: "move", x: 110, y: 400, pointer: 1 });
+    game.game.run = { ...game.game.run, phase: "over" };
+    key(game, name);
+    send(game, { type: "move", x: 111, y: 400, pointer: 1 });
+    expect(game.game.target).toBe(180);
+  },
+);
+
 // Intent: "pause when hidden".
 it("pauses when hidden and resumes on a tap or key", () => {
   const game = app();
