@@ -21,7 +21,7 @@ export function screenTraceData(trace) {
   return `<<${trace.map((event) => eventData(event)).join(",\n")}>>`;
 }
 
-export async function checkScreens(traces) {
+export async function checkScreens(traces, stdio) {
   const work = mkdtempSync(path.join(os.tmpdir(), "screens-check-"));
   try {
     for (const name of ["Screens.tla", "ScreensTrace.tla", "ScreensTrace.cfg"])
@@ -31,7 +31,7 @@ export async function checkScreens(traces) {
       path.join(work, "ScreensTraceData.tla"),
       `---- MODULE ScreensTraceData ----\nTraces == <<${sequences.join(",\n")}>>\n====\n`,
     );
-    await tlc(work, ["-metadir", "states", "ScreensTrace"]);
+    await tlc(work, ["-metadir", "states", "ScreensTrace"], stdio);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
