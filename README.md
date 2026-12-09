@@ -45,7 +45,9 @@ browser.
 whole-game simulations, their repeats and action replays. The simulation check
 also validates game logs against CoreLoop and screen transitions against Screens
 with TLC. Extra seeded games cover late losses; the check fails if any approved
-CoreLoop step is missing. To run a fixed replay check in a browser,
+CoreLoop step is missing. A failed case writes `reports/dst-failures/<name>.json`;
+run `npm run replay -- reports/dst-failures/<name>.json` to reproduce the failure,
+including still-screen movement and unfinished-run checks. To run a fixed replay check in a browser,
 install the browsers with `npx playwright install chromium firefox webkit`, build
 the game with `npm run build`, and run `npm run browser-replays -- chromium`
 (or `firefox` or `webkit`). `npm run perf` is a separate Chromium timing probe.
