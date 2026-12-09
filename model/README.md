@@ -139,7 +139,9 @@ currently replay their prefixes through play, steering, ticks, pause, hide and
 resume before a fight ends.
 
 `npm run dst` also checks each simulation's observed screen changes with
-`ScreensTrace.tla`. The trace records screen changes, held-steering changes and
+`ScreensTrace.tla`. Three pinned real-game runs cover the 16 screen transitions;
+the check names any transition its assigned run misses and checks every pinned
+trace with TLC. The trace records screen changes, held-steering changes and
 restart requests before the game selects a seed. It binds the actual seed and
 held state, and distinguishes same-road from new-road requests. The check
 requires stopped-screen transitions to keep the stopped tick and fight endings

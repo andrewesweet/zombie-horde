@@ -8,6 +8,12 @@ const { module: matrix } = await runnerImport("/test/dst/matrix.ts", {
 const { module: verifier } = await runnerImport("/test/dst/verified-case.ts", {
   configFile: false,
 });
+const { module: acceptance } = await runnerImport(
+  "/test/dst/screens-acceptance.ts",
+  {
+    configFile: false,
+  },
+);
 const cases = matrix.cases();
 const logs = [];
 const screens = [];
@@ -38,6 +44,13 @@ for (let index = 0; index < screens.length; index += 5) {
     );
   }
 }
+const accepted = acceptance.witnesses.map((input) =>
+  acceptance.runWitness(input),
+);
+const missing = acceptance.missingSteps(accepted);
+if (missing.length > 0)
+  throw new Error(`Pinned Screens witnesses miss: ${missing.join(", ")}`);
+for (const result of accepted) await checkScreens([result.observations]);
 console.log(
-  `Verified ${String(cases.length)} deterministic game cases, ${String(logs.length)} CoreLoop traces and ${String(screens.length)} Screens traces.`,
+  `Verified ${String(cases.length)} deterministic game cases, ${String(logs.length)} CoreLoop traces, ${String(screens.length)} Screens traces and ${String(accepted.length)} pinned Screens witnesses.`,
 );
