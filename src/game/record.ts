@@ -45,26 +45,25 @@ export interface Replay {
   readonly log: readonly LogEntry[];
 }
 
+const omitted = new Set([
+  "saveRequested",
+  "copyRequested",
+  "linkNotice",
+  "copyStatus",
+  "revision",
+]);
+
 export function digest(app: App): string {
   const text = JSON.stringify(app, (key: string, value: unknown) => {
-    if (
-      typeof value === "function" ||
-      [
-        "saveRequested",
-        "copyRequested",
-        "linkNotice",
-        "copyStatus",
-        "revision",
-      ].includes(key)
-    )
-      return;
+    if (typeof value === "function" || omitted.has(key)) return;
     if (value instanceof Set) return [...(value as Set<unknown>)];
     return value;
   });
   let first = 5381;
   let second = 0;
-  for (const character of text) {
-    const value = Number(character.codePointAt(0));
+  for (let index = 0; index < text.length; index += 1) {
+    const value = Number(text.codePointAt(index));
+    if (value > 65_535) index += 1;
     first = (first * 33 + value) >>> 0;
     second = (second * 65_599 + value) >>> 0;
   }
