@@ -1,0 +1,35 @@
+name: Nightly simulation
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions: {}
+
+jobs:
+  sweep:
+    name: Seeded simulation sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run a larger sweep with a fresh master seed
+        run: |
+          seed=$(node -e 'console.log(require("node:crypto").randomBytes(4).readUInt32LE())')
+          npm run dst -- "$seed" 300
+      - name: Upload failing replays
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: simulation-failures
+          path: reports/dst-failures/*.json
+          if-no-files-found: ignore

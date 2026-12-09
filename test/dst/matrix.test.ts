@@ -17,3 +17,11 @@ it("generates 100 reproducible cases spanning each pilot, frame rate and restart
     new Set(["none", "same", "new"]),
   );
 });
+
+// Intent: the approved nightly sweep uses a fresh master seed and more cases.
+it("reproduces a larger sweep from its recorded master seed", () => {
+  const sweep = cases(42, 300);
+  expect(sweep).toHaveLength(300);
+  expect(cases(42, 300)).toEqual(sweep);
+  expect(cases(43, 300)).not.toEqual(sweep);
+});

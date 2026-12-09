@@ -1,5 +1,6 @@
 import { runnerImport } from "vite";
 import { checkLogs } from "./trace-check.mjs";
+import { simulationOptions } from "./simulation-options.mjs";
 import { missingSteps } from "./traces.mjs";
 import { checkScreens, screenTraceData } from "./screens-check.mjs";
 import {
@@ -27,7 +28,13 @@ const { module: coreAcceptance } = await runnerImport(
     configFile: false,
   },
 );
-const cases = matrix.cases();
+const { seed, count } = simulationOptions(process.argv.slice(2));
+const generated = matrix.cases(seed, count);
+const cases =
+  process.argv.length > 2 ? [...matrix.cases(), ...generated] : generated;
+console.log(
+  `Simulation master seed ${String(seed)}; generated cases ${String(count)}; total cases ${String(cases.length)}.`,
+);
 const logs = [];
 const screens = [];
 const records = [];
