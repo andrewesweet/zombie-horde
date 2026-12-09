@@ -1,6 +1,6 @@
 import { random } from "../../src/core/random.js";
 import { newDriver } from "../../src/game/driver.js";
-import { digest } from "../../src/game/record.js";
+import { digest, type ReplayAction } from "../../src/game/record.js";
 import type { App } from "../../src/game/app.js";
 import { settings } from "../../src/game/settings.js";
 import type { LogEntry } from "../../src/game/state.js";
@@ -46,21 +46,28 @@ function holdEnd(
   return { frames, now };
 }
 
-function run(input: Case, isSavingEvents: boolean) {
+function run(input: Case, isSavingEvents: boolean, actions?: ReplayAction[]) {
   const next = random(input.seed);
   const check = monitor();
   const play = newPilot(input.pilot, next);
   let nextSeed = input.seed;
+  const seeds: number[] = [];
   const driver = newDriver(
     settings,
     () => {
       const seed = nextSeed;
+      seeds.push(seed);
       nextSeed = Math.floor(next() * 4_294_967_296);
       return seed;
     },
     { traceable: true, muted: true, battery: false },
     check,
     isSavingEvents,
+    actions
+      ? (action) => {
+          actions.push(action);
+        }
+      : undefined,
   );
   const logs: LogEntry[][] = [];
   let isRestarted = false;
@@ -92,12 +99,18 @@ function run(input: Case, isSavingEvents: boolean) {
     frame += 1;
   }
   if (!isEnded(driver.app)) throw new Error("Game did not end");
-  return { driver, logs, frames: frame };
+  return { driver, logs, frames: frame, seeds };
 }
 
 export function runCase(input: Case) {
   const { driver, logs, frames } = run(input, true);
   return { replay: driver.record("dst"), logs, frames };
+}
+
+export function captureCase(input: Case) {
+  const actions: ReplayAction[] = [];
+  const { driver, logs, frames, seeds } = run(input, false, actions);
+  return { actions, seeds, finalDigest: digest(driver.app), logs, frames };
 }
 
 export function repeatCase(input: Case) {

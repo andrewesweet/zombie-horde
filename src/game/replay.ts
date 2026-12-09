@@ -1,5 +1,5 @@
 import { newDriver } from "./driver.js";
-import { digest, type RecordedEvent, type Replay } from "./record.js";
+import { digest, type Replay, type ReplayAction } from "./record.js";
 
 function checkLog(actual: unknown, expected: unknown): void {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -7,9 +7,9 @@ function checkLog(actual: unknown, expected: unknown): void {
   }
 }
 
-function apply(
+export function apply(
   driver: ReturnType<typeof newDriver>,
-  event: RecordedEvent,
+  event: ReplayAction,
 ): void {
   switch (event.kind) {
     case "frame": {
