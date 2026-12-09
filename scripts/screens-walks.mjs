@@ -27,13 +27,73 @@ function walk(text) {
     });
 }
 
-function prefix(work, index) {
-  const trace = walk(
-    readFileSync(path.join(work, `screenwalk_0_${index}`), "utf8"),
-  );
+const required = [
+  "start:title>play",
+  "hold:play>play",
+  "release:play>play",
+  "release:pick>pick",
+  "release:road>road",
+  "release:end>end",
+  "tick:play>play",
+  "pause:play>pause",
+  "hide:play>pause",
+  "resume:pause>play",
+  "finish:play>pick",
+  "finish:play>end",
+  "choose:pick>road",
+  "choose:road>play",
+  "again:end>play",
+  "new:end>play",
+  "initial-held-pause",
+  "initial-hide",
+  "initial-tick",
+];
+
+function initialPrefix(trace) {
   const finish = trace.findIndex(({ action }) => action === "finish");
-  if (finish === -1) throw new Error(`Screen walk ${index} has no finish`);
-  return trace.slice(0, finish);
+  return finish === -1 ? trace : trace.slice(0, finish);
+}
+
+function initialKeys(trace) {
+  const initial = initialPrefix(trace);
+  const found = initial.map(({ action }) => `initial-${action}`);
+  if (
+    initial.some(
+      (state, index) => state.action === "pause" && initial[index - 1]?.held,
+    )
+  )
+    found.push("initial-held-pause");
+  return found;
+}
+
+function keys(trace) {
+  const found = trace
+    .slice(1)
+    .map(
+      (state, index) =>
+        `${state.action}:${trace[index].screen}>${state.screen}`,
+    );
+  return new Set(
+    [...found, ...initialKeys(trace)].filter((key) => required.includes(key)),
+  );
+}
+
+export function covering(traces) {
+  const seen = new Set();
+  const selected = [];
+  let pool = traces.map((trace) => ({ trace, keys: keys(trace) }));
+  while (pool.length > 0) {
+    const gains = pool.map(({ keys: steps }) => steps.difference(seen).size);
+    const best = gains.indexOf(Math.max(...gains));
+    if (gains[best] === 0) break;
+    const [{ trace, keys: steps }] = pool.splice(best, 1);
+    for (const step of steps) seen.add(step);
+    selected.push(trace);
+  }
+  const missing = required.filter((step) => !seen.has(step));
+  if (missing.length > 0)
+    throw new Error(`Screens walks miss approved steps: ${missing.join(", ")}`);
+  return selected;
 }
 
 function compare(data) {
@@ -46,9 +106,9 @@ function compare(data) {
 export async function checkScreensWalks(work, write) {
   await tlc(work, [
     "-simulate",
-    "file=screenwalk,num=10",
+    "file=screenwalk,num=300",
     "-depth",
-    "15",
+    "20",
     "-seed",
     "1",
     "-aril",
@@ -57,9 +117,10 @@ export async function checkScreensWalks(work, write) {
     "screenwalks",
     "Screens",
   ]);
-  // These walks exercise tick, hide and held-pause before the first fight ends.
-  const selected = [5, 9].map((index) => prefix(work, index));
-  const data = `${JSON.stringify(selected, undefined, 2)}\n`;
+  const traces = Array.from({ length: 300 }, (_, index) =>
+    walk(readFileSync(path.join(work, `screenwalk_0_${index}`), "utf8")),
+  );
+  const data = `${JSON.stringify(covering(traces), undefined, 2)}\n`;
   if (write) writeFileSync("model/screens-walks.json", data);
   else compare(data);
 }

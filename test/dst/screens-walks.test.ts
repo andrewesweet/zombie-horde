@@ -25,6 +25,9 @@ const actions: Record<string, (driver: Driver, step: Step) => void> = {
   hold: (driver) => {
     driver.send({ type: "down", x: 180, y: 300 });
   },
+  release: (driver) => {
+    driver.send({ type: "up" });
+  },
   pause: (driver) => {
     driver.send({ type: "keydown", key: "Escape" });
   },
@@ -51,6 +54,7 @@ it.each(walks.map((walk, index) => [index, walk] as const))(
     });
     driver.frame(1);
     for (const step of walk) {
+      if (step.action === "finish") break;
       const act = actions[step.action];
       if (!act) throw new Error(`Unknown walk action ${step.action}`);
       act(driver, step);
