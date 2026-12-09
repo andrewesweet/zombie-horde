@@ -27,8 +27,16 @@ for (const [index, input] of cases.entries()) {
   }
 }
 await checkLogs(logs);
+// Parsing all screen traces together exceeds TLC's heap.
 for (let index = 0; index < screens.length; index += 5) {
-  await checkScreens(screens.slice(index, index + 5));
+  try {
+    await checkScreens(screens.slice(index, index + 5));
+  } catch (error) {
+    throw new Error(
+      `Screens cases ${String(index + 1)}-${String(Math.min(index + 5, cases.length))}: ${JSON.stringify(cases.slice(index, index + 5))}`,
+      { cause: error },
+    );
+  }
 }
 console.log(
   `Verified ${String(cases.length)} deterministic game cases, ${String(logs.length)} CoreLoop traces and ${String(screens.length)} Screens traces.`,

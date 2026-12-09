@@ -38,11 +38,20 @@ const wrongRestart = steered.map((event, index) =>
   index === restart ? { ...event, same: true } : event,
 );
 const missingHold = steered.filter((_event, index) => index !== hold);
+const pause = steered.findIndex((event) => event.to === "pause");
+if (pause < 1 || steered[pause - 1].kind !== "held" || steered[pause - 1].held)
+  throw new Error("Screen trace lacks a held release before pause");
+const heldPause = steered
+  .filter((_event, index) => index !== pause - 1)
+  .map((event, index) =>
+    index === pause - 1 ? { ...event, held: true } : event,
+  );
 for (const [name, trace] of [
   ["stopped-screen tick", stoppedTick],
   ["input-driven finish", inputFinish],
   ["incorrect restart request", wrongRestart],
   ["missing held change", missingHold],
+  ["held steering through pause", heldPause],
 ]) {
   let status = 0;
   try {

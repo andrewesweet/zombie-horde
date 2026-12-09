@@ -17,7 +17,7 @@ function checkSchedule(at: number, current: number, last: number): void {
     );
 }
 
-export type Screen = "title" | "play" | "pause" | "pick" | "road" | "end";
+type Screen = "title" | "play" | "pause" | "pick" | "road" | "end";
 export interface ScreenChange {
   from: Screen;
   to: Screen;
@@ -49,7 +49,6 @@ export function newDriver(
     afterStep?: (app: App, tick: number) => void;
     isSavingEvents?: boolean;
     captureAction?: (action: ReplayAction) => void;
-    onScreen?: (change: ScreenChange) => void;
     onObservation?: (event: ScreenObservation) => void;
   } = {},
 ) {
@@ -57,7 +56,6 @@ export function newDriver(
     afterStep,
     isSavingEvents = true,
     captureAction,
-    onScreen,
     onObservation,
   } = hooks;
   const isRecording = options.traceable && isSavingEvents;
@@ -93,7 +91,6 @@ export function newDriver(
     const nextScreen = screen(app);
     if (nextScreen === lastScreen) return;
     const change = { from: lastScreen, to: nextScreen, tick, cause };
-    onScreen?.(change);
     onObservation?.({
       kind: "screen",
       ...change,

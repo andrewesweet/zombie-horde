@@ -12,8 +12,8 @@ it("observes immediate and scheduled screen changes at their actual ticks", () =
     { traceable: true, muted: true, battery: false },
     {
       isSavingEvents: false,
-      onScreen: (change) => {
-        changes.push(change);
+      onObservation: (change) => {
+        if (change.kind === "screen") changes.push(change);
       },
     },
   );
@@ -22,10 +22,10 @@ it("observes immediate and scheduled screen changes at their actual ticks", () =
   driver.frame(100);
   driver.frame(200);
   driver.send({ type: "keydown", key: "Escape" });
-  expect(changes).toEqual([
-    { from: "title", to: "play", tick: 0, cause: "input" },
-    { from: "play", to: "pause", tick: 1, cause: "scheduled" },
-    { from: "pause", to: "play", tick: 1, cause: "input" },
+  expect(changes).toMatchObject([
+    { kind: "screen", from: "title", to: "play", tick: 0, cause: "input" },
+    { kind: "screen", from: "play", to: "pause", tick: 1, cause: "scheduled" },
+    { kind: "screen", from: "pause", to: "play", tick: 1, cause: "input" },
   ]);
 });
 
@@ -61,8 +61,9 @@ it("observes a fight ending on the tick that ends play", () => {
     fps: 60,
     restart: "none",
   });
-  const end = result.screens.find(
-    (change) => change.from === "play" && change.to === "end",
+  const end = result.observations.find(
+    (change) =>
+      change.kind === "screen" && change.from === "play" && change.to === "end",
   );
   expect(end).toMatchObject({ cause: "tick" });
   expect(end?.tick).toBeGreaterThan(0);

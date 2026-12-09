@@ -141,4 +141,5 @@ held state, and distinguishes same-road from new-road requests. The check
 requires stopped-screen transitions to keep the stopped tick and fight endings
 to come from a tick. `npm run model` checks captured screen traces and requires
 TLC to reject a stopped-screen tick advance, an input-driven fight ending, a
-swapped restart request and a missing held-steering change.
+swapped restart request, a missing held-steering change and held steering through
+pause.

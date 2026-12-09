@@ -1,9 +1,5 @@
 import { random } from "../../src/core/random.js";
-import {
-  newDriver,
-  type ScreenChange,
-  type ScreenObservation,
-} from "../../src/game/driver.js";
+import { newDriver, type ScreenObservation } from "../../src/game/driver.js";
 import { digest, type ReplayAction } from "../../src/game/record.js";
 import type { App } from "../../src/game/app.js";
 import { settings } from "../../src/game/settings.js";
@@ -56,7 +52,6 @@ function run(
   input: Case,
   isSavingEvents: boolean,
   actions: ReplayAction[] | undefined,
-  screens: ScreenChange[],
   observations: ScreenObservation[],
 ) {
   const next = random(input.seed);
@@ -81,9 +76,6 @@ function run(
           actions.push(action);
         },
       }),
-      onScreen: (change) => {
-        screens.push(change);
-      },
       onObservation: (event) => {
         observations.push(event);
       },
@@ -123,24 +115,21 @@ function run(
 }
 
 export function runCase(input: Case) {
-  const { driver, logs, frames } = run(input, true, undefined, [], []);
+  const { driver, logs, frames } = run(input, true, undefined, []);
   return { replay: driver.record("dst"), logs, frames };
 }
 
 export function captureCase(input: Case) {
   const actions: ReplayAction[] = [];
-  const screens: ScreenChange[] = [];
   const observations: ScreenObservation[] = [];
   const { driver, logs, frames, seeds } = run(
     input,
     false,
     actions,
-    screens,
     observations,
   );
   return {
     actions,
-    screens,
     observations,
     seeds,
     settings,
@@ -152,6 +141,6 @@ export function captureCase(input: Case) {
 }
 
 export function repeatCase(input: Case) {
-  const { driver, logs, frames } = run(input, false, undefined, [], []);
+  const { driver, logs, frames } = run(input, false, undefined, []);
   return { finalDigest: digest(driver.app), logs, frames };
 }
