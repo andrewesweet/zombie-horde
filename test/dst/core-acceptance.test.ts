@@ -12,7 +12,9 @@ it("reaches each late-section loss through real input-driven games", () => {
     });
     expect(log?.at(-2)).toMatchObject({ phase: "section" });
   }
-  const log = bossLoss().logs[0];
+  const boss = bossLoss();
+  expect(boss.stoppedAt).toEqual({ section: 6, phase: "boss" });
+  const log = boss.logs[0];
   expect(log?.at(-1)).toMatchObject({
     action: "Fight",
     phase: "over",

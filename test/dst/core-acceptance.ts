@@ -1,7 +1,7 @@
+import type { Run } from "../../src/core/run.js";
 import { controlBot } from "../../src/game/bot.js";
 import { newDriver, type ScreenObservation } from "../../src/game/driver.js";
 import { settings } from "../../src/game/settings.js";
-import { captureCase } from "./case.js";
 import { monitor } from "./invariants.js";
 
 export const sectionWitnesses = [
@@ -12,7 +12,22 @@ export const sectionWitnesses = [
   { seed: 1_571_532_467, section: 8 },
 ] as const;
 
-export function sectionLoss(input: (typeof sectionWitnesses)[number]) {
+interface WitnessInput {
+  readonly seed: number;
+  readonly section: number;
+  readonly phase?: "boss";
+}
+
+function shouldSteer(run: Run, input: WitnessInput): boolean {
+  return (
+    run.section < input.section ||
+    (input.phase === "boss" &&
+      run.section === input.section &&
+      run.phase !== "boss")
+  );
+}
+
+export function sectionLoss(input: WitnessInput) {
   const observations: ScreenObservation[] = [];
   const check = monitor();
   const driver = newDriver(
@@ -27,11 +42,15 @@ export function sectionLoss(input: (typeof sectionWitnesses)[number]) {
     },
   );
   let now = 1000;
+  let stoppedAt: { section: number; phase: string } | undefined;
   for (let frame = 0; frame < 60_000; frame += 1) {
     const run = driver.app.game.run;
     if (run.phase === "over" || run.phase === "win")
-      return { logs: [[...driver.app.game.log]], observations };
-    controlBot(driver, { steers: run.section < input.section }, frame);
+      return { logs: [[...driver.app.game.log]], observations, stoppedAt };
+    const isSteering = shouldSteer(run, input);
+    if (!isSteering && !stoppedAt)
+      stoppedAt = { section: run.section, phase: run.phase };
+    controlBot(driver, { steers: isSteering }, frame);
     now += 17;
     driver.frame(now);
     check(driver.app);
@@ -40,10 +59,5 @@ export function sectionLoss(input: (typeof sectionWitnesses)[number]) {
 }
 
 export function bossLoss() {
-  return captureCase({
-    seed: 4_086_404_990,
-    pilot: "bot",
-    fps: 60,
-    restart: "none",
-  });
+  return sectionLoss({ seed: 4_086_404_990, section: 6, phase: "boss" });
 }
