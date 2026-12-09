@@ -1,6 +1,6 @@
 import { runnerImport } from "vite";
 import { checkLogs } from "./trace-check.mjs";
-import { checkScreens } from "./screens-check.mjs";
+import { checkScreens, screenTraceData } from "./screens-check.mjs";
 
 const { module: matrix } = await runnerImport("/test/dst/matrix.ts", {
   configFile: false,
@@ -14,6 +14,7 @@ const screens = [];
 for (const [index, input] of cases.entries()) {
   try {
     const result = verifier.verifyCase(input);
+    screenTraceData(result.screens);
     logs.push(...result.logs);
     screens.push(result.screens);
   } catch (error) {

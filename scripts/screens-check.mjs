@@ -13,8 +13,12 @@ export function eventData(event) {
     !Number.isSafeInteger(event.tick) ||
     event.tick < 0
   )
-    throw new Error("Invalid screen transition");
+    throw new Error(`Invalid screen transition: ${JSON.stringify(event)}`);
   return `[from |-> "${event.from}", to |-> "${event.to}", tick |-> ${String(event.tick)}, cause |-> "${event.cause}"]`;
+}
+
+export function screenTraceData(trace) {
+  return `<<${trace.map((event) => eventData(event)).join(",\n")}>>`;
 }
 
 export async function checkScreens(traces) {
@@ -22,9 +26,7 @@ export async function checkScreens(traces) {
   try {
     for (const name of ["Screens.tla", "ScreensTrace.tla", "ScreensTrace.cfg"])
       copyFileSync(path.join("model", name), path.join(work, name));
-    const sequences = traces.map(
-      (trace) => `<<${trace.map((event) => eventData(event)).join(",\n")}>>`,
-    );
+    const sequences = traces.map((trace) => screenTraceData(trace));
     writeFileSync(
       path.join(work, "ScreensTraceData.tla"),
       `---- MODULE ScreensTraceData ----\nTraces == <<${sequences.join(",\n")}>>\n====\n`,

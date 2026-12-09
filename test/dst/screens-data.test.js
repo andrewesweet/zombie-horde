@@ -22,5 +22,7 @@ it("serializes actual transitions and rejects invalid fields", () => {
     { ...event, tick: -1 },
     { ...event, tick: 0.5 },
   ])
-    expect(() => eventData(invalid)).toThrow("Invalid screen transition");
+    expect(() => eventData(invalid)).toThrow(
+      `Invalid screen transition: ${JSON.stringify(invalid)}`,
+    );
 });
