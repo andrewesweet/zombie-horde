@@ -2,6 +2,8 @@ import type { PerkId } from "../core/perks.js";
 import type { Fork } from "../core/road.js";
 import { gateEffect, type Gate } from "../core/gates.js";
 import { enemies } from "./catalog.js";
+import { isWithin } from "./combat.js";
+import { grenadeRadius, grenadeReach } from "./sim.js";
 import { newDriver } from "./driver.js";
 import type { Settings } from "./settings.js";
 import { field, type Game, type Wreck } from "./state.js";
@@ -50,13 +52,7 @@ function danger(game: Game, x: number): number {
 function gateValue(gate: Gate, squad: number): number {
   const effect = gateEffect(gate, squad);
   const recruits = squad < 5 ? 40 : 10;
-  return (
-    effect.recruits * recruits -
-    effect.losses * 45 +
-    effect.rate +
-    effect.damage +
-    effect.pierce * 20
-  );
+  return effect.recruits * recruits - effect.losses * 45 + effect.power;
 }
 
 function pull(game: Game, x: number): number {
@@ -96,19 +92,22 @@ function bestX(game: Game): number {
   return best;
 }
 
+// Enough zombies where a grenade would land.
+function isCrowded(game: Game): boolean {
+  const at = { x: game.x, y: field.squadY - grenadeReach };
+  return (
+    game.zombies.filter((zombie) => isWithin(zombie, at, grenadeRadius))
+      .length >= 2
+  );
+}
+
 const wanted: readonly PerkId[] = [
-  "rally",
-  "hollow",
-  "drum",
-  "medic",
-  "ap",
-  "shield",
-  "fire",
   "scatter",
   "lone",
-  "gren",
-  "feet",
+  "medic",
+  "fire",
   "scav",
+  "gren",
 ];
 
 interface Pilot {
@@ -129,8 +128,7 @@ function drive(driver: ReturnType<typeof newDriver>, pilot: Pilot): void {
     y: 300,
   });
   driver.send({ type: "up" });
-  if (game.zombies.length > 6 || game.boss)
-    driver.send({ type: "keydown", key: " " });
+  if (isCrowded(game)) driver.send({ type: "keydown", key: " " });
 }
 
 function preferred<T>(

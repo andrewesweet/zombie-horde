@@ -3,7 +3,7 @@ export const balance = {
   soldierHealth: 14,
   // Zombie health grows by this much each section, and so does the firepower
   // the director expects of the squad.
-  toughnessGrowth: 1.46,
+  toughnessGrowth: 1.85,
   expectedGrowth: 1.3,
   miniBossSeconds: 95,
   bossSeconds: 145,
@@ -12,4 +12,10 @@ export const balance = {
   crateHealth: 22,
   wreckDamage: 4,
   barrelDamage: 7,
+  grenadeRadius: 80,
+  // What each level of a perk adds.
+  scatterDamage: 0.8,
+  burnShare: 0.4,
+  grenadeRecharge_s: 0.8,
+  loneShare: 0.08,
 } as const;

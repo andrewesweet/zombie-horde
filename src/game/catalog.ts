@@ -1,4 +1,4 @@
-import type { PerkId, SynergyId } from "../core/perks.js";
+import type { PerkId } from "../core/perks.js";
 import type { Fork } from "../core/road.js";
 
 export type SoldierName = "Mara" | "Dex" | "Ivy" | "Boone" | "Kit";
@@ -114,24 +114,12 @@ export const enemies: Record<EnemyKind, Enemy> = {
 };
 
 export const perkCards: Record<PerkId, readonly [string, string]> = {
-  hollow: ["Hollow points", "+25% damage"],
-  drum: ["Drum mags", "+25% fire rate"],
-  ap: ["AP rounds", "Bullets pierce one more zombie"],
   scatter: ["Scatter", "+2 angled bullets"],
-  fire: ["Incendiary", "Hits burn for 40% more"],
-  gren: ["Grenadier", "Lobs a grenade at the crowd every 4 s"],
-  medic: ["Medic", "Half a section's fallen return after it"],
-  rally: ["Rally", "A new soldier joins"],
-  lone: ["Lone wolves", "+12% damage per empty place"],
-  shield: ["Riot shields", "35% of bites do nothing"],
-  feet: ["Light packs", "Steer 25% faster"],
+  fire: ["Incendiary", "Hits burn, and fire spreads in a crowd"],
+  gren: ["Grenadier", "Each kill recharges your grenade"],
+  medic: ["Medic", "+1 fallen soldier returns after a section"],
+  lone: ["Lone wolves", "+8% damage per empty place"],
   scav: ["Scavenger", "Gates and crates fill 2x faster"],
-};
-
-export const synergyCards: Record<SynergyId, readonly [string, string]> = {
-  dragon: ["Dragon's breath", "burning spreads"],
-  rail: ["Railgun", "pierced hits keep full damage"],
-  cluster: ["Cluster bombs", "grenades split in three"],
 };
 
 export const forkCards: Record<Fork, readonly [string, string, string]> = {

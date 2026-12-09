@@ -52,22 +52,12 @@ function hazards(section: number, fork: Fork | undefined): readonly Hazard[] {
 }
 
 // How much the lane behind each gate is worth guarding.
-const worth: Record<GateKind, number> = {
-  men: 3,
-  rate: 1.2,
-  dmg: 1.2,
-  pierce: 2,
-  deal: 2.5,
-};
+const worth: Record<GateKind, number> = { men: 3, power: 1.2, deal: 2.5 };
 
 function gateKinds(next: Random, section: number): GateKind[] {
-  if (section === 1) {
-    const pair = ["men", pick(next, ["rate", "dmg"] as const)] as const;
-    return sample(next, pair, 2);
-  }
-  const all: GateKind[] = ["men", "rate", "dmg", "pierce"];
-  if (section > 2) all.push("deal");
-  return sample(next, all, next() < 0.35 ? 3 : 2);
+  const kinds: GateKind[] = ["men", "power"];
+  if (section > 2) kinds.push("deal");
+  return sample(next, kinds, 2);
 }
 
 function threatFor(next: Random, section: number): Threat {
@@ -84,9 +74,7 @@ function gateRow(
   isRaisable: boolean,
 ): GateEvent {
   const kinds = gateKinds(next, section);
-  const gates = kinds.map((kind) =>
-    makeGate(kind, section, isRaisable, next()),
-  );
+  const gates = kinds.map((kind) => makeGate(kind, section, isRaisable));
   const scores = kinds.map((kind) => worth[kind] + 0.5 * next());
   const lane = scores.indexOf(Math.max(...scores));
   return { at, kind: "gates", gates, lane, threat: threatFor(next, section) };

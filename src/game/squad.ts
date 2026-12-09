@@ -40,22 +40,22 @@ export function hasSoldier(game: Game, name: SoldierName): boolean {
 
 // New soldiers are the first on the roster who are not in the squad.
 export function join(game: Game, wanted: number): void {
-  const { joins, damage } = recruit(game.squad.length, wanted, squadCap);
+  const { joins, power } = recruit(game.squad.length, wanted, squadCap);
   for (let count = 0; count < joins; count += 1) {
     const next = roster.find(({ name }) => !hasSoldier(game, name));
     if (!next) return;
     game.squad.push(soldier(next.name));
     note(game, position(game, 0), `${next.name} joins`, next.color);
   }
-  if (damage <= 0) {
+  if (power <= 0) {
     return;
   }
 
-  game.boost.damage += damage;
+  game.boost += power;
   note(
     game,
     position(game, 0),
-    `Squad full: +${String(damage)}% damage`,
+    `Squad full: +${String(power)}% firepower`,
     "#ffd166",
   );
 }
@@ -97,40 +97,26 @@ export function hurtWhere(
   fall(game);
 }
 
+// Half of the boost goes to damage and half to fire rate.
+function boostFactor(game: Game): number {
+  return 1 + game.boost / 200;
+}
+
 export function damageFactor(game: Game): number {
   const empty = squadCap - game.squad.length;
-  return (
-    (1 + game.boost.damage / 100) *
-    (1 + 0.25 * level(game.levels, "hollow")) *
-    (1 + 0.12 * empty * level(game.levels, "lone"))
-  );
+  const lone = balance.loneShare * empty * level(game.levels, "lone");
+  return boostFactor(game) * (1 + lone);
 }
 
-function rateFactor(game: Game): number {
-  return (
-    (1 + Math.max(-50, game.boost.rate) / 100) *
-    (1 + 0.25 * level(game.levels, "drum"))
-  );
-}
-
-function perkPower(game: Game): number {
-  const { levels, boost } = game;
-  return (
-    (1 + 0.3 * (boost.pierce + level(levels, "ap"))) *
-    (1 + 0.15 * level(levels, "scatter")) *
-    (1 + 0.3 * level(levels, "fire")) *
-    (1 + 0.2 * level(levels, "gren"))
-  );
-}
-
-// Damage a second, with a rough worth for pierce, burn and blasts.
+// Damage a second from soldiers and boosts. Perks are left out, so the threat
+// does not rise to cancel the perk that a player picks.
 export function power(game: Game): number {
   let guns = 0;
   for (const { name } of game.squad) {
     const { damage, shots_ps, pellets } = character(name);
     guns += damage * shots_ps * pellets;
   }
-  return guns * damageFactor(game) * rateFactor(game) * perkPower(game);
+  return guns * boostFactor(game) * boostFactor(game);
 }
 
 export function steerSpeed(game: Game): number {
@@ -138,7 +124,7 @@ export function steerSpeed(game: Game): number {
     ? 1 - 0.08 * Math.max(0, game.squad.length - 3)
     : 1;
   const scout = hasSoldier(game, "Ivy") ? 1.2 : 1;
-  return 230 * crowd * scout * (1 + 0.25 * level(game.levels, "feet"));
+  return 230 * crowd * scout;
 }
 
 export function steer(game: Game, dt: number): void {
@@ -156,10 +142,7 @@ function volley(game: Game, member: Soldier, from: Point): void {
   const gun = character(member.name);
   const base = {
     damage: gun.damage * damageFactor(game),
-    pierce:
-      game.boost.pierce +
-      level(game.levels, "ap") +
-      (member.name === "Mara" ? 1 : 0),
+    pierce: member.name === "Mara" ? 1 : 0,
     burst: member.name === "Kit" ? 30 : 0,
     breach: member.name === "Dex" ? 2 : 1,
     hit: undefined,
@@ -188,10 +171,10 @@ function shoot(
 
 function scatter(game: Game): void {
   const count = 2 * level(game.levels, "scatter");
-  const damage = 2 * damageFactor(game);
+  const damage = balance.scatterDamage * damageFactor(game);
   const base = {
     damage,
-    pierce: game.boost.pierce,
+    pierce: 0,
     burst: 0,
     breach: 1,
     hit: undefined,
@@ -210,7 +193,7 @@ export function fire(game: Game, dt: number): void {
     if (member.wait > 0) continue;
     member.wait = Math.max(
       0,
-      member.wait + 1 / (character(member.name).shots_ps * rateFactor(game)),
+      member.wait + 1 / (character(member.name).shots_ps * boostFactor(game)),
     );
     volley(game, member, position(game, index));
     if (index === 0) scatter(game);

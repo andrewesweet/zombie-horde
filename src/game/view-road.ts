@@ -34,11 +34,11 @@ function gateText(gate: Gate, squad: number): [string, string] {
   if (kind === "men") {
     return [signed(value), Math.abs(value) === 1 ? "soldier" : "soldiers"];
   }
-  if (kind === "rate") return [`${signed(value)}%`, "fire rate"];
-  if (kind === "dmg") return [`${signed(value)}%`, "damage"];
-  if (kind === "pierce") return ["+1", "pierce"];
-  const gain = value === 1 ? "pierce +30% dmg" : "+40% fire rate";
-  return [`−${String(dealCost(squad))} soldier`, gain];
+  if (kind === "power") return [`${signed(value)}%`, "firepower"];
+  return [
+    `−${String(dealCost(squad))} soldier`,
+    `+${String(value)}% firepower`,
+  ];
 }
 
 function gateColor(gate: Gate): string {
@@ -62,8 +62,7 @@ function gateRow(layer: Layer, game: Game, row: GateRow): void {
 
 const rewardText: Record<Reward, string> = {
   men: "+1 soldier",
-  rate: "+10% rate",
-  dmg: "+10% dmg",
+  power: "+10% power",
 };
 
 function things(layer: Layer, game: Game): void {

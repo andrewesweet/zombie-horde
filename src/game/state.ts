@@ -56,7 +56,7 @@ export interface GateRow {
   used: boolean;
 }
 
-export type Reward = "men" | "rate" | "dmg";
+export type Reward = "men" | "power";
 
 export interface Crate extends Point {
   health: number;
@@ -109,7 +109,6 @@ export interface Game {
   readonly settings: Settings;
   readonly stressRandom: Random;
   spawnRandom: Random;
-  shieldRandom: Random;
   run: Run;
   readonly log: LogEntry[];
   squad: Soldier[];
@@ -118,8 +117,8 @@ export interface Game {
   // -1, 0 or 1 while a steering key is held.
   steer: number;
   levels: Levels;
-  // Gate and crate boosts add up, in percent.
-  boost: { rate: number; damage: number; pierce: number };
+  // Gates and crates add up, in percent of firepower.
+  boost: number;
   fork: Fork | undefined;
   events: RoadEvent[];
   next: number;
@@ -140,7 +139,6 @@ export interface Game {
   banner: { text: string; age: number } | undefined;
   boss: Boss | undefined;
   grenadeWait: number;
-  lobWait: number;
   lost: number;
   points: number;
   kills: number;
@@ -177,7 +175,6 @@ export function newGame(seed: number, settings: Settings): Game {
     settings,
     stressRandom: stream(seed, "stress", 0, 0),
     spawnRandom: stream(seed, "zombie", 0, 0),
-    shieldRandom: stream(seed, "shield", 0, 0),
     run: Init,
     log: [{ action: "Init", ...Init }],
     squad: roster.slice(0, Init.squad).map(({ name }) => soldier(name)),
@@ -185,7 +182,7 @@ export function newGame(seed: number, settings: Settings): Game {
     target: field.width / 2,
     steer: 0,
     levels: {},
-    boost: { rate: 0, damage: 0, pierce: 0 },
+    boost: 0,
     fork: undefined,
     next: 0,
     clock: 0,
@@ -195,7 +192,6 @@ export function newGame(seed: number, settings: Settings): Game {
     banner: undefined,
     boss: undefined,
     grenadeWait: 0,
-    lobWait: 4,
     lost: 0,
     points: 0,
     kills: 0,
