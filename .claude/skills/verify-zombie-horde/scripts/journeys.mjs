@@ -286,12 +286,11 @@ async function frameTimes({ show, folder }) {
   const page = await show("?perf=200");
   await page.locator("#perf[data-frames]").waitFor();
   await page.waitForFunction(() => {
-    const { frames } = globalThis.document.querySelector("#perf").dataset;
-    return JSON.parse(frames).length >= 300;
+    const { frames, zombies } =
+      globalThis.document.querySelector("#perf").dataset;
+    return JSON.parse(frames).length >= 300 && Number(zombies) >= 150;
   });
-  const count = await page.locator("#perf").getAttribute("data-zombies");
-  const zombies = Number.parseInt(count, 10) || 0;
-  if (zombies < 150) throw new Error(`Only ${zombies} zombies on the road`);
+  const zombies = await page.locator("#perf").getAttribute("data-zombies");
   console.log(`  ok: ${zombies} zombies on the road`);
   console.log(`  ok: ${await page.locator("#perf").textContent()}`);
   await page.screenshot({ path: path.join(folder, "perf.png") });
