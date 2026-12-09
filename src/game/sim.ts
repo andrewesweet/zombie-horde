@@ -100,7 +100,7 @@ function sweep(game: Game): void {
 function clear(game: Game): void {
   heal(game);
   const bonus = 100 * game.run.section;
-  const next = Clear(game.run, game.squad.length, game.run.score + bonus);
+  const next = Clear(game.run, game.run.score + bonus);
   const final = next.phase === "win" ? 100 * next.squad : 0;
   record(game, "Clear", { ...next, score: next.score + final });
   game.cues.add("clear");

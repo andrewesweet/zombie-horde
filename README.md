@@ -3,8 +3,8 @@
 ## Play
 
 A roguelite road run in the browser: eight road sections, a boss after
-sections 3, 6 and 8, and a perk and road pick between sections. Nothing carries
-over between runs.
+sections 3, 6 and 8, and a perk and road pick between sections. A full run takes
+about 10 minutes. Nothing carries over between runs.
 
 Play it at <https://andrewesweet.github.io/zombie-horde/>. The page updates
 after each merge to `main` once the checks pass. To run it locally:

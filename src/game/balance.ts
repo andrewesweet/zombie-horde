@@ -15,7 +15,8 @@ export const balance = {
   grenadeRadius: 80,
   // What each level of a perk adds.
   scatterDamage: 0.8,
-  burnShare: 0.4,
+  burnShare: 0.3,
   grenadeRecharge_s: 0.8,
   loneShare: 0.08,
+  scavengeHidden: 0.4,
 } as const;

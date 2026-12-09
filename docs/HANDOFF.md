@@ -163,9 +163,25 @@ Nobody played the published game by hand for this handoff.
 
 Each row has two gates. Soldier and power gates appear from the first section.
 Deals join the pool in section 3. The six perks are Scatter, Incendiary, Grenadier,
-Medic, Lone wolves and Scavenger. Perks do not enter the threat calculation.
-The bot results and run times above predate this change. Balance tuning and
-refreshing the fixed replays are still pending.
+Medic, Lone wolves and Scavenger. The threat leaves perks out, because it used to
+rise and cancel the perk that a player picked.
+
+The bot played 300 seeds for each row below. With a perk fixed at level 3 and no
+other perks, against 4.3% with none:
+
+| Perk        | Runs won | Gain in points |
+| ----------- | -------- | -------------- |
+| Scavenger   | 25.7%    | 21             |
+| Incendiary  | 25.7%    | 21             |
+| Medic       | 23.3%    | 19             |
+| Lone wolves | 22.0%    | 18             |
+| Scatter     | 15.7%    | 11             |
+| Grenadier   | 14.0%    | 10             |
+
+The bot weighs each deal against the gate beside it and wins 74.7%. It wins 57.0%
+when it never takes a deal and 9.0% when it always does. Which perk to take matters
+less than intended: random picks win 77.0%, and a bot that picks for the size of
+its squad also wins 77.0%. The aim was for the second to win by 10 points or more.
 
 ### Known gaps
 
@@ -264,8 +280,10 @@ The owner or an approved plan settled these. Do not reopen them without asking.
   replaced an earlier plan for a crowd of up to 150.
 - Nothing carries over between runs except what the player remembers: the score,
   seed and medals on the end screen.
-- Threat adapts to half of the squad's strength. The same seed therefore fixes
-  which zombies appear, but a stronger squad still meets more and tougher ones.
+- Threat adapts to half of the strength that comes from soldiers and firepower, and
+  not to perks. Scavenger hides part of the firepower as well. The same seed
+  therefore fixes which zombies appear, but a stronger squad still meets more and
+  tougher ones.
 - Gate boosts add up. They do not multiply.
 
 ### Seeds and replays

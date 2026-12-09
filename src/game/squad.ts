@@ -98,25 +98,28 @@ export function hurtWhere(
 }
 
 // Half of the boost goes to damage and half to fire rate.
-function boostFactor(game: Game): number {
-  return 1 + game.boost / 200;
+function boostFactor(boost: number): number {
+  return 1 + boost / 200;
 }
 
 export function damageFactor(game: Game): number {
   const empty = squadCap - game.squad.length;
   const lone = balance.loneShare * empty * level(game.levels, "lone");
-  return boostFactor(game) * (1 + lone);
+  return boostFactor(game.boost) * (1 + lone);
 }
 
 // Damage a second from soldiers and boosts. Perks are left out, so the threat
-// does not rise to cancel the perk that a player picks.
+// does not rise to cancel the perk that a player picks. For the same reason, part
+// of what a squad with Scavenger collects is left out.
 export function power(game: Game): number {
   let guns = 0;
   for (const { name } of game.squad) {
     const { damage, shots_ps, pellets } = character(name);
     guns += damage * shots_ps * pellets;
   }
-  return guns * boostFactor(game) * boostFactor(game);
+  const hidden = balance.scavengeHidden * level(game.levels, "scav");
+  const factor = boostFactor(game.boost / (1 + hidden));
+  return guns * factor * factor;
 }
 
 export function steerSpeed(game: Game): number {
@@ -193,7 +196,8 @@ export function fire(game: Game, dt: number): void {
     if (member.wait > 0) continue;
     member.wait = Math.max(
       0,
-      member.wait + 1 / (character(member.name).shots_ps * boostFactor(game)),
+      member.wait +
+        1 / (character(member.name).shots_ps * boostFactor(game.boost)),
     );
     volley(game, member, position(game, index));
     if (index === 0) scatter(game);

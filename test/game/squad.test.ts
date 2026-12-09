@@ -139,16 +139,21 @@ it("raises shot damage and shortens the firing wait with a power gate", () => {
   );
 });
 
-// Intent: the threat changes with firepower bought on the road, while perk levels leave it alone.
+// Intent: the threat rises with firepower collected on the road. No perk raises
+// it, and Scavenger lowers it, or the threat would cancel what that perk collects.
 it("does not price perks into the threat", () => {
   const game = started();
   game.boost = makeGate("deal", 3, false).value;
   reheat(game);
   const boosted = game.heat;
   expect(boosted).toBeGreaterThan(1);
-  game.levels = { fire: 3, scatter: 3, gren: 3, lone: 3, medic: 3, scav: 3 };
+  game.levels = { fire: 3, scatter: 3, gren: 3, lone: 3, medic: 3 };
   reheat(game);
   expect(game.heat).toBe(boosted);
+  game.levels = { scav: 1 };
+  reheat(game);
+  expect(game.heat).toBeLessThan(boosted);
+  expect(game.heat).toBeGreaterThan(1);
 });
 
 // Intent: two soldiers joining at once showed their messages on top of each

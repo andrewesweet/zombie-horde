@@ -5,7 +5,7 @@ import { CaseFailure, UnfinishedCase, newCapture } from "./case.js";
 import { monitor } from "./invariants.js";
 
 export const sectionWitnesses = [
-  { seed: 1_571_532_467, section: 4 },
+  { seed: 1, section: 4 },
   { seed: 1_107_202_814, section: 5 },
   { seed: 1_107_202_814, section: 6 },
   { seed: 3_208_624_240, section: 7 },

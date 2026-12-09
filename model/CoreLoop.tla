@@ -43,11 +43,10 @@ Clear ==
     /\ Fighting
     /\ phase' = IF phase = "section" /\ section \in BossSections THEN "boss"
                 ELSE IF section = Last THEN "win" ELSE "pick"
-    /\ squad' \in squad..Cap
     /\ score' \in score..MaxScore
-    /\ UNCHANGED section
+    /\ UNCHANGED <<section, squad>>
 
-(* The player takes a perk, which may add soldiers. *)
+(* The player takes a perk, which may return soldiers. *)
 Perk ==
     /\ phase = "pick"
     /\ phase' = "road"
