@@ -59,6 +59,10 @@ export function digest(app: App): string {
     if (value instanceof Set) return [...(value as Set<unknown>)];
     return value;
   });
+  return fingerprintText(text);
+}
+
+export function fingerprintText(text: string): string {
   let first = 5381;
   let second = 0;
   for (let index = 0; index < text.length; index += 1) {
