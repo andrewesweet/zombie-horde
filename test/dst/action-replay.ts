@@ -10,7 +10,9 @@ export function replayActions(
   actions: ReplayAction[],
   replay: Pick<Replay, "settings" | "options" | "seeds">,
 ) {
-  const { driver, checkSeeds } = replayDriver(replay, false);
+  const { driver, checkSeeds } = replayDriver(replay, {
+    isSavingEvents: false,
+  });
   const logs: LogEntry[][] = [];
   let frames = 0;
   for (const action of actions) {

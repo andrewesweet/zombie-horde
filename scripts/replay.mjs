@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runnerImport } from "vite";
 import { checkLogs } from "./trace-check.mjs";
+import { checkScreens } from "./screens-check.mjs";
 
 const file = process.argv[2];
 if (!file) throw new Error("Usage: npm run replay -- run.json");
@@ -17,6 +18,12 @@ const { module } = await runnerImport("/src/game/replay.ts", {
   configFile: false,
 });
 module.playReplay(replay);
+if (replay.build === "dst-failure") {
+  const { module: failure } = await runnerImport("/test/dst/failure.ts", {
+    configFile: false,
+  });
+  await checkScreens([failure.replayObservations(replay)]);
+}
 await checkLogs([replay.log]);
 console.log(
   `${file}: ${String(replay.events.length)} steps match and the run log is allowed.`,

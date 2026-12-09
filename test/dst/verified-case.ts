@@ -1,5 +1,5 @@
 import { replayActions } from "./action-replay.js";
-import { captureCase, repeatCase } from "./case.js";
+import { captureCase, CaseFailure, repeatCase } from "./case.js";
 
 type Result = ReturnType<typeof repeatCase>;
 
@@ -16,7 +16,11 @@ export function verifyRuns(first: Result, second: Result): void {
 
 export function verifyCase(input: Parameters<typeof captureCase>[0]) {
   const first = captureCase(input);
-  verifyRuns(first, repeatCase(input));
-  verifyRuns(first, replayActions(first.actions, first));
-  return first;
+  try {
+    verifyRuns(first, repeatCase(input));
+    verifyRuns(first, replayActions(first.actions, first));
+    return first;
+  } catch (error) {
+    throw new CaseFailure(first, error);
+  }
 }

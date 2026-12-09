@@ -23,7 +23,7 @@ it("replays an input-driven seeded idle game", () => {
     "input",
   ]);
   expect(new Set(endEvents.map((event) => event.tick)).size).toBe(1);
-  const { driver } = replayDriver(run.replay, false);
+  const { driver } = replayDriver(run.replay, { isSavingEvents: false });
   for (const event of run.replay.events) apply(driver, event);
   expect(driver.app.copyRequested).toBe(true);
   expect(driver.app.saveRequested).toBe(true);

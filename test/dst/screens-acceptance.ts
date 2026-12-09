@@ -6,7 +6,7 @@ import {
   screen,
   type ScreenObservation,
 } from "../../src/game/driver.js";
-import { settings } from "../../src/game/settings.js";
+import { CaseFailure, newCapture } from "./case.js";
 
 type Target = "pick" | "road" | "end";
 type Restart = "same" | "new" | "none";
@@ -62,56 +62,71 @@ function playToEnd(driver: ReturnType<typeof newDriver>, input: Witness): void {
 }
 
 export function runWitness(input: Witness) {
-  const observations: ScreenObservation[] = [];
+  const capture = newCapture();
+  const { actions, observations, seeds, settings, options } = capture;
   const steps = new Set<string>();
   let current = "title";
   let request = "";
   let pause = "";
   let nextSeed = input.seed;
-  const driver = newDriver(
-    settings,
-    () => {
-      const result = nextSeed;
-      nextSeed += 1;
-      return result;
-    },
-    { traceable: false, muted: true, battery: false },
-    {
-      afterStep: (app) => {
-        if (screen(app) === "play") steps.add("tick:play>play");
+  try {
+    const driver = newDriver(
+      settings,
+      () => {
+        const result = nextSeed;
+        nextSeed += 1;
+        seeds.push(result);
+        return result;
       },
-      onObservation: (event) => {
-        observations.push(event);
-        if (event.kind === "restart") {
-          request = event.same ? "again" : "new";
-          return;
-        }
-        if (event.kind === "held") {
-          steps.add(`${event.held ? "hold" : "release"}:${current}>${current}`);
-          return;
-        }
-        steps.add(
-          `${screenAction(event, request, pause)}:${event.from}>${event.to}`,
-        );
-        current = event.to;
+      options,
+      {
+        isSavingEvents: false,
+        captureAction: (action) => {
+          actions.push(action);
+        },
+        afterStep: (app) => {
+          if (screen(app) === "play") steps.add("tick:play>play");
+        },
+        onObservation: (event) => {
+          observations.push(event);
+          if (event.kind === "restart") {
+            request = event.same ? "again" : "new";
+            return;
+          }
+          if (event.kind === "held") {
+            steps.add(
+              `${event.held ? "hold" : "release"}:${current}>${current}`,
+            );
+            return;
+          }
+          steps.add(
+            `${screenAction(event, request, pause)}:${event.from}>${event.to}`,
+          );
+          current = event.to;
+        },
       },
-    },
-  );
-  driver.frame(1000);
-  driver.send({ type: "keydown", key: "Enter" });
-  driver.send({ type: "keydown", key: "ArrowLeft" });
-  driver.send({ type: "keyup", key: "ArrowLeft" });
-  pause = "pause";
-  driver.send({ type: "keydown", key: "Escape" });
-  driver.send({ type: "keydown", key: "Enter" });
-  pause = "hide";
-  driver.send({ type: "hide" });
-  driver.send({ type: "keydown", key: "Enter" });
-  driver.send({ type: "keydown", key: "ArrowLeft" });
-  playToEnd(driver, input);
-  if (input.restart !== "none")
-    driver.send({ type: "keydown", key: input.restart === "same" ? "r" : "n" });
-  return { input, observations, steps };
+    );
+    driver.frame(1000);
+    driver.send({ type: "keydown", key: "Enter" });
+    driver.send({ type: "keydown", key: "ArrowLeft" });
+    driver.send({ type: "keyup", key: "ArrowLeft" });
+    pause = "pause";
+    driver.send({ type: "keydown", key: "Escape" });
+    driver.send({ type: "keydown", key: "Enter" });
+    pause = "hide";
+    driver.send({ type: "hide" });
+    driver.send({ type: "keydown", key: "Enter" });
+    driver.send({ type: "keydown", key: "ArrowLeft" });
+    playToEnd(driver, input);
+    if (input.restart !== "none")
+      driver.send({
+        type: "keydown",
+        key: input.restart === "same" ? "r" : "n",
+      });
+    return { input, ...capture, steps };
+  } catch (error) {
+    throw new CaseFailure(capture, error);
+  }
 }
 
 export function missingSteps(results: ReturnType<typeof runWitness>[]) {

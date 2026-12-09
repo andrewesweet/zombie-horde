@@ -53,12 +53,12 @@ function run(
   isSavingEvents: boolean,
   actions: ReplayAction[] | undefined,
   observations: ScreenObservation[],
+  seeds: number[],
 ) {
   const next = random(input.seed);
   const check = monitor();
   const play = newPilot(input.pilot, next);
   let nextSeed = input.seed;
-  const seeds: number[] = [];
   const driver = newDriver(
     settings,
     () => {
@@ -118,32 +118,53 @@ function run(
 }
 
 export function runCase(input: Case) {
-  const { driver, logs, frames } = run(input, true, undefined, []);
+  const { driver, logs, frames } = run(input, true, undefined, [], []);
   return { replay: driver.record("dst"), logs, frames };
 }
 
-export function captureCase(input: Case) {
-  const actions: ReplayAction[] = [];
-  const observations: ScreenObservation[] = [];
-  const { driver, logs, frames, seeds } = run(
-    input,
-    false,
-    actions,
-    observations,
-  );
+export class CaseFailure extends Error {
+  constructor(
+    readonly capture: {
+      actions: ReplayAction[];
+      observations: ScreenObservation[];
+      seeds: number[];
+      settings: typeof settings;
+      options: typeof options;
+    },
+    cause: unknown,
+  ) {
+    super("Captured game case failed", { cause });
+  }
+}
+
+export function newCapture() {
   return {
-    actions,
-    observations,
-    seeds,
+    actions: [] as ReplayAction[],
+    observations: [] as ScreenObservation[],
+    seeds: [] as number[],
     settings,
     options,
-    finalDigest: digest(driver.app),
-    logs,
-    frames,
   };
 }
 
+export function captureCase(input: Case) {
+  const capture = newCapture();
+  const { actions, observations, seeds } = capture;
+  try {
+    const { driver, logs, frames } = run(
+      input,
+      false,
+      actions,
+      observations,
+      seeds,
+    );
+    return { ...capture, finalDigest: digest(driver.app), logs, frames };
+  } catch (error) {
+    throw new CaseFailure(capture, error);
+  }
+}
+
 export function repeatCase(input: Case) {
-  const { driver, logs, frames } = run(input, false, undefined, []);
+  const { driver, logs, frames } = run(input, false, undefined, [], []);
   return { finalDigest: digest(driver.app), logs, frames };
 }
