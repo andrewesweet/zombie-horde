@@ -10,11 +10,11 @@ it("observes immediate and scheduled screen changes at their actual ticks", () =
     settings,
     () => 123,
     { traceable: true, muted: true, battery: false },
-    undefined,
-    false,
-    undefined,
-    (change) => {
-      changes.push(change);
+    {
+      isSavingEvents: false,
+      onScreen: (change) => {
+        changes.push(change);
+      },
     },
   );
   driver.send({ type: "keydown", key: "Enter" });

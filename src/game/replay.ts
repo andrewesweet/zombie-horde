@@ -48,8 +48,7 @@ export function replayDriver(
       return seed;
     },
     replay.options,
-    undefined,
-    isSavingEvents,
+    { isSavingEvents },
   );
   return {
     driver,

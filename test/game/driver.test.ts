@@ -10,8 +10,10 @@ it("observes every simulated tick, including multiple ticks in one frame", () =>
     settings,
     () => 123,
     { traceable: false, muted: false, battery: false },
-    (_app, tick) => {
-      ticks.push(tick);
+    {
+      afterStep: (_app, tick) => {
+        ticks.push(tick);
+      },
     },
   );
   game.send({ type: "keydown", key: "Enter" });
@@ -27,7 +29,9 @@ it("observes every simulated tick, including multiple ticks in one frame", () =>
 it("can run without saving events while preserving the traceable app", () => {
   const options = { traceable: true, muted: false, battery: false };
   const recorded = newDriver(settings, () => 123, options);
-  const unrecorded = newDriver(settings, () => 123, options, undefined, false);
+  const unrecorded = newDriver(settings, () => 123, options, {
+    isSavingEvents: false,
+  });
   for (const driver of [recorded, unrecorded]) {
     driver.send({ type: "keydown", key: "Enter" });
     driver.frame(100);

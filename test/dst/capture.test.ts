@@ -10,10 +10,11 @@ it("captures inputs, scheduled inputs, frames and stress without recording diges
     settings,
     () => 123,
     { traceable: true, muted: false, battery: false },
-    undefined,
-    false,
-    (action) => {
-      actions.push(action);
+    {
+      isSavingEvents: false,
+      captureAction: (action) => {
+        actions.push(action);
+      },
     },
   );
   driver.send({ type: "keydown", key: "Enter" });

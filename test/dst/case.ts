@@ -1,5 +1,5 @@
 import { random } from "../../src/core/random.js";
-import { newDriver } from "../../src/game/driver.js";
+import { newDriver, type ScreenChange } from "../../src/game/driver.js";
 import { digest, type ReplayAction } from "../../src/game/record.js";
 import type { App } from "../../src/game/app.js";
 import { settings } from "../../src/game/settings.js";
@@ -48,13 +48,6 @@ function holdEnd(
 
 const options = { traceable: true, muted: true, battery: false };
 
-interface ScreenChange {
-  from: string;
-  to: string;
-  tick: number;
-  cause: "input" | "scheduled" | "tick" | "stress";
-}
-
 function run(
   input: Case,
   isSavingEvents: boolean,
@@ -75,15 +68,17 @@ function run(
       return seed;
     },
     options,
-    check,
-    isSavingEvents,
-    actions
-      ? (action) => {
+    {
+      afterStep: check,
+      isSavingEvents,
+      ...(actions && {
+        captureAction: (action: ReplayAction) => {
           actions.push(action);
-        }
-      : undefined,
-    (change) => {
-      screens.push(change);
+        },
+      }),
+      onScreen: (change) => {
+        screens.push(change);
+      },
     },
   );
   const logs: LogEntry[][] = [];

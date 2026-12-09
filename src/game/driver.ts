@@ -8,7 +8,6 @@ import {
   type ReplayAction,
 } from "./record.js";
 import type { Settings } from "./settings.js";
-import { isFighting } from "./sim.js";
 import { view } from "./view.js";
 
 function checkSchedule(at: number, current: number, last: number): void {
@@ -18,10 +17,18 @@ function checkSchedule(at: number, current: number, last: number): void {
     );
 }
 
-function screen(app: App): string {
+export type Screen = "title" | "play" | "pause" | "pick" | "road" | "end";
+export interface ScreenChange {
+  from: Screen;
+  to: Screen;
+  tick: number;
+  cause: "input" | "scheduled" | "tick" | "stress";
+}
+
+function screen(app: App): Screen {
   if (app.paused) return "pause";
-  if (isFighting(app.game)) return "play";
   const phase = app.game.run.phase;
+  if (phase === "section" || phase === "boss") return "play";
   return phase === "over" || phase === "win" ? "end" : phase;
 }
 
@@ -29,16 +36,14 @@ export function newDriver(
   settings: Settings,
   newSeed: () => number,
   options: { traceable: boolean; muted: boolean; battery: boolean },
-  afterStep?: (app: App, tick: number) => void,
-  isSavingEvents = true,
-  captureAction?: (action: ReplayAction) => void,
-  onScreen?: (change: {
-    from: string;
-    to: string;
-    tick: number;
-    cause: "input" | "scheduled" | "tick" | "stress";
-  }) => void,
+  hooks: {
+    afterStep?: (app: App, tick: number) => void;
+    isSavingEvents?: boolean;
+    captureAction?: (action: ReplayAction) => void;
+    onScreen?: (change: ScreenChange) => void;
+  } = {},
 ) {
+  const { afterStep, isSavingEvents = true, captureAction, onScreen } = hooks;
   const isRecording = options.traceable && isSavingEvents;
   const seeds: number[] = [];
   const events: RecordedEvent[] = [];
@@ -57,10 +62,7 @@ export function newDriver(
   let cues = new Set(app.game.cues);
   const pending: { tick: number; input: Input }[] = [];
   let lastScreen = screen(app);
-  function observe(
-    tick: number,
-    cause: "input" | "scheduled" | "tick" | "stress",
-  ): void {
+  function observe(tick: number, cause: ScreenChange["cause"]): void {
     const nextScreen = screen(app);
     if (nextScreen === lastScreen) return;
     onScreen?.({ from: lastScreen, to: nextScreen, tick, cause });
