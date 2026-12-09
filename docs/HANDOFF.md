@@ -145,6 +145,8 @@ These facts were read on 9 December 2026.
   file only when its SHA-256 hash matches the pinned one.
 - `npm run ci` passed on a Linux computer with Node 26 and Java 25 for this
   documentation change. GitHub's runner uses Node 22.
+- The mutation score of the core is 95.41%. The gate is 90%. The compressed build is
+  187 KB, against a limit of 400 KB.
 - A bot that never steers won 0 of 20 runs. A bot that steers won 19 of 20, with a
   median winning time of 9.5 minutes and a longest of 10.3 minutes.
 
