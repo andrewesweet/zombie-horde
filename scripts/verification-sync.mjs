@@ -9,14 +9,17 @@ const upkeep = {
   "verify-zombie-horde-models":
     "/statechart for each model you changed, then /maintain-formal-verification-skill",
 };
+// A major change needs the upkeep of both skills, so both cover all of it.
+const major = ["model", "src/browser", "src/core", "src/game"];
 const covered = {
-  "verify-zombie-horde": ["src/browser", "src/core", "src/game"],
-  "verify-zombie-horde-models": ["model", "src/core", "src/game", "test/dst"],
+  "verify-zombie-horde": major,
+  "verify-zombie-horde-models": [...major, "test/dst"],
 };
-// Drawing, sound and balance numbers are not major changes.
+// Drawing, sound and the numbers in balance.ts are not major changes.
 const exempt = new Set([
   "model/README.md",
   "src/game/balance.ts",
+  "src/game/notes.ts",
   "src/game/scene.ts",
   "src/game/sounds.ts",
   "src/game/view-road.ts",
@@ -44,12 +47,12 @@ function filesUnder(root, folder) {
     );
 }
 
-// Colours are drawing, even in a file that also holds rules.
+// Colours and sound cues do not count, even in a file that also holds rules.
 function contents(root, file) {
-  return readFileSync(path.join(root, file), "utf8").replaceAll(
-    /"#[\da-f]{6}"/g,
-    '"#"',
-  );
+  return readFileSync(path.join(root, file), "utf8")
+    .replaceAll(/"#[\da-f]{6}"/g, '"#"')
+    .replaceAll(/^ *game\.cues\.add\("[a-z]+"\);\n/gm, "")
+    .replaceAll(/game\.cues\.add\("[a-z]+"\);/g, "");
 }
 
 function fingerprint(skill, buttons, root = ".") {

@@ -13,7 +13,6 @@ import {
 } from "./squad.js";
 import {
   field,
-  note,
   type Barrel,
   type Drop,
   type Game,
@@ -23,6 +22,7 @@ import {
   type Reward,
   type Zombie,
 } from "./state.js";
+import { note } from "./notes.js";
 
 function touching(game: Game, at: Point, radius: number): number {
   return game.squad.findIndex((_, index) =>

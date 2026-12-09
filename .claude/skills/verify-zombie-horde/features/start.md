@@ -20,7 +20,7 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 
 - **Title.** Opens `?seed=8`. `title.png` shows the help, three soldiers, both switches and `seed 8`.
 - **Start.** Uses each entry point in its own session. The top bar reads `Section 1/8` in `started.png`.
-- **Proof.** Loses the third run and matches its replay.
+- **Proof.** Loses each run and matches its replay.
 
 ## Gotchas
 

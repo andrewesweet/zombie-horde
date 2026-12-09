@@ -45,9 +45,9 @@ it("passes while nothing covered has changed", () => {
 it.each([
   ["src/core/run.ts", [page, models]],
   ["src/game/input.ts", [page, models]],
-  ["src/browser/start.ts", [page]],
-  ["model/CoreLoop.tla", [models]],
-  ["model/Screens.cfg", [models]],
+  ["src/browser/start.ts", [page, models]],
+  ["model/CoreLoop.tla", [page, models]],
+  ["model/Screens.cfg", [page, models]],
   ["test/dst/pilot.ts", [models]],
 ])("names %s and the upkeep to run when it changes", (file, stale) => {
   edit(file);
@@ -69,6 +69,15 @@ it.each([
   );
 });
 
+// Intent: the specification, "a major change runs ... both".
+it("still fails when only one of the two skills was brought up to date", () => {
+  edit("src/browser/start.ts");
+  confirm(page, commit, "buttons", root);
+  expect(() => check("buttons", root)).toThrow(`${models} was`);
+  confirm(models, commit, "buttons", root);
+  expect(() => check("buttons", root)).not.toThrow();
+});
+
 it("fails when a covered file is added or removed", () => {
   const added = path.join(root, "src/core/added.ts");
   writeFileSync(added, "");
@@ -78,7 +87,7 @@ it("fails when a covered file is added or removed", () => {
   expect(() => check("buttons", root)).toThrow("src/core/perks.ts");
 });
 
-it("ignores drawing, sound, balance numbers, colours and notes", () => {
+it("ignores drawing, sound, balance numbers, colours and cues", () => {
   for (const file of [
     "src/drawing/renderer.ts",
     "src/sound/synth.ts",
@@ -87,6 +96,7 @@ it("ignores drawing, sound, balance numbers, colours and notes", () => {
     "src/game/view-road.ts",
     "src/game/view-screens.ts",
     "src/game/balance.ts",
+    "src/game/notes.ts",
     "model/README.md",
   ])
     edit(file);
@@ -94,6 +104,18 @@ it("ignores drawing, sound, balance numbers, colours and notes", () => {
   const text = readFileSync(catalog, "utf8");
   expect(text).toContain("#4f8ef7");
   writeFileSync(catalog, text.replace("#4f8ef7", "#000000"));
+  for (const [file, cue] of [
+    ["combat", '  game.cues.add("blast");\n'],
+    ["squad", 'game.cues.add("hurt");'],
+  ]) {
+    const rules = path.join(root, `src/game/${file}.ts`);
+    const before = readFileSync(rules, "utf8");
+    expect(before).toContain(cue);
+    writeFileSync(
+      rules,
+      before.split(cue).join(cue.replace(/blast|hurt/, "end")),
+    );
+  }
   expect(() => check("buttons", root)).not.toThrow();
 });
 
@@ -123,4 +145,13 @@ it.each([
       command: expect.objectContaining({ type }),
     }),
   );
+});
+
+it("offers the run log only on a traced end screen", () => {
+  const screens = JSON.parse(screenButtons());
+  const saves = screens.filter((buttons) =>
+    buttons.some(({ command }) => command.type === "save"),
+  );
+  // Lost and won, with ?trace only.
+  expect(saves).toHaveLength(2);
 });

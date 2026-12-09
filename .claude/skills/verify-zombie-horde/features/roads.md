@@ -17,7 +17,7 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 
 - **Offer.** Plays to the first choice. `roads.png` reads `Pick the road for section 2`.
 - **Tap.** Taps the second card. Section 2 starts on that road.
-- **Enter.** Plays to the next choice and presses Enter. The first road is taken.
+- **Keys.** Plays to the next choice and presses the down arrow, then Enter. The second road is taken.
 - **Proof.** Loses the run and matches its replay.
 
 ## Gotchas

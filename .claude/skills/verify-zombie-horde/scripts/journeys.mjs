@@ -27,8 +27,8 @@ async function start({ open }) {
     begin();
     game.sees("Section 1/8");
     await game.shot("started");
+    await prove(game);
   }
-  await prove(game);
 }
 
 async function steering({ open }) {
@@ -137,9 +137,10 @@ async function roads({ open }) {
   game.sees("Section 2/8");
   await game.shot("section-2");
   game.play(inPhase("road"));
-  const [first] = game.game().forks;
+  const [, other] = game.game().forks;
+  game.key("ArrowDown");
   game.key("Enter");
-  game.check(game.game().fork === first, "Enter takes the first road");
+  game.check(game.game().fork === other, "the arrow keys move the choice");
   await prove(game);
 }
 
@@ -288,6 +289,11 @@ async function frameTimes({ show, folder }) {
     const { frames } = globalThis.document.querySelector("#perf").dataset;
     return JSON.parse(frames).length >= 300;
   });
+  const zombies = Number(
+    await page.locator("#perf").getAttribute("data-zombies"),
+  );
+  if (zombies < 150) throw new Error(`Only ${zombies} zombies on the road`);
+  console.log(`  ok: ${zombies} zombies on the road`);
   console.log(`  ok: ${await page.locator("#perf").textContent()}`);
   await page.screenshot({ path: path.join(folder, "perf.png") });
 }

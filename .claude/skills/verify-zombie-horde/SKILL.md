@@ -111,8 +111,8 @@ A major change must bring this skill up to date with
 [`sync.json`](sync.json) records the commit that the skill was last confirmed
 against and a digest of each covered file.
 
-Confirm the skill only as the last step of that upkeep, after every journey has
-passed on the page at the commit you checked:
+Confirm the skill only as the last step of that upkeep, after `drive.mjs all` and
+`drive.mjs --headless win` have passed at the commit you checked:
 
 ```sh
 npm run verification-sync -- --confirm verify-zombie-horde "$(git rev-parse HEAD)"

@@ -110,11 +110,12 @@ function overlay(parent: HTMLElement) {
   parent.append(box);
   box.id = "perf";
   const times: number[] = [];
-  return (milliseconds: number) => {
+  return (milliseconds: number, zombies: number) => {
     times.push(milliseconds);
     if (times.length > 600) times.shift();
     box.textContent = `busiest 1%: ${slowest(times).toFixed(1)} ms`;
     box.dataset["frames"] = JSON.stringify(times);
+    box.dataset["zombies"] = String(zombies);
   };
 }
 
@@ -165,7 +166,7 @@ export async function start(root: HTMLElement): Promise<void> {
     if (!driver.frame(now)) return;
     renderer.draw(driver.scene());
     audio.sound(driver.cues(), app.muted);
-    report?.(performance.now() - begun);
+    report?.(performance.now() - begun, app.game.zombies.length);
   };
   const tick = (now: number) => {
     draw(now);

@@ -15,9 +15,9 @@
 
 Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zombie-horde/scripts/drive.mjs perf`. It has no headless form.
 
-- **Measure.** Opens `?perf=200` on the real clock and waits for 300 frames. It prints the same text as the page.
+- **Measure.** Opens `?perf=200` on the real clock and waits for 300 frames. It fails with fewer than 150 zombies on the road, and prints the same text as the page.
 
 ## Gotchas
 
 - The number has no meaning here, because this browser draws without a graphics chip. Use `npm run perf` for a measurement.
-- Frame times stay on the page in `#perf`, in its `data-frames` attribute.
+- Frame times stay on the page in `#perf`, in its `data-frames` attribute. `data-zombies` is the number on the road in the last frame.

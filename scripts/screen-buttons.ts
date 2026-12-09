@@ -13,9 +13,9 @@ const phases: readonly Run["phase"][] = [
   "win",
 ];
 
-function appOn(phase: Run["phase"], isPaused: boolean): App {
+function appOn(phase: Run["phase"], isPaused: boolean, isTraced: boolean): App {
   const app = newApp(settings, () => 1, {
-    traceable: true,
+    traceable: isTraced,
     muted: false,
     battery: false,
   });
@@ -29,8 +29,10 @@ function appOn(phase: Run["phase"], isPaused: boolean): App {
 // Where each screen puts its buttons, which decides what a tap does. The view
 // files also draw, and a change to the drawing alone must not count.
 export function screenButtons(): string {
-  return JSON.stringify([
-    view(appOn("section", true)).buttons,
-    ...phases.map((phase) => view(appOn(phase, false)).buttons),
-  ]);
+  return JSON.stringify(
+    [true, false].flatMap((isTraced) => [
+      view(appOn("section", true, isTraced)).buttons,
+      ...phases.map((phase) => view(appOn(phase, false, isTraced)).buttons),
+    ]),
+  );
 }
