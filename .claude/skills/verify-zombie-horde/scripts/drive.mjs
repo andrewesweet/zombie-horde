@@ -96,12 +96,16 @@ function toolsFor(browser, folder) {
   };
 }
 
+function checkErrors() {
+  if (errors.length > 0) throw errors[0];
+}
+
 async function drive(name, browser, folder) {
   mkdirSync(folder, { recursive: true });
   console.log(name);
   if (browser) await reset(browser);
   await known[name](toolsFor(browser, folder));
-  if (errors.length > 0) throw errors[0];
+  checkErrors();
   console.log(`  evidence: ${folder}`);
 }
 

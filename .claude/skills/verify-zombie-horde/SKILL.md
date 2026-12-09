@@ -54,12 +54,11 @@ Run these from the root of the repository:
 .claude/skills/verify-zombie-horde/scripts/drive.mjs --headless all # no browser
 ```
 
-A name is the name of a feature file, except `win`. Use `--headless` while you work: all 13 of
-its journeys take about 20 seconds. On the page a journey
-takes one to four minutes, and `all` took 15 minutes when it was first run. Finish
-on the page, because the headless run
-does not touch `src/browser/` or the drawing. `perf` and `selfcheck` run only on
-the page, and `win` runs only without it.
+A name is the name of a feature file, except `win`. Use `--headless` while you
+work: all 13 of its journeys take about 20 seconds. On the page a journey takes one
+to four minutes, and `all` took 15 minutes when it was first run. Finish on the
+page, because the headless run does not touch `src/browser/` or the drawing. `perf`
+and `selfcheck` run only on the page, and `win` runs only without it.
 
 The journeys are short functions in [`scripts/journeys.mjs`](scripts/journeys.mjs).
 To prove something new, add to the journey for that feature. A session gives you:
