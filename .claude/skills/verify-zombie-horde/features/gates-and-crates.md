@@ -25,5 +25,5 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 ## Gotchas
 
 - A soldier gate starts at −1 and takes a soldier if you do not raise it.
-- From section 3, a row can include a purple deal gate. It trades soldiers for firepower and has a fixed value. This journey stays in section 1.
+- From section 3, a row can include a purple deal gate. It trades soldiers for firepower and has a fixed value. This journey uses seed 1 to show a gate row and collect a crate reward in section 1.
 - With five soldiers, a recruit becomes a 15-point firepower boost.
