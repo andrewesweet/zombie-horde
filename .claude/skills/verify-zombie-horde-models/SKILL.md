@@ -68,8 +68,9 @@ copy of its configuration, set `MaxScore` to 0, which leaves 139.
 | `Simulation runs miss CoreLoop steps`                  | No simulated run reached a step of the model. Balance moved, or a step became impossible.        |
 | A failure that names a file in `reports/dst-failures/` | Run `npm run replay -- <file>` to reproduce it.                                                  |
 
-`npm run model` prints `Deadlock reached` on purpose for logs that it has broken
-itself. Trust the exit code, and the last message before it stops.
+`npm run model` also breaks some logs itself and checks that TLC rejects them. Each
+prints only a line that says the log is rejected, so a printed `Deadlock reached` is
+always a real failure.
 
 To tell a bug from a wrong model, take the failing path and follow it in the code,
 one step for each action. `CoreLoop` actions have the same names as the functions in
@@ -112,5 +113,6 @@ change to the covered files and all three commands have passed:
 npm run verification-sync -- --confirm verify-zombie-horde-models "$(git rev-parse HEAD)"
 ```
 
-Never run it only to make CI pass. If `git show` cannot find the recorded commit,
-it came from a squashed pull request. Run `git fetch origin <commit>`.
+Give the time that the upkeep took in the pull request. Never run the command only
+to make CI pass. If `git show` cannot find the recorded commit, it came from a
+squashed pull request. Run `git fetch origin <commit>`.

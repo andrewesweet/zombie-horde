@@ -118,5 +118,6 @@ Confirm the skill only as the last step of that upkeep, after `drive.mjs all` an
 npm run verification-sync -- --confirm verify-zombie-horde "$(git rev-parse HEAD)"
 ```
 
-Never run it only to make CI pass. If `git show` cannot find the recorded commit,
-it came from a squashed pull request. Run `git fetch origin <commit>`.
+Give the time that the upkeep took in the pull request. Never run the command only
+to make CI pass. If `git show` cannot find the recorded commit, it came from a
+squashed pull request. Run `git fetch origin <commit>`.
