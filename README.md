@@ -44,7 +44,8 @@ browser.
 `npm run ci` runs the local checks, including `npm run dst` for 100 seeded
 whole-game simulations, their repeats and action replays. The simulation check
 also validates game logs against CoreLoop and screen transitions against Screens
-with TLC. To run a fixed replay check in a browser,
+with TLC. Extra seeded games cover late losses; the check fails if any approved
+CoreLoop step is missing. To run a fixed replay check in a browser,
 install the browsers with `npx playwright install chromium firefox webkit`, build
 the game with `npm run build`, and run `npm run browser-replays -- chromium`
 (or `firefox` or `webkit`). `npm run perf` is a separate Chromium timing probe.
