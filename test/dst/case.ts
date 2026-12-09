@@ -48,7 +48,19 @@ function holdEnd(
 
 const options = { traceable: true, muted: true, battery: false };
 
-function run(input: Case, isSavingEvents: boolean, actions?: ReplayAction[]) {
+interface ScreenChange {
+  from: string;
+  to: string;
+  tick: number;
+  cause: "input" | "scheduled" | "tick" | "stress";
+}
+
+function run(
+  input: Case,
+  isSavingEvents: boolean,
+  actions: ReplayAction[] | undefined,
+  screens: ScreenChange[],
+) {
   const next = random(input.seed);
   const check = monitor();
   const play = newPilot(input.pilot, next);
@@ -70,6 +82,9 @@ function run(input: Case, isSavingEvents: boolean, actions?: ReplayAction[]) {
           actions.push(action);
         }
       : undefined,
+    (change) => {
+      screens.push(change);
+    },
   );
   const logs: LogEntry[][] = [];
   let isRestarted = false;
@@ -105,15 +120,17 @@ function run(input: Case, isSavingEvents: boolean, actions?: ReplayAction[]) {
 }
 
 export function runCase(input: Case) {
-  const { driver, logs, frames } = run(input, true);
+  const { driver, logs, frames } = run(input, true, undefined, []);
   return { replay: driver.record("dst"), logs, frames };
 }
 
 export function captureCase(input: Case) {
   const actions: ReplayAction[] = [];
-  const { driver, logs, frames, seeds } = run(input, false, actions);
+  const screens: ScreenChange[] = [];
+  const { driver, logs, frames, seeds } = run(input, false, actions, screens);
   return {
     actions,
+    screens,
     seeds,
     settings,
     options,
@@ -124,6 +141,6 @@ export function captureCase(input: Case) {
 }
 
 export function repeatCase(input: Case) {
-  const { driver, logs, frames } = run(input, false);
+  const { driver, logs, frames } = run(input, false, undefined, []);
   return { finalDigest: digest(driver.app), logs, frames };
 }

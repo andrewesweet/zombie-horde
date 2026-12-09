@@ -1,0 +1,44 @@
+import { expect, it } from "vitest";
+import { newDriver } from "../../src/game/driver.js";
+import { settings } from "../../src/game/settings.js";
+import { captureCase } from "./case.js";
+
+// Intent: stopped-screen transitions retain the tick at which play stopped.
+it("observes immediate and scheduled screen changes at their actual ticks", () => {
+  const changes: unknown[] = [];
+  const driver = newDriver(
+    settings,
+    () => 123,
+    { traceable: true, muted: true, battery: false },
+    undefined,
+    false,
+    undefined,
+    (change) => {
+      changes.push(change);
+    },
+  );
+  driver.send({ type: "keydown", key: "Enter" });
+  driver.schedule(1, { type: "hide" });
+  driver.frame(100);
+  driver.frame(200);
+  driver.send({ type: "keydown", key: "Escape" });
+  expect(changes).toEqual([
+    { from: "title", to: "play", tick: 0, cause: "input" },
+    { from: "play", to: "pause", tick: 1, cause: "scheduled" },
+    { from: "pause", to: "play", tick: 1, cause: "input" },
+  ]);
+});
+
+it("observes a fight ending on the tick that ends play", () => {
+  const result = captureCase({
+    seed: 1,
+    pilot: "idle",
+    fps: 60,
+    restart: "none",
+  });
+  const end = result.screens.find(
+    (change) => change.from === "play" && change.to === "end",
+  );
+  expect(end).toMatchObject({ cause: "tick" });
+  expect(end?.tick).toBeGreaterThan(0);
+});

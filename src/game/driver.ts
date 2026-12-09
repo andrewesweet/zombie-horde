@@ -8,6 +8,7 @@ import {
   type ReplayAction,
 } from "./record.js";
 import type { Settings } from "./settings.js";
+import { isFighting } from "./sim.js";
 import { view } from "./view.js";
 
 function checkSchedule(at: number, current: number, last: number): void {
@@ -17,6 +18,13 @@ function checkSchedule(at: number, current: number, last: number): void {
     );
 }
 
+function screen(app: App): string {
+  if (app.paused) return "pause";
+  if (isFighting(app.game)) return "play";
+  const phase = app.game.run.phase;
+  return phase === "over" || phase === "win" ? "end" : phase;
+}
+
 export function newDriver(
   settings: Settings,
   newSeed: () => number,
@@ -24,6 +32,12 @@ export function newDriver(
   afterStep?: (app: App, tick: number) => void,
   isSavingEvents = true,
   captureAction?: (action: ReplayAction) => void,
+  onScreen?: (change: {
+    from: string;
+    to: string;
+    tick: number;
+    cause: "input" | "scheduled" | "tick" | "stress";
+  }) => void,
 ) {
   const isRecording = options.traceable && isSavingEvents;
   const seeds: number[] = [];
@@ -42,10 +56,22 @@ export function newDriver(
   let scene = view(app);
   let cues = new Set(app.game.cues);
   const pending: { tick: number; input: Input }[] = [];
+  let lastScreen = screen(app);
+  function observe(
+    tick: number,
+    cause: "input" | "scheduled" | "tick" | "stress",
+  ): void {
+    const nextScreen = screen(app);
+    if (nextScreen === lastScreen) return;
+    onScreen?.({ from: lastScreen, to: nextScreen, tick, cause });
+    lastScreen = nextScreen;
+  }
   function dispatch(tick: number): void {
     while (pending[0]?.tick === tick) {
       const next = pending.shift();
-      if (next) handle(app, next.input, view(app));
+      if (!next) continue;
+      handle(app, next.input, view(app));
+      observe(tick, "scheduled");
     }
   }
   return {
@@ -56,6 +82,7 @@ export function newDriver(
     send: (input: Input) => {
       captureAction?.({ kind: "input", input });
       handle(app, input, scene);
+      observe(pace.steps, "input");
       if (isRecording)
         events.push({
           kind: "input",
@@ -80,6 +107,7 @@ export function newDriver(
     stress: (count: number) => {
       captureAction?.({ kind: "stress", count });
       stress(app.game, count);
+      observe(pace.steps, "stress");
       if (isRecording)
         events.push({
           kind: "stress",
@@ -92,6 +120,7 @@ export function newDriver(
       captureAction?.({ kind: "frame", now });
       dispatch(pace.steps);
       const isDrawn = shouldDraw(app, pace, now, dispatch, (tick) => {
+        observe(tick, "tick");
         afterStep?.(app, tick);
       });
       if (isDrawn) {
