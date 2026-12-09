@@ -18,7 +18,6 @@ import {
   medicReturns,
   offer,
   perkIds,
-  synergies,
   take,
 } from "../../src/core/perks.js";
 import { pick, random, sample, stream } from "../../src/core/random.js";
@@ -37,17 +36,17 @@ it.each([
   expect(dealCost(squad)).toBe(cost);
 });
 
-// Intent: "recruiting at the cap adds damage instead".
-it("turns soldiers past the cap into damage", () => {
-  expect(recruit(3, 2, 5)).toEqual({ joins: 2, damage: 0 });
-  expect(recruit(4, 2, 5)).toEqual({ joins: 1, damage: 15 });
-  expect(recruit(5, 2, 5)).toEqual({ joins: 0, damage: 30 });
+// Intent: "recruiting at the cap adds firepower instead".
+it("turns soldiers past the cap into firepower", () => {
+  expect(recruit(3, 2, 5)).toEqual({ joins: 2, power: 0 });
+  expect(recruit(4, 2, 5)).toEqual({ joins: 1, power: 15 });
+  expect(recruit(5, 2, 5)).toEqual({ joins: 0, power: 30 });
 });
 
-const nothing = { recruits: 0, losses: 0, rate: 0, damage: 0, pierce: 0 };
+const nothing = { recruits: 0, losses: 0, power: 0 };
 
-function gate(kind: GateKind, roll = 0, isRaisable = true) {
-  return makeGate(kind, 3, isRaisable, roll);
+function gate(kind: GateKind, isRaisable = true) {
+  return makeGate(kind, 3, isRaisable);
 }
 
 // Intent: the preview's gates: shootable numbers start low and rise to a
@@ -60,26 +59,16 @@ it("starts shootable gates low and others fixed", () => {
     most: 2,
     progress: 0,
   });
-  expect(gate("men", 0, false).value).toBe(1);
-  for (const kind of ["rate", "dmg"] as const) {
-    expect(gate(kind)).toEqual({
-      kind,
-      value: 6,
-      step: 2,
-      most: 26,
-      progress: 0,
-    });
-    expect(gate(kind, 0, false).value).toBe(16);
-  }
-  expect(gate("pierce", 0.9)).toEqual({
-    kind: "pierce",
-    value: 1,
-    step: 0,
-    most: 1,
+  expect(gate("men", false).value).toBe(1);
+  expect(gate("power")).toEqual({
+    kind: "power",
+    value: 6,
+    step: 2,
+    most: 26,
     progress: 0,
   });
-  expect(gate("deal", 0.49).value).toBe(1);
-  expect(gate("deal", 0.5)).toMatchObject({ value: 2, step: 0, most: 2 });
+  expect(gate("power", false).value).toBe(16);
+  expect(gate("deal")).toMatchObject({ value: 60, step: 0, most: 60 });
 });
 
 // Intent: "shooting a gate raises it when gateRaise is on".
@@ -93,12 +82,12 @@ it("raises a gate one step for each full bar, up to its ceiling", () => {
   expect(men).toMatchObject({ value: 2, progress: 0 });
   expect(shootGate(men, 25, 10)).toBe(0);
   expect(men).toMatchObject({ value: 2, progress: 0 });
-  const rate = gate("rate");
-  expect(shootGate(rate, 15, 10)).toBe(1);
-  expect(rate).toMatchObject({ value: 8, progress: 5 });
-  const pierce = gate("pierce");
-  expect(shootGate(pierce, 100, 10)).toBe(0);
-  expect(pierce.progress).toBe(0);
+  const power = gate("power");
+  expect(shootGate(power, 15, 10)).toBe(1);
+  expect(power).toMatchObject({ value: 8, progress: 5 });
+  const deal = gate("deal");
+  expect(shootGate(deal, 100, 10)).toBe(0);
+  expect(deal.progress).toBe(0);
 });
 
 it("gives each gate its effect", () => {
@@ -108,19 +97,16 @@ it("gives each gate its effect", () => {
   });
   expect(gateEffect({ ...gate("men"), value: 0 }, 3)).toEqual(nothing);
   expect(gateEffect(gate("men"), 3)).toEqual({ ...nothing, losses: 1 });
-  expect(gateEffect(gate("rate"), 3)).toEqual({ ...nothing, rate: 6 });
-  expect(gateEffect(gate("dmg"), 3)).toEqual({ ...nothing, damage: 6 });
-  expect(gateEffect(gate("pierce"), 3)).toEqual({ ...nothing, pierce: 1 });
-  expect(gateEffect(gate("deal", 0), 5)).toEqual({
+  expect(gateEffect(gate("power"), 3)).toEqual({ ...nothing, power: 6 });
+  expect(gateEffect(gate("deal"), 5)).toEqual({
     ...nothing,
     losses: 1,
-    pierce: 1,
-    damage: 30,
+    power: 60,
   });
-  expect(gateEffect(gate("deal", 1), 6)).toEqual({
+  expect(gateEffect(gate("deal"), 6)).toEqual({
     ...nothing,
     losses: 2,
-    rate: 40,
+    power: 60,
   });
 });
 
@@ -144,20 +130,22 @@ it("heats up with firepower, within bounds", () => {
   expect(density(1, 1, "elite")).toBe(1);
 });
 
-// Intent: "12 perks to level 3 and 3 named synergies".
-it("has twelve perks that stop at level three", () => {
-  expect(new Set(perkIds).size).toBe(12);
-  const once = take({}, "drum", 1);
-  expect(level(once, "drum")).toBe(1);
-  expect(level(once, "ap")).toBe(0);
-  expect(take(take(once, "drum", 2), "drum", 1)).toEqual({ drum: 3 });
+// Intent: The pool has six perks, each capped at level 3.
+it("has six perks that stop at level three", () => {
+  expect(new Set(perkIds)).toEqual(
+    new Set(["scatter", "fire", "gren", "medic", "lone", "scav"]),
+  );
+  const once = take({}, "scatter", 1);
+  expect(level(once, "scatter")).toBe(1);
+  expect(level(once, "fire")).toBe(0);
+  expect(take(take(once, "scatter", 2), "scatter", 1)).toEqual({ scatter: 3 });
 });
 
 it("offers distinct perks that can still rise", () => {
   const full = Object.fromEntries(perkIds.slice(2).map((id) => [id, 3]));
   expect(offer(1, 1, full, 3).toSorted((a, b) => a.localeCompare(b))).toEqual([
-    "drum",
-    "hollow",
+    "fire",
+    "scatter",
   ]);
   const three = offer(7, 2, {}, 3);
   expect(new Set(three).size).toBe(3);
@@ -171,19 +159,13 @@ it("offers distinct perks that can still rise", () => {
   expect(seeds.size).toBe(4);
 });
 
-it("names a synergy once both of its perks are held", () => {
-  expect(synergies({ fire: 1 })).toEqual([]);
-  expect(synergies({ fire: 1, scatter: 1 })).toEqual(["dragon"]);
-  expect(synergies({ ap: 1, hollow: 2 })).toEqual(["rail"]);
-  expect(synergies({ gren: 1, scatter: 1 })).toEqual(["cluster"]);
-  expect(synergies({ fire: 0, scatter: 1 })).toEqual([]);
-});
-
-it("has the medic return half the fallen for each level", () => {
+// Intent: each Medic level returns one fallen soldier, up to the losses.
+it("returns one fallen soldier per Medic level", () => {
   expect(medicReturns({}, 3)).toBe(0);
-  expect(medicReturns({ medic: 1 }, 3)).toBe(2);
-  expect(medicReturns({ medic: 2 }, 3)).toBe(3);
+  expect(medicReturns({ medic: 1 }, 3)).toBe(1);
+  expect(medicReturns({ medic: 2 }, 3)).toBe(2);
   expect(medicReturns({ medic: 3 }, 3)).toBe(3);
+  expect(medicReturns({ medic: 3 }, 1)).toBe(1);
   expect(medicReturns({ medic: 1 }, 0)).toBe(0);
 });
 

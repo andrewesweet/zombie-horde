@@ -21,7 +21,7 @@ function appOn(phase: Run["phase"], isPaused: boolean, isTraced: boolean): App {
   });
   app.paused = isPaused;
   app.game.run = { ...app.game.run, phase, section: 1 };
-  app.game.perks = ["hollow", "drum", "ap", "scatter"];
+  app.game.perks = ["fire", "gren", "medic", "scatter"];
   app.game.forks = ["horde", "supply"];
   return app;
 }

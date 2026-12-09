@@ -84,22 +84,26 @@ it("changes what a road spawns", () => {
   expect(kinds(all(1, "elite"))).toContain("brute");
 });
 
-function rows(section: number) {
-  return all(section).filter((event) => event.kind === "gates");
+function rows(section: number, fork?: Fork) {
+  return all(section, fork).filter((event) => event.kind === "gates");
 }
 
-// Intent: "gate rows hold 2 or 3 gates on different axes, including deals".
-it("puts two or three gates on different axes in every row", () => {
-  for (const section of [1, 2, 3, 8]) {
-    for (const { gates, lane } of rows(section)) {
-      const axes = gates.map(({ kind }) => kind);
-      expect(new Set(axes).size).toBe(axes.length);
-      expect([2, 3]).toContain(axes.length);
-      expect(lane).toBeGreaterThanOrEqual(0);
-      expect(lane).toBeLessThan(axes.length);
+// Intent: every route has two distinct gates, with deals available from section 3.
+it.each([undefined, "horde", "supply", "elite"] as const)(
+  "lays out two distinct gates per row on the %s road",
+  (fork) => {
+    for (const section of [1, 2, 3, 8]) {
+      for (const { gates, lane } of rows(section, fork)) {
+        const kinds = new Set(gates.map(({ kind }) => kind));
+        expect(gates).toHaveLength(2);
+        expect(kinds.size).toBe(2);
+        if (section < 3) expect(kinds).toEqual(new Set(["men", "power"]));
+        expect(lane).toBeGreaterThanOrEqual(0);
+        expect(lane).toBeLessThan(gates.length);
+      }
     }
-  }
-});
+  },
+);
 
 function axes(section: number): string[] {
   return alphabetical(
@@ -112,38 +116,20 @@ function threats(section: number): string[] {
 }
 
 it("introduces gate kinds and lane threats in steps", () => {
-  expect(axes(1)).toEqual(["dmg", "men", "rate"]);
-  expect(rows(1).every(({ gates }) => gates.length === 2)).toBe(true);
-  expect(
-    rows(1).every(({ gates }) => gates.some((g) => g.kind === "men")),
-  ).toBe(true);
-  expect(axes(2)).toEqual(["dmg", "men", "pierce", "rate"]);
-  expect(axes(3)).toEqual(["deal", "dmg", "men", "pierce", "rate"]);
+  expect(axes(1)).toEqual(["men", "power"]);
+  expect(axes(2)).toEqual(["men", "power"]);
+  expect(axes(3)).toEqual(["deal", "men", "power"]);
+  expect(axes(8)).toEqual(["deal", "men", "power"]);
   expect(threats(1)).toEqual(["pack"]);
   expect(threats(2)).toEqual(["pack", "runners", "wreck"]);
   expect(threats(3)).toEqual(["brute", "pack", "runners", "wreck"]);
-  const three = rows(4).filter(({ gates }) => gates.length === 3);
-  expect(three.length / rows(4).length).toBeCloseTo(0.35, 1);
 });
 
-// Intent: the strongest gate has a threat in its lane (the card, "×2, with a
-// brute behind"). A soldier gate outweighs every other kind.
+// Intent: a soldier gate outweighs every other kind, and a deal outweighs power.
 it("guards the lane of the most valuable gate", () => {
   for (const { gates, lane } of rows(5)) {
-    const men = gates.findIndex(({ kind }) => kind === "men");
-    if (men === -1) {
-      expect(gates[lane]?.kind).toBeDefined();
-    } else {
-      expect(lane).toBe(men);
-    }
-  }
-  const deals = rows(5).filter(({ gates }) =>
-    gates.every(({ kind }) => !(kind === "men" || kind === "pierce")),
-  );
-  for (const { gates, lane } of deals) {
-    if (gates.some(({ kind }) => kind === "deal")) {
-      expect(gates[lane]?.kind).toBe("deal");
-    }
+    const best = gates.some(({ kind }) => kind === "men") ? "men" : "deal";
+    expect(gates[lane]?.kind).toBe(best);
   }
 });
 

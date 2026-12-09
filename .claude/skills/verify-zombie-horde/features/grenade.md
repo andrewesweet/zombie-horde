@@ -25,5 +25,5 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 
 - The wait is 8 seconds, or 6 with Boone in the squad.
 - The grenade lands 230 units ahead, not where you tap.
-- The Grenadier perk throws its own grenades. They do not use this wait.
+- With Grenadier, each zombie killed shortens the wait for the next throw.
 - The `steering` journey covers a throw while another finger steers.

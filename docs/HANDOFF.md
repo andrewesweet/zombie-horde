@@ -120,7 +120,7 @@ instructions applies to you.
 
 ### What was checked for this handoff
 
-These facts were read on 9 December 2026.
+These facts describe the merged game as of 9 December 2026, before the pool was reduced.
 
 - `main` is at `a743d7d`. Pull requests 1 to 8 are merged. No other pull request
   and no issue was open.
@@ -158,6 +158,14 @@ again for this handoff:
 - `?selfcheck` passed in Safari on an iPhone. The owner checked this.
 
 Nobody played the published game by hand for this handoff.
+
+### Smaller pool branch
+
+Each row has two gates. Soldier and power gates appear from the first section.
+Deals join the pool in section 3. The six perks are Scatter, Incendiary, Grenadier,
+Medic, Lone wolves and Scavenger. Perks do not enter the threat calculation.
+The bot results and run times above predate this change. Balance tuning and
+refreshing the fixed replays are still pending.
 
 ### Known gaps
 

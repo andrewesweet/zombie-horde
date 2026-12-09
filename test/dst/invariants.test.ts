@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { makeGate } from "../../src/core/gates.js";
 import { road } from "../../src/core/road.js";
 import { moveBoss, summonBoss } from "../../src/game/boss.js";
 import { blast } from "../../src/game/combat.js";
@@ -67,11 +68,7 @@ it("rejects negative cooldowns for soldiers, enemies and the boss", () => {
     }).toThrow("Cooldown is negative or not finite");
     boss[key] = previous;
   }
-  state.game.lobWait = -1;
-  expect(() => {
-    checkGame(state);
-  }).toThrow("Cooldown is negative or not finite");
-  state.game.lobWait = NaN;
+  state.game.grenadeWait = NaN;
   expect(() => {
     checkGame(state);
   }).toThrow("Cooldown is negative or not finite");
@@ -80,8 +77,19 @@ it("rejects negative cooldowns for soldiers, enemies and the boss", () => {
 function positionedGame() {
   const state = app();
   const { game } = state;
-  game.events = road(1, 2, undefined, game.settings);
-  game.clock = game.settings.sectionLength_s;
+  game.events = [
+    { at: 0, kind: "wreck", x: 100, a: 0, b: 0 },
+    { at: 0, kind: "crate", x: 180, a: 0, b: 0 },
+    { at: 0, kind: "barrels", x: 250, a: 0, b: 0 },
+    { at: 0, kind: "wave", x: 180, a: 0, b: 0 },
+    {
+      at: 0,
+      kind: "gates",
+      lane: 0,
+      threat: "pack",
+      gates: [makeGate("men", 2, true), makeGate("power", 2, true)],
+    },
+  ];
   spawnDue(game);
   summonBoss(game, true);
   if (!game.boss || !game.crates[0]) throw new Error("Missing boss or crate");

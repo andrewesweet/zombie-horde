@@ -64,7 +64,7 @@ it("uses menu controls before selecting a perk", () => {
   const driver = game();
   driver.send({ type: "keydown", key: "Enter" });
   driver.app.game.run = { ...driver.app.game.run, phase: "pick" };
-  driver.app.game.perks = ["drum", "ap", "feet"];
+  driver.app.game.perks = ["scatter", "fire", "gren"];
   const play = newPilot("masher", random(2));
   play(driver, 3);
   expect(driver.app.selected).toBe(1);

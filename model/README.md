@@ -63,7 +63,8 @@ that the player does not wait on a menu forever.
 - Positions, steering, time and frame rate: no rule depends on them.
 - Which soldier, their guns and skills: the rules only count soldiers.
 - Gates, hits, deals, grenades, barrels and enemy kinds: all are `Fight`.
-- Which perk and which road: they change no rule.
+- Perk and road identities: `Perk` records the squad count after the pick, and
+  `Enter` starts the chosen road.
 - A separate action for beating a boss: it is `Clear`.
 - A separate action for picking a road: it is `Enter`, as is starting.
 - A fairness assumption on `Fight`: runs end without it.
