@@ -34,7 +34,10 @@ export function apply(
   }
 }
 
-function replayDriver(replay: Replay, isSavingEvents = true) {
+export function replayDriver(
+  replay: Pick<Replay, "settings" | "options" | "seeds">,
+  isSavingEvents = true,
+) {
   let index = 0;
   const driver = newDriver(
     replay.settings,
@@ -48,19 +51,24 @@ function replayDriver(replay: Replay, isSavingEvents = true) {
     undefined,
     isSavingEvents,
   );
-  return { driver, used: () => index };
+  return {
+    driver,
+    checkSeeds: () => {
+      if (index !== replay.seeds.length)
+        throw new Error("Replay has unused seeds");
+    },
+  };
 }
 
 export function rerecord(replay: Replay): Replay {
-  const { driver, used } = replayDriver(replay);
+  const { driver, checkSeeds } = replayDriver(replay);
   for (const event of replay.events) apply(driver, event);
-  if (used() !== replay.seeds.length)
-    throw new Error("Replay has unused seeds");
+  checkSeeds();
   return driver.record(replay.build);
 }
 
 export function playReplay(replay: Replay): void {
-  const { driver, used } = replayDriver(replay, false);
+  const { driver, checkSeeds } = replayDriver(replay, false);
   if (digest(driver.app) !== replay.initial)
     throw new Error("Replay differs at initial state");
   for (const [step, event] of replay.events.entries()) {
@@ -69,7 +77,6 @@ export function playReplay(replay: Replay): void {
       throw new Error(`Replay differs at step ${String(step + 1)}`);
     }
   }
-  if (used() !== replay.seeds.length)
-    throw new Error("Replay has unused seeds");
+  checkSeeds();
   checkLog(driver.app.game.log, replay.log);
 }

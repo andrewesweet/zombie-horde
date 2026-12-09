@@ -7,7 +7,7 @@ test("replays a whole game and its restart", () => {
   const input = { seed: 1, pilot: "idle", fps: 60, restart: "new" } as const;
   const captured = captureCase(input);
   expect(captured).toMatchObject(repeatCase(input));
-  expect(replayActions(captured.actions, captured.seeds)).toEqual({
+  expect(replayActions(captured.actions, captured)).toEqual({
     finalDigest: captured.finalDigest,
     frames: captured.frames,
     logs: captured.logs,

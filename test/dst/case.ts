@@ -46,6 +46,8 @@ function holdEnd(
   return { frames, now };
 }
 
+const options = { traceable: true, muted: true, battery: false };
+
 function run(input: Case, isSavingEvents: boolean, actions?: ReplayAction[]) {
   const next = random(input.seed);
   const check = monitor();
@@ -60,7 +62,7 @@ function run(input: Case, isSavingEvents: boolean, actions?: ReplayAction[]) {
       nextSeed = Math.floor(next() * 4_294_967_296);
       return seed;
     },
-    { traceable: true, muted: true, battery: false },
+    options,
     check,
     isSavingEvents,
     actions
@@ -110,7 +112,15 @@ export function runCase(input: Case) {
 export function captureCase(input: Case) {
   const actions: ReplayAction[] = [];
   const { driver, logs, frames, seeds } = run(input, false, actions);
-  return { actions, seeds, finalDigest: digest(driver.app), logs, frames };
+  return {
+    actions,
+    seeds,
+    settings,
+    options,
+    finalDigest: digest(driver.app),
+    logs,
+    frames,
+  };
 }
 
 export function repeatCase(input: Case) {
