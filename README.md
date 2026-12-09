@@ -57,6 +57,8 @@ the game with `npm run build`, and run `npm run browser-replays -- chromium`
 After an intentional game rule change, run `npm run fixtures` to re-record the
 fixed replays; do not refresh them to hide an unexpected mismatch.
 
+To continue the work, start with the [handoff document](docs/HANDOFF.md).
+
 Licensed under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later). See [LICENSE](LICENSE).
 
 ## Commercial licences
