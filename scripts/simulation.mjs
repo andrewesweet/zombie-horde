@@ -1,6 +1,7 @@
 import { runnerImport } from "vite";
 import { checkLogs } from "./trace-check.mjs";
 import { simulationOptions } from "./simulation-options.mjs";
+import { verifyCases } from "./simulation-pool.mjs";
 import { missingSteps } from "./traces.mjs";
 import { checkScreens, screenTraceData } from "./screens-check.mjs";
 import {
@@ -11,9 +12,6 @@ import {
 } from "./simulation-failures.mjs";
 
 const { module: matrix } = await runnerImport("/test/dst/matrix.ts", {
-  configFile: false,
-});
-const { module: verifier } = await runnerImport("/test/dst/verified-case.ts", {
   configFile: false,
 });
 const { module: acceptance } = await runnerImport(
@@ -38,10 +36,18 @@ console.log(
 const logs = [];
 const screens = [];
 const records = [];
+const outcomes = await verifyCases(cases);
 for (const [index, input] of cases.entries()) {
   let result;
   try {
-    result = verifier.verifyCase(input);
+    const outcome = outcomes[index];
+    if (outcome.failure) {
+      const error = new Error(outcome.failure.message);
+      error.capture = outcome.failure.capture;
+      error.unfinished = outcome.failure.unfinished;
+      throw error;
+    }
+    result = outcome.result;
     screenTraceData(result.observations);
     logs.push(...result.logs);
     screens.push(result.observations);
