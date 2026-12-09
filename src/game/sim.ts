@@ -2,7 +2,14 @@ import { medicReturns, offer, take } from "../core/perks.js";
 import { stream } from "../core/random.js";
 import type { PerkId } from "../core/perks.js";
 import { forks, road, type Fork } from "../core/road.js";
-import { Clear, Enter, Fight, lastSection, Perk } from "../core/run.js";
+import {
+  Clear,
+  Enter,
+  Fight,
+  lastSection,
+  Perk,
+  squadCap,
+} from "../core/run.js";
 import { balance } from "./balance.js";
 import { forkCards } from "./catalog.js";
 import { blast, moveBullets, tough } from "./combat.js";
@@ -52,7 +59,8 @@ export function perkGain(game: Game): number {
 export function choosePerk(game: Game, id: PerkId): void {
   if (game.run.phase !== "pick" || !game.perks.includes(id)) return;
   game.levels = take(game.levels, id, perkGain(game));
-  join(game, medicReturns(game.levels, game.lost));
+  const places = squadCap - game.squad.length;
+  join(game, medicReturns(game.levels, game.lost, places));
   record(game, "Perk", Perk(game.run, game.squad.length));
   game.forks = forks(game.seed, game.run.section);
 }

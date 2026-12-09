@@ -1,8 +1,7 @@
 import { gateEffect } from "../core/gates.js";
-import { level } from "../core/perks.js";
 import { balance } from "./balance.js";
 import { enemies } from "./catalog.js";
-import { blast, tough, isWithin } from "./combat.js";
+import { blast, countKill, tough, isWithin } from "./combat.js";
 import {
   dismiss,
   hurt,
@@ -166,9 +165,7 @@ function hasBitten(game: Game, zombie: Zombie): boolean {
 
 function isDead(game: Game, zombie: Zombie): boolean {
   if (zombie.health > 0) return false;
-  game.kills += 1;
-  const recharge = balance.grenadeRecharge_s * level(game.levels, "gren");
-  game.grenadeWait = Math.max(0, game.grenadeWait - recharge);
+  countKill(game);
   game.points += enemies[zombie.kind].score;
   game.cues.add("kill");
   return true;

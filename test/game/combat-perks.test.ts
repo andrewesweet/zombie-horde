@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { balance } from "../../src/game/balance.js";
+import { isBeaten, summonBoss } from "../../src/game/boss.js";
 import { blast } from "../../src/game/combat.js";
 import { addZombie } from "../../src/game/spawn.js";
 import { moveWorld } from "../../src/game/world.js";
@@ -54,4 +55,17 @@ it("spreads a level-one burn beyond the original hit", () => {
   expect(neighbour.health).toBeLessThan(neighbour.full);
   expect(distant.burn).toBe(0);
   expect(distant.health).toBe(distant.full);
+});
+
+// Intent: "each kill recharges your grenade" includes a boss.
+it("recharges the grenade when a boss falls", () => {
+  const game = started();
+  game.levels = { gren: 1 };
+  game.grenadeWait = 2 * balance.grenadeRecharge_s;
+  summonBoss(game, true);
+  if (!game.boss) throw new Error("Missing boss");
+  game.boss.health = 0;
+  expect(isBeaten(game)).toBe(true);
+  expect(game.kills).toBe(1);
+  expect(game.grenadeWait).toBeCloseTo(balance.grenadeRecharge_s, 10);
 });

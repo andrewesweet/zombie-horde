@@ -21,6 +21,12 @@ function burnFor(game: Game, damage: number): number {
   return balance.burnShare * damage * level(game.levels, "fire");
 }
 
+export function countKill(game: Game): void {
+  game.kills += 1;
+  const recharge = balance.grenadeRecharge_s * level(game.levels, "gren");
+  game.grenadeWait = Math.max(0, game.grenadeWait - recharge);
+}
+
 export function blast(
   game: Game,
   at: Point,

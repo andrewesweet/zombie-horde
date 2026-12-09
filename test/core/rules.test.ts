@@ -159,14 +159,16 @@ it("offers distinct perks that can still rise", () => {
   expect(seeds.size).toBe(4);
 });
 
-// Intent: each Medic level returns one fallen soldier, up to the losses.
+// Intent: each Medic level returns one fallen soldier, up to the losses
+// and the empty places.
 it("returns one fallen soldier per Medic level", () => {
-  expect(medicReturns({}, 3)).toBe(0);
-  expect(medicReturns({ medic: 1 }, 3)).toBe(1);
-  expect(medicReturns({ medic: 2 }, 3)).toBe(2);
-  expect(medicReturns({ medic: 3 }, 3)).toBe(3);
-  expect(medicReturns({ medic: 3 }, 1)).toBe(1);
-  expect(medicReturns({ medic: 1 }, 0)).toBe(0);
+  expect(medicReturns({}, 3, 4)).toBe(0);
+  expect(medicReturns({ medic: 1 }, 3, 4)).toBe(1);
+  expect(medicReturns({ medic: 2 }, 3, 4)).toBe(2);
+  expect(medicReturns({ medic: 3 }, 3, 4)).toBe(3);
+  expect(medicReturns({ medic: 3 }, 1, 4)).toBe(1);
+  expect(medicReturns({ medic: 1 }, 0, 4)).toBe(0);
+  expect(medicReturns({ medic: 3 }, 3, 1)).toBe(1);
 });
 
 // Intent: every road, pick and bot run is reproducible from its seed.

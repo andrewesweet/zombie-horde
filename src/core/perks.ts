@@ -31,7 +31,11 @@ export function take(levels: Levels, id: PerkId, gain: number): Levels {
   return { ...levels, [id]: Math.min(maxLevel, level(levels, id) + gain) };
 }
 
-// Medic returns one of the section's fallen per level.
-export function medicReturns(levels: Levels, lost: number): number {
-  return Math.min(lost, level(levels, "medic"));
+// Medic returns one of the section's fallen per level, while there is a place.
+export function medicReturns(
+  levels: Levels,
+  lost: number,
+  places: number,
+): number {
+  return Math.min(lost, places, level(levels, "medic"));
 }

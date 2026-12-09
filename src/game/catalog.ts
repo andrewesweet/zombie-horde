@@ -119,11 +119,11 @@ export const perkCards: Record<PerkId, readonly [string, string]> = {
   gren: ["Grenadier", "Each kill recharges your grenade"],
   medic: ["Medic", "+1 fallen soldier returns after a section"],
   lone: ["Lone wolves", "+8% damage per empty place"],
-  scav: ["Scavenger", "Gates and crates fill 2x faster"],
+  scav: ["Scavenger", "Raises gates, breaks crates +100% faster"],
 };
 
 export const forkCards: Record<Fork, readonly [string, string, string]> = {
-  horde: ["Horde road", "40% more zombies", "Next pick shows 4 perks"],
+  horde: ["Horde road", "40% more zombies", "Next pick shows up to 4 perks"],
   supply: ["Supply road", "More crates, fewer zombies", "More gate rows"],
   elite: ["Elite road", "Brutes and spitters", "Next perk gains 2 levels"],
 };

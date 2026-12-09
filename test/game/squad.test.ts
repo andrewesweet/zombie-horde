@@ -88,6 +88,19 @@ it("returns a named soldier when Medic is picked", () => {
   expect(game.log.at(-1)).toMatchObject({ action: "Perk", squad: 3 });
 });
 
+// Intent: Medic returns soldiers and nothing else, so replacing a casualty before
+// the pick leaves it nothing to give.
+it("gives a full squad nothing for Medic", () => {
+  const game = started();
+  dismiss(game, 1);
+  join(game, 3);
+  game.run = { ...game.run, phase: "pick", squad: 5 };
+  game.perks = ["medic"];
+  choosePerk(game, "medic");
+  expect(game.squad).toHaveLength(5);
+  expect(game.boost).toBe(0);
+});
+
 // Intent: a boss and its road share one loss count, spent only at the perk pick.
 it("caps a Medic return at the section's losses, once after its boss", () => {
   const game = started();
@@ -150,10 +163,15 @@ it("does not price perks into the threat", () => {
   game.levels = { fire: 3, scatter: 3, gren: 3, lone: 3, medic: 3 };
   reheat(game);
   expect(game.heat).toBe(boosted);
-  game.levels = { scav: 1 };
-  reheat(game);
-  expect(game.heat).toBeLessThan(boosted);
-  expect(game.heat).toBeGreaterThan(1);
+  for (const scav of [1, 2, 3]) {
+    const visible = started();
+    visible.boost = game.boost / (1 + balance.scavengeHidden * scav);
+    reheat(visible);
+    game.levels = { scav };
+    reheat(game);
+    expect(game.heat).toBeCloseTo(visible.heat, 10);
+    expect(game.heat).toBeLessThan(boosted);
+  }
 });
 
 // Intent: two soldiers joining at once showed their messages on top of each
