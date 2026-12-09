@@ -1,8 +1,11 @@
 # Verification skills and the major-change rule
 
-This is the remaining approved work. Nobody has started it. The sections "Goal",
-"Done when" and "Limits" are the approved specification. "Starting points" is
-advice from the code as it stands, and you can choose differently.
+This is the specification that
+[`verify-zombie-horde`](../../.claude/skills/verify-zombie-horde/SKILL.md),
+[`verify-zombie-horde-models`](../../.claude/skills/verify-zombie-horde-models/SKILL.md)
+and `npm run verification-sync` were built from. The sections "Goal", "Done when"
+and "Limits" are what the owner approved. "Starting points" was advice, and the
+skills replace it.
 
 ## Goal
 
@@ -68,6 +71,10 @@ on that commit.
 
 The plan assumed that an upkeep pass takes an agent 30 to 60 minutes. Nobody
 measured it. Record the real time of the first pass.
+
+The runs in the first pass took 22 minutes on 9 December 2026: 20 for every journey
+on the page, and 2 for the tests, the models and the simulation. Reading the changes
+was not timed, and the first pass had only small ones to read.
 
 ## Starting points
 

@@ -6,12 +6,12 @@ import { balance } from "./balance.js";
 import { roster, type Character, type SoldierName } from "./catalog.js";
 import {
   field,
-  note,
   soldier,
   type Game,
   type Point,
   type Soldier,
 } from "./state.js";
+import { note } from "./notes.js";
 
 export const soldierRadius = 8;
 

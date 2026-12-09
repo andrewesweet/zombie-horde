@@ -1,0 +1,333 @@
+// One journey for each file in ../features. `open` starts a session at an
+// address, and `browser` is undefined in a headless run.
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import { seedLink } from "./session.mjs";
+
+function inPhase(phase) {
+  return ({ run }) => run.phase === phase;
+}
+
+async function prove(session) {
+  session.lose();
+  return session.save();
+}
+
+async function start({ open }) {
+  let game;
+  for (const begin of [
+    () => game.key("Enter"),
+    () => game.press({ type: "start" }),
+    () => game.tap(180, 300),
+  ]) {
+    game = await open("?seed=8&trace");
+    game.frames(1);
+    game.sees("Tap or press a key to start");
+    await game.shot("title");
+    begin();
+    game.sees("Section 1/8");
+    await game.shot("started");
+    await prove(game);
+  }
+}
+
+async function steering({ open }) {
+  const game = await open("?seed=8&trace");
+  game.key("Enter");
+  const x = () => game.game().x;
+  const hold = (key) => {
+    game.send({ type: "keydown", key });
+    game.frames(20);
+    game.send({ type: "keyup", key });
+    game.frames(30);
+  };
+  for (const [key, side] of [
+    ["ArrowLeft", -1],
+    ["ArrowRight", 1],
+    ["a", -1],
+    ["d", 1],
+  ]) {
+    const before = x();
+    hold(key);
+    game.check(side * (x() - before) > 30, `${key} steers`);
+  }
+  const before = x();
+  game.send({ type: "down", x: 180, y: 400 });
+  game.send({ type: "move", x: 120, y: 400 });
+  game.frames(60);
+  game.check(x() < before - 60, "a drag steers");
+  await game.shot("dragged");
+  game.send({ type: "up" });
+  await prove(game);
+}
+
+async function grenade({ open }) {
+  const game = await open("?seed=8&trace");
+  game.key("Enter");
+  const isWaiting = () => game.game().grenadeWait > 0;
+  for (const [name, launch] of [
+    ["Space", () => game.key(" ")],
+    ["the button", () => game.press({ type: "grenade" })],
+  ]) {
+    game.check(!isWaiting(), "the grenade is ready");
+    launch();
+    game.check(isWaiting(), `${name} throws a grenade`);
+    game.check(game.game().blasts.length > 0, "it explodes");
+    await game.shot(`thrown-with-${name.replace(" ", "-")}`);
+    const wait = game.game().grenadeWait;
+    launch();
+    game.check(game.game().grenadeWait < wait, "a second throw has to wait");
+    game.frames(60 * 8);
+  }
+  await prove(game);
+}
+
+async function gatesAndCrates({ open }) {
+  const game = await open("?seed=8&trace");
+  game.key("Enter");
+  game.play(({ rows }) => rows.length > 0);
+  const total = () =>
+    game.game().rows[0].gates.reduce((sum, { value }) => sum + value, 0);
+  const before = total();
+  await game.shot("gates");
+  game.frames(120);
+  game.check(total() > before, "shots raise a gate");
+  await game.shot("raised");
+  const gains = () => {
+    const { squad, boost } = game.game();
+    return squad.length * 100 + boost.rate + boost.damage;
+  };
+  const had = gains();
+  game.play(({ rows }) => rows.every(({ used }) => used));
+  game.check(gains() !== had, "driving through a gate changes the squad");
+  const rewards = new Set(["Recruit", "+10% fire rate", "+10% damage"]);
+  game.play(({ crates }) => crates.length > 0);
+  await game.shot("crate");
+  game.play(({ notes }) => notes.some(({ text }) => rewards.has(text)));
+  await game.shot("reward");
+  await prove(game);
+}
+
+async function perks({ open }) {
+  const game = await open("?seed=8&trace");
+  game.play(inPhase("pick"));
+  game.sees("Section 1 cleared: pick a perk");
+  await game.shot("offer");
+  const [, second] = game.game().perks;
+  game.key("ArrowDown");
+  game.check(game.app.selected === 1, "the arrow keys move the choice");
+  game.key("Enter");
+  game.check(game.game().levels[second] === 1, "Enter takes the second perk");
+  game.play(inPhase("pick"));
+  const [first] = game.game().perks;
+  const level = game.game().levels[first] ?? 0;
+  game.press({ type: "choose", index: 0 });
+  game.check(game.game().levels[first] > level, "a tap takes the first perk");
+  await prove(game);
+}
+
+async function roads({ open }) {
+  const game = await open("?seed=8&trace");
+  game.play(inPhase("road"));
+  game.sees("Pick the road for section 2");
+  await game.shot("roads");
+  const [, second] = game.game().forks;
+  game.press({ type: "choose", index: 1 });
+  game.check(game.game().fork === second, "a tap takes the second road");
+  game.sees("Section 2/8");
+  await game.shot("section-2");
+  game.play(inPhase("road"));
+  const [, other] = game.game().forks;
+  game.key("ArrowDown");
+  game.key("Enter");
+  game.check(game.game().fork === other, "the arrow keys move the choice");
+  await prove(game);
+}
+
+async function bosses({ open }) {
+  const game = await open("?seed=8&trace");
+  game.play(inPhase("boss"));
+  game.check(game.game().run.section === 3, "the first boss ends section 3");
+  game.frames(120);
+  game.sees("Mini-boss");
+  await game.shot("boss");
+  game.play(inPhase("pick"));
+  game.check(game.game().boss === undefined, "the boss is beaten");
+  await game.shot("beaten");
+  await prove(game);
+}
+
+async function pause({ open }) {
+  const game = await open("?seed=8&trace");
+  game.key("Enter");
+  const resumes = [
+    () => game.key("Enter"),
+    () => game.press({ type: "resume" }),
+  ];
+  for (const [index, [name, stop]] of [
+    ["P", () => game.key("p")],
+    ["Escape", () => game.key("Escape")],
+    ["the button", () => game.press({ type: "pause" })],
+    ["leaving the page", () => game.send({ type: "hide" })],
+  ].entries()) {
+    game.send({ type: "keydown", key: "ArrowLeft" });
+    game.frames(5);
+    stop();
+    const { time } = game.game();
+    game.frames(60);
+    game.sees("Paused");
+    game.check(game.game().time === time, `${name} stops the game`);
+    game.check(game.game().steer === 0, "pausing lets go of steering");
+    await game.shot(`paused-${index + 1}`);
+    game.send({ type: "keyup", key: "ArrowLeft" });
+    resumes[index % 2]();
+    game.frames(60);
+    game.check(game.game().time > time, "it resumes");
+  }
+  await prove(game);
+}
+
+async function endScreen({ open }) {
+  const game = await open("?seed=8&trace");
+  for (const [again, name] of [
+    [() => game.press({ type: "again", isSameRoad: true }), "same-tap"],
+    [() => game.key("r"), "same-key"],
+    [() => game.press({ type: "again", isSameRoad: false }), "new-tap"],
+    [() => game.key("n"), "new-key"],
+  ]) {
+    game.lose();
+    game.sees("Squad lost");
+    await game.shot(name);
+    const { seed } = game.game();
+    again();
+    game.sees("Section 1/8");
+    const isSame = game.game().seed === seed;
+    game.check(isSame === name.startsWith("same"), `${name} picks the road`);
+  }
+  await prove(game);
+}
+
+async function win({ open }) {
+  const game = await open("?seed=8&trace");
+  game.play(inPhase("win"));
+  game.sees("Run complete");
+  await game.shot("won");
+}
+
+async function switches({ open }) {
+  const game = await open("?seed=8&trace");
+  game.frames(1);
+  game.sees("Sound: on");
+  game.sees("Battery saver: off");
+  game.press({ type: "mute" });
+  game.press({ type: "battery" });
+  game.sees("Sound: off");
+  game.sees("Battery saver: on");
+  await game.shot("switched");
+  const reopened = await open("?seed=8&trace", { muted: true, battery: true });
+  reopened.frames(2);
+  await reopened.shot("reopened");
+  reopened.key("Enter");
+  reopened.frames(60);
+  reopened.key("p");
+  reopened.frames(2);
+  reopened.sees("Battery saver: on");
+  reopened.key("Enter");
+  await prove(reopened);
+}
+
+async function seedLinks({ open, browser, build }) {
+  const old = await open("?seed=8&build=old&trace");
+  old.frames(1);
+  old.sees("Different build: this run may differ");
+  old.sees("seed 8");
+  await old.shot("old-build");
+  old.lose();
+  old.press({ type: "copy" });
+  await old.shot("copied");
+  const link = seedLink(
+    browser?.page.url() ?? "https://headless.invalid/",
+    8,
+    build,
+  );
+  const copied = await browser?.page.evaluate(() =>
+    navigator.clipboard.readText(),
+  );
+  old.check((copied ?? link) === link, `the link is ${link}`);
+  await old.save();
+  const current = await open(new URL(link).search);
+  current.frames(1);
+  current.sees("seed 8");
+  current.check(current.app.linkNotice === "", "no warning on this build");
+  await current.shot("opened-link");
+  const invalid = await open("?seed=abc");
+  invalid.frames(1);
+  invalid.sees("Invalid seed ignored");
+  await invalid.shot("invalid");
+}
+
+async function replays({ open }) {
+  const plain = await open("?seed=8");
+  plain.lose();
+  const isOffered = plain.texts().includes("Save run log");
+  plain.check(!isOffered, "only ?trace offers the run log");
+  await plain.shot("without-trace");
+  const game = await open("?seed=8&trace");
+  game.lose();
+  game.sees("Save run log");
+  await game.shot("with-trace");
+  const file = await game.save();
+  execFileSync(process.execPath, ["scripts/replay.mjs", file], {
+    stdio: "inherit",
+  });
+}
+
+async function frameTimes({ show, folder }) {
+  const page = await show("?perf=200");
+  await page.locator("#perf[data-frames]").waitFor();
+  await page.waitForFunction(() => {
+    const { frames, zombies } =
+      globalThis.document.querySelector("#perf").dataset;
+    return JSON.parse(frames).length >= 300 && Number(zombies) >= 150;
+  });
+  const zombies = await page.locator("#perf").getAttribute("data-zombies");
+  console.log(`  ok: ${zombies} zombies on the road`);
+  console.log(`  ok: ${await page.locator("#perf").textContent()}`);
+  await page.screenshot({ path: path.join(folder, "perf.png") });
+}
+
+async function selfcheck({ show, folder }) {
+  const page = await show("?selfcheck");
+  await page.locator('[data-status="pass"]').waitFor();
+  console.log(`  ok: ${await page.locator("[data-status] p").textContent()}`);
+  await page.screenshot({ path: path.join(folder, "selfcheck.png") });
+}
+
+export const journeys = {
+  start,
+  steering,
+  grenade,
+  "gates-and-crates": gatesAndCrates,
+  perks,
+  roads,
+  bosses,
+  pause,
+  "end-screen": endScreen,
+  switches,
+  "seed-links": seedLinks,
+  replays,
+};
+
+// A win is ten minutes of frames, too many to draw on the page.
+export const headlessJourneys = { win };
+
+// These need a real page and its real clock.
+export const pageJourneys = { perf: frameTimes, selfcheck };
+
+export function selected(names, known) {
+  const wanted = names.includes("all") ? Object.keys(known) : names;
+  if (wanted.length > 0 && wanted.every((name) => Object.hasOwn(known, name)))
+    return wanted;
+  const choices = ["all", ...Object.keys(known)].join(" | ");
+  throw new Error(`Usage: drive.mjs doctor | [--headless] ${choices}`);
+}
