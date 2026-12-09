@@ -133,3 +133,11 @@ The model checks that pause and hide start only during play, stopped screens do
 not advance ticks, the same road retains its seed, and pausing releases held
 steering. TLC also checks that no screen leaves the player stuck. These model
 checks do not by themselves check the implementation.
+
+`npm run dst` also checks each simulation's observed screen changes with
+`ScreensTrace.tla`. Each observation binds the source and destination screens,
+the tick and whether the change came from a simulation tick or an input. The
+check requires stopped-screen transitions to keep the stopped tick and fight
+endings to come from a tick. It currently does not bind the model's seed,
+steering state or exact input action, so it does not check seed preservation or
+steering release against the implementation.
