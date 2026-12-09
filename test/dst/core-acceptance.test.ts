@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { bossLoss, sectionLoss, sectionWitnesses } from "./core-acceptance.js";
 
 // Intent: the approved simulation plan gates coverage of CoreLoop outcomes.
-it("reaches each late-section loss through real input-driven games", () => {
+it("reaches each pinned loss through real input-driven games", () => {
   for (const input of sectionWitnesses) {
     const log = sectionLoss(input).logs[0];
     expect(log?.at(-1)).toMatchObject({

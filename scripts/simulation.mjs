@@ -78,7 +78,7 @@ const coreWitnesses = coreAcceptance.sectionWitnesses.map((input, index) =>
 );
 const bossInput = { target: "section-6-boss" };
 coreWitnesses.push(
-  runWitness("core-witness-6", bossInput, coreAcceptance.bossLoss),
+  runWitness("core-witness-boss", bossInput, coreAcceptance.bossLoss),
 );
 records.push(
   ...coreWitnesses.map((capture, index) => ({

@@ -314,8 +314,10 @@ The owner or an approved plan settled these. Do not reopen them without asking.
 - The simulation compares the passes of a case by their final digest, frame count
   and logs, for speed. Saved replays compare a digest after every event.
 - The nightly sweep always includes the 100 fixed cases. Fresh seeds alone can
-  miss a loss in section 1, which the coverage check needs.
-- Six pinned runs reach losses in sections 4 to 8 and at the section 6 boss. Three
+  miss a step that the coverage check needs.
+- Seven pinned runs reach losses in sections 1 and 4 to 8 and at the section 6
+  boss. The one in section 1 plays to lose, because ordinary play almost never
+  loses there. Three
   more pinned runs cover the 16 screen transitions.
 - TLC checks screen traces in groups of five, because 100 at once ran out of
   memory.
