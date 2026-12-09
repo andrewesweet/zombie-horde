@@ -47,12 +47,13 @@ function filesUnder(root, folder) {
     );
 }
 
-// Colours and sound cues do not count, even in a file that also holds rules.
+// Colours and sound cues do not count, even in a file that also holds rules. A
+// cue under an if without braces stays, because removing it changes the rules.
 function contents(root, file) {
   return readFileSync(path.join(root, file), "utf8")
     .replaceAll(/"#[\da-f]{6}"/g, '"#"')
-    .replaceAll(/^ *game\.cues\.add\("[a-z]+"\);\n/gm, "")
-    .replaceAll(/game\.cues\.add\("[a-z]+"\);/g, "");
+    .replaceAll(/(?<=[;{}]\n) *game\.cues\.add\("[a-z]+"\);\n/g, "")
+    .replaceAll(/game\.cues\.add\("[a-z]+"\)/g, "game.cues.add()");
 }
 
 function fingerprint(skill, buttons, root = ".") {

@@ -289,9 +289,8 @@ async function frameTimes({ show, folder }) {
     const { frames } = globalThis.document.querySelector("#perf").dataset;
     return JSON.parse(frames).length >= 300;
   });
-  const zombies = Number(
-    await page.locator("#perf").getAttribute("data-zombies"),
-  );
+  const count = await page.locator("#perf").getAttribute("data-zombies");
+  const zombies = Number.parseInt(count, 10) || 0;
   if (zombies < 150) throw new Error(`Only ${zombies} zombies on the road`);
   console.log(`  ok: ${zombies} zombies on the road`);
   console.log(`  ok: ${await page.locator("#perf").textContent()}`);

@@ -119,6 +119,24 @@ it("ignores drawing, sound, balance numbers, colours and cues", () => {
   expect(() => check("buttons", root)).not.toThrow();
 });
 
+it("ignores a new sound cue, unless it takes the place of a rule", () => {
+  const bot = path.join(root, "src/game/bot.ts");
+  const rules = readFileSync(bot, "utf8");
+  const cue = '  game.cues.add("hurt");\n';
+  writeFileSync(
+    bot,
+    rules.replace(/(?<=;\n)(?= {2}const )/, () => cue),
+  );
+  expect(readFileSync(bot, "utf8")).toContain(cue);
+  expect(() => check("buttons", root)).not.toThrow();
+  writeFileSync(
+    bot,
+    rules.replace(/(?<=\)\n)(?= +return)/, () => cue),
+  );
+  expect(readFileSync(bot, "utf8")).toContain(cue);
+  expect(() => check("buttons", root)).toThrow("src/game/bot.ts");
+});
+
 it("needs a whole commit hash to confirm a skill", () => {
   expect(() => {
     confirm(page, "main", "buttons", root);
