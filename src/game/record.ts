@@ -30,6 +30,12 @@ export type RecordedEvent =
       readonly digest: string;
     };
 
+type WithoutFingerprint<T> = T extends RecordedEvent
+  ? Omit<T, "tick" | "digest">
+  : never;
+
+export type ReplayAction = WithoutFingerprint<RecordedEvent>;
+
 export interface Replay {
   readonly version: 1;
   readonly build: string;

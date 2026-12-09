@@ -1,9 +1,21 @@
 import { newApp, type App } from "./app.js";
 import { handle, type Input } from "./input.js";
 import { newPace, shouldDraw, stress } from "./loop.js";
-import { digest, type RecordedEvent, type Replay } from "./record.js";
+import {
+  digest,
+  type RecordedEvent,
+  type Replay,
+  type ReplayAction,
+} from "./record.js";
 import type { Settings } from "./settings.js";
 import { view } from "./view.js";
+
+function checkSchedule(at: number, current: number, last: number): void {
+  if (!Number.isSafeInteger(at) || at < current || last > at)
+    throw new Error(
+      "Scheduled inputs must be in tick order and not in the past",
+    );
+}
 
 export function newDriver(
   settings: Settings,
@@ -11,6 +23,7 @@ export function newDriver(
   options: { traceable: boolean; muted: boolean; battery: boolean },
   afterStep?: (app: App, tick: number) => void,
   isSavingEvents = true,
+  captureAction?: (action: ReplayAction) => void,
 ) {
   const isRecording = options.traceable && isSavingEvents;
   const seeds: number[] = [];
@@ -41,6 +54,7 @@ export function newDriver(
     cues: () => cues,
     ticks: () => pace.steps,
     send: (input: Input) => {
+      captureAction?.({ kind: "input", input });
       handle(app, input, scene);
       if (isRecording)
         events.push({
@@ -51,14 +65,8 @@ export function newDriver(
         });
     },
     schedule: (at: number, input: Input) => {
-      if (
-        !Number.isSafeInteger(at) ||
-        at < pace.steps ||
-        (pending.at(-1)?.tick ?? 0) > at
-      )
-        throw new Error(
-          "Scheduled inputs must be in tick order and not in the past",
-        );
+      checkSchedule(at, pace.steps, pending.at(-1)?.tick ?? 0);
+      captureAction?.({ kind: "scheduled", at, input });
       pending.push({ tick: at, input });
       if (isRecording)
         events.push({
@@ -70,6 +78,7 @@ export function newDriver(
         });
     },
     stress: (count: number) => {
+      captureAction?.({ kind: "stress", count });
       stress(app.game, count);
       if (isRecording)
         events.push({
@@ -80,6 +89,7 @@ export function newDriver(
         });
     },
     frame: (now: number) => {
+      captureAction?.({ kind: "frame", now });
       dispatch(pace.steps);
       const isDrawn = shouldDraw(app, pace, now, dispatch, (tick) => {
         afterStep?.(app, tick);
