@@ -21,7 +21,14 @@ function choose(app: App, index: number): void {
   app.selected = 0;
 }
 
-function again(app: App, isSameRoad: boolean): void {
+type RestartObserver = (isSameRoad: boolean) => void;
+
+function again(
+  app: App,
+  isSameRoad: boolean,
+  onRestart?: RestartObserver,
+): void {
+  onRestart?.(isSameRoad);
   const seed = isSameRoad ? app.game.seed : app.newSeed();
   app.game = newGame(seed, app.settings);
   app.copyStatus = "";
@@ -46,6 +53,7 @@ const commands: {
   [Type in Command["type"]]: (
     app: App,
     command: Extract<Command, { type: Type }>,
+    onRestart?: RestartObserver,
   ) => void;
 } = {
   start: (app) => {
@@ -73,14 +81,18 @@ const commands: {
   choose: (app, { index }) => {
     choose(app, index);
   },
-  again: (app, { isSameRoad }) => {
-    again(app, isSameRoad);
+  again: (app, { isSameRoad }, onRestart) => {
+    again(app, isSameRoad, onRestart);
   },
 };
 
-function run(app: App, command: Command): void {
-  const handle = commands[command.type] as (app: App, value: Command) => void;
-  handle(app, command);
+function run(app: App, command: Command, onRestart?: RestartObserver): void {
+  const handle = commands[command.type] as (
+    app: App,
+    value: Command,
+    onRestart?: RestartObserver,
+  ) => void;
+  handle(app, command, onRestart);
 }
 
 function isInside(button: Button, x: number, y: number): boolean {
@@ -90,9 +102,15 @@ function isInside(button: Button, x: number, y: number): boolean {
   );
 }
 
-function down(app: App, scene: Scene, x: number, y: number): void {
+function down(
+  app: App,
+  scene: Scene,
+  x: number,
+  y: number,
+  onRestart?: RestartObserver,
+): void {
   const button = scene.buttons.find((item) => isInside(item, x, y));
-  if (button) run(app, button.command);
+  if (button) run(app, button.command, onRestart);
   else if (app.game.run.phase === "title") begin(app.game);
   else if (isFighting(app.game) && !app.paused) {
     app.drag = { from: x, x: app.game.x };
@@ -140,9 +158,9 @@ function menuKey(app: App, key: string): void {
   else if (key === "enter" || key === " ") choose(app, app.selected);
 }
 
-function endKey(app: App, key: string): void {
-  if (key === "r") again(app, true);
-  else if (key === "n") again(app, false);
+function endKey(app: App, key: string, onRestart?: RestartObserver): void {
+  if (key === "r") again(app, true, onRestart);
+  else if (key === "n") again(app, false, onRestart);
 }
 
 function fightKey(app: App, key: string): void {
@@ -151,13 +169,13 @@ function fightKey(app: App, key: string): void {
   else hold(app, key, true);
 }
 
-function keydown(app: App, key: string): void {
+function keydown(app: App, key: string, onRestart?: RestartObserver): void {
   const { phase } = app.game.run;
   if (app.paused) app.paused = false;
   else if (phase === "title") begin(app.game);
   else if (phase === "pick" || phase === "road") menuKey(app, key);
   else if (isFighting(app.game)) fightKey(app, key);
-  else endKey(app, key);
+  else endKey(app, key, onRestart);
 }
 
 const handlers: {
@@ -165,10 +183,11 @@ const handlers: {
     app: App,
     input: Extract<Input, { type: Type }>,
     scene: Scene,
+    onRestart?: RestartObserver,
   ) => void;
 } = {
-  down: (app, { x, y }, scene) => {
-    down(app, scene, x, y);
+  down: (app, { x, y }, scene, onRestart) => {
+    down(app, scene, x, y, onRestart);
   },
   move: (app, { x }) => {
     move(app, x);
@@ -180,8 +199,8 @@ const handlers: {
   resize: () => {
     // Only the redraw below.
   },
-  keydown: (app, { key }) => {
-    keydown(app, key.toLowerCase());
+  keydown: (app, { key }, _scene, onRestart) => {
+    keydown(app, key.toLowerCase(), onRestart);
   },
   keyup: (app, { key }) => {
     hold(app, key.toLowerCase(), false);
@@ -189,12 +208,18 @@ const handlers: {
 };
 
 // scene is what is on the screen, for hit testing.
-export function handle(app: App, input: Input, scene: Scene): void {
+export function handle(
+  app: App,
+  input: Input,
+  scene: Scene,
+  onRestart?: RestartObserver,
+): void {
   const apply = handlers[input.type] as (
     app: App,
     value: Input,
     shown: Scene,
+    onRestart?: RestartObserver,
   ) => void;
-  apply(app, input, scene);
+  apply(app, input, scene, onRestart);
   app.revision += 1;
 }

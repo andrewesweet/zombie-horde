@@ -4,7 +4,7 @@ import { checkScreens } from "./screens-check.mjs";
 const { module } = await runnerImport("/test/dst/case.ts", {
   configFile: false,
 });
-const { screens } = module.captureCase({
+const { observations: screens } = module.captureCase({
   seed: 1,
   pilot: "idle",
   fps: 60,
@@ -23,9 +23,26 @@ const stoppedTick = screens.map((event, index) =>
 const inputFinish = screens.map((event, index) =>
   index === finish ? { ...event, cause: "input" } : event,
 );
+const steered = module.captureCase({
+  seed: 1,
+  pilot: "pauser",
+  fps: 60,
+  restart: "new",
+}).observations;
+await checkScreens([steered]);
+const restart = steered.findIndex((event) => event.same === false);
+const hold = steered.findIndex((event) => event.kind === "held");
+if (restart === -1 || hold === -1)
+  throw new Error("Screen trace lacks steering or restart");
+const wrongRestart = steered.map((event, index) =>
+  index === restart ? { ...event, same: true } : event,
+);
+const missingHold = steered.filter((_event, index) => index !== hold);
 for (const [name, trace] of [
   ["stopped-screen tick", stoppedTick],
   ["input-driven finish", inputFinish],
+  ["incorrect restart request", wrongRestart],
+  ["missing held change", missingHold],
 ]) {
   let status = 0;
   try {

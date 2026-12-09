@@ -29,6 +29,31 @@ it("observes immediate and scheduled screen changes at their actual ticks", () =
   ]);
 });
 
+it("records steering changes and a restart request before the seed changes", () => {
+  const result = captureCase({
+    seed: 1,
+    pilot: "pauser",
+    fps: 60,
+    restart: "new",
+  });
+  const events = result.observations;
+  expect(events.some((event) => event.kind === "held" && event.held)).toBe(
+    true,
+  );
+  expect(events.some((event) => event.kind === "held" && !event.held)).toBe(
+    true,
+  );
+  const at = events.findIndex((event) => event.kind === "restart");
+  expect(events[at]).toMatchObject({ kind: "restart", same: false, seed: 1 });
+  expect(events[at + 1]).toMatchObject({
+    kind: "screen",
+    from: "end",
+    to: "play",
+    seed: result.seeds[1],
+  });
+  expect(result.seeds[1]).not.toBe(1);
+});
+
 it("observes a fight ending on the tick that ends play", () => {
   const result = captureCase({
     seed: 1,

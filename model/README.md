@@ -135,11 +135,10 @@ steering. TLC also checks that no screen leaves the player stuck. These model
 checks do not by themselves check the implementation.
 
 `npm run dst` also checks each simulation's observed screen changes with
-`ScreensTrace.tla`. Each observation binds the source and destination screens,
-the tick and whether the change came from a simulation tick or an input. The
-check requires stopped-screen transitions to keep the stopped tick and fight
-endings to come from a tick. `npm run model` checks a captured screen trace and
-requires TLC to reject a stopped-screen tick advance and an input-driven fight
-ending. The trace check currently does not bind the model's seed,
-steering state or exact input action, so it does not check seed preservation or
-steering release against the implementation.
+`ScreensTrace.tla`. The trace records screen changes, held-steering changes and
+restart requests before the game selects a seed. It binds the actual seed and
+held state, and distinguishes same-road from new-road requests. The check
+requires stopped-screen transitions to keep the stopped tick and fight endings
+to come from a tick. `npm run model` checks captured screen traces and requires
+TLC to reject a stopped-screen tick advance, an input-driven fight ending, a
+swapped restart request and a missing held-steering change.

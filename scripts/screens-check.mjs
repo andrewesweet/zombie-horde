@@ -3,18 +3,38 @@ import os from "node:os";
 import path from "node:path";
 import { tlc } from "./tlc.mjs";
 
-export function eventData(event) {
+function validScreen(event) {
   const screens = new Set(["title", "play", "pause", "pick", "road", "end"]);
   const causes = ["input", "scheduled", "tick", "stress"];
-  if (
-    !screens.has(event.from) ||
-    !screens.has(event.to) ||
-    !causes.includes(event.cause) ||
-    !Number.isSafeInteger(event.tick) ||
-    event.tick < 0
-  )
+  return (
+    screens.has(event.from) &&
+    screens.has(event.to) &&
+    causes.includes(event.cause) &&
+    typeof event.held === "boolean"
+  );
+}
+
+function isValidNumber(value) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
+function validEvent(event) {
+  if (!isValidNumber(event.tick) || !isValidNumber(event.seed)) return false;
+  if (event.kind === "screen") return validScreen(event);
+  if (event.kind === "held") return typeof event.held === "boolean";
+  if (event.kind === "restart") return typeof event.same === "boolean";
+  return false;
+}
+
+export function eventData(event) {
+  if (!validEvent(event))
     throw new Error(`Invalid screen transition: ${JSON.stringify(event)}`);
-  return `[from |-> "${event.from}", to |-> "${event.to}", tick |-> ${String(event.tick)}, cause |-> "${event.cause}"]`;
+  const common = `kind |-> "${event.kind}", tick |-> ${String(event.tick)}, seed |-> "${String(event.seed)}"`;
+  if (event.kind === "held")
+    return `[${common}, held |-> ${String(event.held).toUpperCase()}]`;
+  if (event.kind === "restart")
+    return `[${common}, same |-> ${String(event.same).toUpperCase()}]`;
+  return `[${common}, from |-> "${event.from}", to |-> "${event.to}", cause |-> "${event.cause}", held |-> ${String(event.held).toUpperCase()}]`;
 }
 
 export function screenTraceData(trace) {

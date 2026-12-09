@@ -4,16 +4,24 @@ import { captureCase } from "./case.js";
 
 // Intent: only valid observed transitions reach the Screens model.
 it("serializes actual transitions and rejects invalid fields", () => {
-  const { screens } = captureCase({
+  const { observations: screens } = captureCase({
     seed: 1,
-    pilot: "idle",
+    pilot: "pauser",
     fps: 60,
-    restart: "none",
+    restart: "new",
   });
   const event = screens[0];
-  expect(event).toEqual({ from: "title", to: "play", tick: 0, cause: "input" });
+  expect(event).toEqual({
+    kind: "screen",
+    from: "title",
+    to: "play",
+    tick: 0,
+    cause: "input",
+    held: false,
+    seed: 1,
+  });
   expect(eventData(event)).toBe(
-    '[from |-> "title", to |-> "play", tick |-> 0, cause |-> "input"]',
+    '[kind |-> "screen", tick |-> 0, seed |-> "1", from |-> "title", to |-> "play", cause |-> "input", held |-> FALSE]',
   );
   for (const invalid of [
     { ...event, from: "invalid" },
@@ -21,8 +29,18 @@ it("serializes actual transitions and rejects invalid fields", () => {
     { ...event, cause: "invalid" },
     { ...event, tick: -1 },
     { ...event, tick: 0.5 },
+    { ...event, seed: -1 },
+    { ...event, seed: 1.5 },
+    { ...event, held: "yes" },
+    { ...event, kind: "unknown" },
+    { kind: "held", held: "yes", tick: 0, seed: 1 },
+    { kind: "restart", same: "yes", tick: 0, seed: 1 },
   ])
     expect(() => eventData(invalid)).toThrow(
       `Invalid screen transition: ${JSON.stringify(invalid)}`,
     );
+  const held = screens.find((step) => step.kind === "held" && step.held);
+  const restart = screens.find((step) => step.kind === "restart");
+  expect(eventData(held)).toContain('kind |-> "held"');
+  expect(eventData(restart)).toContain("same |-> FALSE");
 });

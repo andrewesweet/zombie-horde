@@ -25,6 +25,15 @@ export interface ScreenChange {
   cause: "input" | "scheduled" | "tick" | "stress";
 }
 
+export type ScreenObservation =
+  | (ScreenChange & { kind: "screen"; held: boolean; seed: number })
+  | { kind: "held"; held: boolean; seed: number; tick: number }
+  | { kind: "restart"; same: boolean; seed: number; tick: number };
+
+function isSteeringHeld(app: App): boolean {
+  return app.held.left || app.held.right || app.drag !== undefined;
+}
+
 function screen(app: App): Screen {
   if (app.paused) return "pause";
   const phase = app.game.run.phase;
@@ -41,9 +50,16 @@ export function newDriver(
     isSavingEvents?: boolean;
     captureAction?: (action: ReplayAction) => void;
     onScreen?: (change: ScreenChange) => void;
+    onObservation?: (event: ScreenObservation) => void;
   } = {},
 ) {
-  const { afterStep, isSavingEvents = true, captureAction, onScreen } = hooks;
+  const {
+    afterStep,
+    isSavingEvents = true,
+    captureAction,
+    onScreen,
+    onObservation,
+  } = hooks;
   const isRecording = options.traceable && isSavingEvents;
   const seeds: number[] = [];
   const events: RecordedEvent[] = [];
@@ -62,17 +78,45 @@ export function newDriver(
   let cues = new Set(app.game.cues);
   const pending: { tick: number; input: Input }[] = [];
   let lastScreen = screen(app);
+  let wasHeld = false;
   function observe(tick: number, cause: ScreenChange["cause"]): void {
+    const isHeld = isSteeringHeld(app);
+    if (isHeld !== wasHeld) {
+      onObservation?.({
+        kind: "held",
+        held: isHeld,
+        seed: app.game.seed,
+        tick,
+      });
+      wasHeld = isHeld;
+    }
     const nextScreen = screen(app);
     if (nextScreen === lastScreen) return;
-    onScreen?.({ from: lastScreen, to: nextScreen, tick, cause });
+    const change = { from: lastScreen, to: nextScreen, tick, cause };
+    onScreen?.(change);
+    onObservation?.({
+      kind: "screen",
+      ...change,
+      held: isHeld,
+      seed: app.game.seed,
+    });
     lastScreen = nextScreen;
+  }
+  function restart(tick: number, isSame: boolean): void {
+    onObservation?.({
+      kind: "restart",
+      same: isSame,
+      seed: app.game.seed,
+      tick,
+    });
   }
   function dispatch(tick: number): void {
     while (pending[0]?.tick === tick) {
       const next = pending.shift();
       if (!next) continue;
-      handle(app, next.input, view(app));
+      handle(app, next.input, view(app), (same) => {
+        restart(tick, same);
+      });
       observe(tick, "scheduled");
     }
   }
@@ -83,7 +127,9 @@ export function newDriver(
     ticks: () => pace.steps,
     send: (input: Input) => {
       captureAction?.({ kind: "input", input });
-      handle(app, input, scene);
+      handle(app, input, scene, (same) => {
+        restart(pace.steps, same);
+      });
       observe(pace.steps, "input");
       if (isRecording)
         events.push({
