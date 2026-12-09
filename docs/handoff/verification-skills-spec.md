@@ -72,6 +72,10 @@ on that commit.
 The plan assumed that an upkeep pass takes an agent 30 to 60 minutes. Nobody
 measured it. Record the real time of the first pass.
 
+The runs in the first pass took 22 minutes on 9 December 2026: 20 for every journey
+on the page, and 2 for the tests, the models and the simulation. Reading the changes
+was not timed, and the first pass had only small ones to read.
+
 ## Starting points
 
 ### pstack's own requirements
