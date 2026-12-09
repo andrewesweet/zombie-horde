@@ -208,7 +208,10 @@ export function fire(game: Game, dt: number): void {
   for (const [index, member] of game.squad.entries()) {
     member.wait -= dt;
     if (member.wait > 0) continue;
-    member.wait += 1 / (character(member.name).shots_ps * rateFactor(game));
+    member.wait = Math.max(
+      0,
+      member.wait + 1 / (character(member.name).shots_ps * rateFactor(game)),
+    );
     volley(game, member, position(game, index));
     if (index === 0) scatter(game);
     game.cues.add("shot");
