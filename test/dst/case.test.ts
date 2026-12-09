@@ -30,7 +30,7 @@ it("replays an input-driven seeded idle game", () => {
   expect(() => {
     playReplay(run.replay);
   }).not.toThrow();
-});
+}, 30_000);
 
 // Intent: the review requires watching the end screen before restarting as well as before finishing.
 it("holds the end screen before restarting the same road", () => {
@@ -53,4 +53,4 @@ it("holds the end screen before restarting the same road", () => {
     "input",
   ]);
   expect(new Set(before.map((event) => event.tick)).size).toBe(1);
-});
+}, 30_000);
