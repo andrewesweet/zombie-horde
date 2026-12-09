@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { checkScreensWalks } from "./screens-walks.mjs";
 import { tlc } from "./tlc.mjs";
 import { coveringTraces, missingSteps, parseTrace } from "./traces.mjs";
 
@@ -24,6 +25,7 @@ try {
     copyFileSync(path.join("model", name), path.join(work, name));
   await tlc(work, ["-metadir", "check", "CoreLoop"]);
   await tlc(work, ["-metadir", "screens-check", "Screens"]);
+  await checkScreensWalks(work, process.argv.includes("--write"));
   const simulate = ["-simulate", "file=walk,num=2000", "-depth", "100"];
   const seeded = ["-seed", "1", "-aril", "0", "-metadir", "walks"];
   const config = ["-config", "Traces.cfg", "CoreLoop"];

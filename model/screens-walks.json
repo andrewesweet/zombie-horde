@@ -1,0 +1,83 @@
+[
+  [
+    {
+      "action": "init",
+      "screen": "title",
+      "seed": 1,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "start",
+      "screen": "play",
+      "seed": 1,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "tick",
+      "screen": "play",
+      "seed": 1,
+      "tick": 1,
+      "held": false
+    },
+    {
+      "action": "tick",
+      "screen": "play",
+      "seed": 1,
+      "tick": 2,
+      "held": false
+    },
+    {
+      "action": "hide",
+      "screen": "pause",
+      "seed": 1,
+      "tick": 2,
+      "held": false
+    },
+    {
+      "action": "resume",
+      "screen": "play",
+      "seed": 1,
+      "tick": 2,
+      "held": false
+    }
+  ],
+  [
+    {
+      "action": "init",
+      "screen": "title",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "start",
+      "screen": "play",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "hold",
+      "screen": "play",
+      "seed": 0,
+      "tick": 0,
+      "held": true
+    },
+    {
+      "action": "pause",
+      "screen": "pause",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "resume",
+      "screen": "play",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    }
+  ]
+]
