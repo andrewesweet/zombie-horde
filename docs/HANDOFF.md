@@ -173,15 +173,15 @@ other perks, against 4.3% with none:
 | ----------- | -------- | -------------- |
 | Scavenger   | 25.7%    | 21             |
 | Incendiary  | 25.7%    | 21             |
-| Medic       | 23.3%    | 19             |
 | Lone wolves | 22.0%    | 18             |
 | Scatter     | 15.7%    | 11             |
 | Grenadier   | 14.0%    | 10             |
+| Medic       | 12.0%    | 8              |
 
-The bot weighs each deal against the gate beside it and wins 74.7%. It wins 57.0%
-when it never takes a deal and 9.0% when it always does. Which perk to take matters
-less than intended: random picks win 77.0%, and a bot that picks for the size of
-its squad also wins 77.0%. The aim was for the second to win by 10 points or more.
+The bot weighs each deal against the gate beside it and wins 70.3%. It wins 54.7%
+when it never takes a deal and 8.3% when it always does. Which perk to take matters
+less than intended: random picks win 74.0%, and a bot that picks for the size of
+its squad wins 73.3%. The aim was for the second to win by 10 points or more.
 
 ### Known gaps
 

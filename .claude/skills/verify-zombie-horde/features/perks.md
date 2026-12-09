@@ -26,4 +26,4 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 - The offer follows from the seed, the section and the perks already taken.
 - The Elite road gives two levels for one pick.
 - The threat does not rise with perks. With Scavenger it counts only part of the squad's firepower.
-- Medic returns up to one soldier per level when you pick a perk, capped by the losses in that section. For a section with a boss, the pick follows the boss fight.
+- Medic returns up to one soldier per level when you pick a perk, capped by the losses in that section and the empty places. For a section with a boss, the pick follows the boss fight.

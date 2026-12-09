@@ -32,7 +32,7 @@ can include a deal gate that trades soldiers for a larger firepower boost.
 The six perks are Scatter, Incendiary, Grenadier, Medic, Lone wolves and
 Scavenger. Incendiary spreads fire between nearby zombies, and Grenadier makes
 zombie kills recharge your grenade. Medic returns up to one soldier per level
-when you pick a perk, capped by that section's losses.
+when you pick a perk, capped by that section's losses and the empty places.
 
 | Soldier | Gun         | Skill                             |
 | ------- | ----------- | --------------------------------- |
