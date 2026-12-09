@@ -69,10 +69,10 @@ export function missingSteps(traces) {
 }
 
 // Greedy cover: keep the trace that adds the most unseen steps until none does.
-export function coveringTraces(traces) {
+export function coveringTraces(traces, steps = stepKeys) {
   const seen = new Set();
   const kept = [];
-  let pool = traces.map((trace) => ({ trace, keys: new Set(stepKeys(trace)) }));
+  let pool = traces.map((trace) => ({ trace, keys: new Set(steps(trace)) }));
   while (pool.length > 0) {
     const gains = pool.map(({ keys }) => keys.difference(seen).size);
     const best = gains.indexOf(Math.max(...gains));

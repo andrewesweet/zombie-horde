@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { tlc } from "./tlc.mjs";
+import { coveringTraces } from "./traces.mjs";
 
 function walk(text) {
   return text
@@ -79,17 +80,8 @@ function keys(trace) {
 }
 
 export function covering(traces) {
-  const seen = new Set();
-  const selected = [];
-  let pool = traces.map((trace) => ({ trace, keys: keys(trace) }));
-  while (pool.length > 0) {
-    const gains = pool.map(({ keys: steps }) => steps.difference(seen).size);
-    const best = gains.indexOf(Math.max(...gains));
-    if (gains[best] === 0) break;
-    const [{ trace, keys: steps }] = pool.splice(best, 1);
-    for (const step of steps) seen.add(step);
-    selected.push(trace);
-  }
+  const selected = coveringTraces(traces, keys);
+  const seen = new Set(selected.flatMap((trace) => [...keys(trace)]));
   const missing = required.filter((step) => !seen.has(step));
   if (missing.length > 0)
     throw new Error(`Screens walks miss approved steps: ${missing.join(", ")}`);
