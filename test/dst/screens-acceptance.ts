@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { controlBot } from "../../src/game/bot.js";
 import {
   isSteeringHeld,
@@ -22,24 +23,9 @@ export const witnesses: readonly Witness[] = [
   { seed, pilot: "held-key-bot", target: "end", restart: "none" },
 ];
 
-export const pinned: Readonly<Record<string, Target>> = {
-  "start:title>play": "pick",
-  "hold:play>play": "pick",
-  "release:play>play": "pick",
-  "release:pick>pick": "pick",
-  "release:road>road": "road",
-  "release:end>end": "end",
-  "tick:play>play": "pick",
-  "pause:play>pause": "pick",
-  "hide:play>pause": "pick",
-  "resume:pause>play": "pick",
-  "finish:play>pick": "pick",
-  "finish:play>end": "pick",
-  "choose:pick>road": "pick",
-  "choose:road>play": "pick",
-  "again:end>play": "pick",
-  "new:end>play": "road",
-};
+export const pinned = JSON.parse(
+  readFileSync("model/screens-steps.json", "utf8"),
+) as Readonly<Record<string, Target>>;
 
 function screenAction(
   event: Extract<ScreenObservation, { kind: "screen" }>,

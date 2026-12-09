@@ -6,7 +6,7 @@ import {
   witnesses,
 } from "./screens-acceptance.js";
 
-// Intent: the captain requires real-game witnesses for all 16 Screens transitions.
+// Intent: the simulation plan's coverage gate requires real runs to reach every Screens transition.
 it("covers every pinned Screens transition and names a missing witness", () => {
   const results = witnesses.map((input) => runWitness(input));
   expect(Object.keys(pinned)).toHaveLength(16);

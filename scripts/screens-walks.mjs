@@ -29,22 +29,7 @@ function walk(text) {
 }
 
 const required = [
-  "start:title>play",
-  "hold:play>play",
-  "release:play>play",
-  "release:pick>pick",
-  "release:road>road",
-  "release:end>end",
-  "tick:play>play",
-  "pause:play>pause",
-  "hide:play>pause",
-  "resume:pause>play",
-  "finish:play>pick",
-  "finish:play>end",
-  "choose:pick>road",
-  "choose:road>play",
-  "again:end>play",
-  "new:end>play",
+  ...Object.keys(JSON.parse(readFileSync("model/screens-steps.json", "utf8"))),
   "initial-held-pause",
   "initial-hide",
   "initial-tick",
