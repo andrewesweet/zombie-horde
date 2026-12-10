@@ -23,9 +23,9 @@ it("observes immediate and scheduled screen changes at their actual ticks", () =
   driver.frame(200);
   driver.send({ type: "keydown", key: "Escape" });
   expect(changes).toMatchObject([
-    { kind: "screen", from: "title", to: "play", tick: 0, cause: "input" },
-    { kind: "screen", from: "play", to: "pause", tick: 1, cause: "scheduled" },
-    { kind: "screen", from: "pause", to: "play", tick: 1, cause: "input" },
+    { kind: "screen", from: "title", to: "play", tick: 0, cause: "keydown" },
+    { kind: "screen", from: "play", to: "pause", tick: 1, cause: "hide" },
+    { kind: "screen", from: "pause", to: "play", tick: 1, cause: "keydown" },
   ]);
 });
 
@@ -40,9 +40,11 @@ it("records steering changes and a restart request before the seed changes", () 
   expect(events.some((event) => event.kind === "held" && event.held)).toBe(
     true,
   );
-  expect(events.some((event) => event.kind === "held" && !event.held)).toBe(
-    true,
-  );
+  expect(
+    events.some(
+      (event) => event.kind === "screen" && event.fromHeld && !event.held,
+    ),
+  ).toBe(true);
   const at = events.findIndex((event) => event.kind === "restart");
   expect(events[at]).toMatchObject({ kind: "restart", same: false, seed: 1 });
   expect(events[at + 1]).toMatchObject({
@@ -54,9 +56,10 @@ it("records steering changes and a restart request before the seed changes", () 
   expect(result.seeds[1]).not.toBe(1);
 });
 
-// A release stamped with the next run's seed is a step the model does not have.
-it("records a finger let go by a restart before the seed changes", () => {
-  const kinds: unknown[] = [];
+// Splitting what one input did into two events would let a trace check take a
+// restart that lets go for a finger that the player lifted first.
+it("records a restart that lets go of a finger as one change of screen", () => {
+  const seen: unknown[] = [];
   let seed = 0;
   const driver = newDriver(
     settings,
@@ -67,7 +70,7 @@ it("records a finger let go by a restart before the seed changes", () => {
     { traceable: false, muted: true, battery: false },
     {
       onObservation: (event) => {
-        kinds.push([event.kind, event.seed]);
+        seen.push(event);
       },
     },
   );
@@ -77,10 +80,19 @@ it("records a finger let go by a restart before the seed changes", () => {
   driver.app.game.squad = [];
   driver.frame(18);
   driver.send({ type: "keydown", key: "n" });
-  expect(kinds.slice(-3)).toEqual([
-    ["held", 1],
-    ["restart", 1],
-    ["screen", 2],
+  expect(seen.slice(-3)).toEqual([
+    expect.objectContaining({ kind: "screen", to: "end", held: true }),
+    { kind: "restart", same: false, seed: 1, tick: 1 },
+    {
+      kind: "screen",
+      from: "end",
+      fromHeld: true,
+      to: "play",
+      held: false,
+      cause: "keydown",
+      seed: 2,
+      tick: 1,
+    },
   ]);
 });
 

@@ -170,11 +170,17 @@ Run `node scripts/model.mjs --write` to regenerate both files.
 `ScreensTrace.tla`. Three pinned real-game runs cover the 16 screen transitions;
 the check names any transition its assigned run misses and checks every pinned
 trace with TLC. `screens-steps.json` lists the transitions and their assigned
-witness targets for both checks. The trace records screen changes, held-steering changes and
-restart requests before the game selects a seed. It binds the actual seed and
-held state, and distinguishes same-road from new-road requests. The check
-requires stopped-screen transitions to keep the stopped tick and fight endings
-to come from a tick. `npm run model` checks captured screen traces and requires
-TLC to reject a stopped-screen tick advance, an input-driven fight ending, a
-swapped restart request, a missing held-steering change and held steering through
-pause.
+witness targets for both checks.
+
+The trace holds one event for each input or tick that changes the screen or held
+steering, with both as they were before and after and the input that caused it. A
+restart adds an event before the game selects a seed, which says whether the player
+asked for the same road. The check requires the model to allow the whole change as
+one step that such an input can take. Only lifting a key or finger, leaving the page,
+pausing or starting a new run may let go of steering. Stopped-screen transitions must
+keep the stopped tick, and fight endings must come from a tick.
+
+`npm run model` checks captured screen traces and requires TLC to reject a
+stopped-screen tick advance, an input-driven fight ending, a swapped restart request,
+a restart answered by a tick or by no new run, a missing held-steering change, held
+steering through pause and steering let go by a key press.

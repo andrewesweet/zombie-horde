@@ -18,16 +18,24 @@ function checkSchedule(at: number, current: number, last: number): void {
 }
 
 export type Screen = "title" | "play" | "pause" | "pick" | "road" | "end";
-export interface ScreenChange {
-  from: Screen;
-  to: Screen;
-  tick: number;
-  cause: "input" | "scheduled" | "tick" | "stress";
+
+// One input or tick gives at most one observation, or a restart and then the
+// screen it leads to, so that a trace check sees the whole of what it did.
+interface Observed {
+  readonly tick: number;
+  readonly seed: number;
+  readonly held: boolean;
+  readonly cause: Input["type"] | "tick" | "stress";
 }
 
 export type ScreenObservation =
-  | (ScreenChange & { kind: "screen"; held: boolean; seed: number })
-  | { kind: "held"; held: boolean; seed: number; tick: number }
+  | ({
+      kind: "screen";
+      from: Screen;
+      fromHeld: boolean;
+      to: Screen;
+    } & Observed)
+  | ({ kind: "held" } & Observed)
   | { kind: "restart"; same: boolean; seed: number; tick: number };
 
 export function isSteeringHeld(app: App): boolean {
@@ -77,31 +85,23 @@ export function newDriver(
   const pending: { tick: number; input: Input }[] = [];
   let lastScreen = screen(app);
   let wasHeld = false;
-  function observe(tick: number, cause: ScreenChange["cause"]): void {
+  function observe(tick: number, cause: Observed["cause"]): void {
     const isHeld = isSteeringHeld(app);
-    if (isHeld !== wasHeld) {
+    const to = screen(app);
+    const now = { tick, seed: app.game.seed, held: isHeld, cause };
+    if (to !== lastScreen)
       onObservation?.({
-        kind: "held",
-        held: isHeld,
-        seed: app.game.seed,
-        tick,
+        kind: "screen",
+        from: lastScreen,
+        fromHeld: wasHeld,
+        to,
+        ...now,
       });
-      wasHeld = isHeld;
-    }
-    const nextScreen = screen(app);
-    if (nextScreen === lastScreen) return;
-    const change = { from: lastScreen, to: nextScreen, tick, cause };
-    onObservation?.({
-      kind: "screen",
-      ...change,
-      held: isHeld,
-      seed: app.game.seed,
-    });
-    lastScreen = nextScreen;
+    else if (isHeld !== wasHeld) onObservation?.({ kind: "held", ...now });
+    lastScreen = to;
+    wasHeld = isHeld;
   }
   function restart(tick: number, isSame: boolean): void {
-    // The restart has let go of steering, and the seed has not changed yet.
-    observe(tick, "input");
     onObservation?.({
       kind: "restart",
       same: isSame,
@@ -116,7 +116,7 @@ export function newDriver(
       handle(app, next.input, view(app), (same) => {
         restart(tick, same);
       });
-      observe(tick, "scheduled");
+      observe(tick, next.input.type);
     }
   }
   return {
@@ -129,7 +129,7 @@ export function newDriver(
       handle(app, input, scene, (same) => {
         restart(pace.steps, same);
       });
-      observe(pace.steps, "input");
+      observe(pace.steps, input.type);
       if (isRecording)
         events.push({
           kind: "input",

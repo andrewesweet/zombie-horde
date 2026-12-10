@@ -14,14 +14,15 @@ it("serializes actual transitions and rejects invalid fields", () => {
   expect(event).toEqual({
     kind: "screen",
     from: "title",
+    fromHeld: false,
     to: "play",
     tick: 0,
-    cause: "input",
+    cause: "keydown",
     held: false,
     seed: 1,
   });
   expect(eventData(event)).toBe(
-    '[kind |-> "screen", tick |-> 0, seed |-> "1", from |-> "title", to |-> "play", cause |-> "input", held |-> FALSE]',
+    '[kind |-> "screen", tick |-> 0, seed |-> "1", cause |-> "keydown", held |-> FALSE, from |-> "title", fromHeld |-> FALSE, to |-> "play"]',
   );
   for (const invalid of [
     { ...event, from: "invalid" },
@@ -32,8 +33,10 @@ it("serializes actual transitions and rejects invalid fields", () => {
     { ...event, seed: -1 },
     { ...event, seed: 1.5 },
     { ...event, held: "yes" },
+    { ...event, fromHeld: "yes" },
     { ...event, kind: "unknown" },
-    { kind: "held", held: "yes", tick: 0, seed: 1 },
+    { kind: "held", held: "yes", cause: "up", tick: 0, seed: 1 },
+    { kind: "held", held: false, tick: 0, seed: 1 },
     { kind: "restart", same: "yes", tick: 0, seed: 1 },
   ])
     expect(() => eventData(invalid)).toThrow(
