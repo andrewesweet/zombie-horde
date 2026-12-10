@@ -38,13 +38,12 @@ function again(
   isSameRoad: boolean,
   onRestart?: RestartObserver,
 ): void {
+  release(app);
   onRestart?.(isSameRoad);
   const seed = isSameRoad ? app.game.seed : app.newSeed();
   app.game = newGame(seed, app.settings);
   app.copyStatus = "";
   app.copyRequested = false;
-  // Measured from where the squad was in the run before.
-  app.drag = undefined;
   begin(app.game);
 }
 

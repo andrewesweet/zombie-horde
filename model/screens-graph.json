@@ -1,0 +1,227 @@
+[
+  {
+    "screen": "end",
+    "held": false,
+    "action": "again",
+    "toScreen": "play",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "end",
+    "held": false,
+    "action": "new",
+    "toScreen": "play",
+    "toHeld": false,
+    "seeds": true,
+    "ticks": false
+  },
+  {
+    "screen": "end",
+    "held": true,
+    "action": "again",
+    "toScreen": "play",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "end",
+    "held": true,
+    "action": "new",
+    "toScreen": "play",
+    "toHeld": false,
+    "seeds": true,
+    "ticks": false
+  },
+  {
+    "screen": "end",
+    "held": true,
+    "action": "release",
+    "toScreen": "end",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "pause",
+    "held": false,
+    "action": "resume",
+    "toScreen": "play",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "pick",
+    "held": false,
+    "action": "choose",
+    "toScreen": "road",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "pick",
+    "held": true,
+    "action": "choose",
+    "toScreen": "road",
+    "toHeld": true,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "pick",
+    "held": true,
+    "action": "release",
+    "toScreen": "pick",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "play",
+    "held": false,
+    "action": "finish",
+    "toScreen": "end",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": true
+  },
+  {
+    "screen": "play",
+    "held": false,
+    "action": "finish",
+    "toScreen": "pick",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": true
+  },
+  {
+    "screen": "play",
+    "held": false,
+    "action": "hide",
+    "toScreen": "pause",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "play",
+    "held": false,
+    "action": "hold",
+    "toScreen": "play",
+    "toHeld": true,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "play",
+    "held": false,
+    "action": "pause",
+    "toScreen": "pause",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "play",
+    "held": false,
+    "action": "tick",
+    "toScreen": "play",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": true
+  },
+  {
+    "screen": "play",
+    "held": true,
+    "action": "finish",
+    "toScreen": "end",
+    "toHeld": true,
+    "seeds": false,
+    "ticks": true
+  },
+  {
+    "screen": "play",
+    "held": true,
+    "action": "finish",
+    "toScreen": "pick",
+    "toHeld": true,
+    "seeds": false,
+    "ticks": true
+  },
+  {
+    "screen": "play",
+    "held": true,
+    "action": "hide",
+    "toScreen": "pause",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "play",
+    "held": true,
+    "action": "pause",
+    "toScreen": "pause",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "play",
+    "held": true,
+    "action": "release",
+    "toScreen": "play",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "play",
+    "held": true,
+    "action": "tick",
+    "toScreen": "play",
+    "toHeld": true,
+    "seeds": false,
+    "ticks": true
+  },
+  {
+    "screen": "road",
+    "held": false,
+    "action": "choose",
+    "toScreen": "play",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "road",
+    "held": true,
+    "action": "choose",
+    "toScreen": "play",
+    "toHeld": true,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "road",
+    "held": true,
+    "action": "release",
+    "toScreen": "road",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "title",
+    "held": false,
+    "action": "start",
+    "toScreen": "play",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  }
+]

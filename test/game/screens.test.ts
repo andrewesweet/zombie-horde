@@ -102,6 +102,19 @@ it.each(["r", "n"])(
   },
 );
 
+// A key held through a restart once counted as held while the squad stood still,
+// and the opposite key then did nothing.
+it.each(["r", "n"])("steers again after a key is held through %s", (name) => {
+  const game = app();
+  key(game, "x");
+  key(game, "ArrowLeft");
+  game.game.run = { ...game.game.run, phase: "over" };
+  key(game, name);
+  expect(game.held).toEqual({ left: false, right: false });
+  key(game, "ArrowRight");
+  expect(game.game.steer).toBe(1);
+});
+
 // Intent: "pause when hidden".
 it("pauses when hidden and resumes on a tap or key", () => {
   const game = app();

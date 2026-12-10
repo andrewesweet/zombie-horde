@@ -100,6 +100,8 @@ export function newDriver(
     lastScreen = nextScreen;
   }
   function restart(tick: number, isSame: boolean): void {
+    // The restart has let go of steering, and the seed has not changed yet.
+    observe(tick, "input");
     onObservation?.({
       kind: "restart",
       same: isSame,

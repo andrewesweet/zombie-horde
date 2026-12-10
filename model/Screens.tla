@@ -23,9 +23,9 @@ Finish == /\ screen = "play" /\ screen' \in {"pick", "end"}
 Choose == /\ screen \in {"pick", "road"} /\ screen' = IF screen = "pick" THEN "road" ELSE "play"
           /\ action' = "choose" /\ UNCHANGED <<seed, tick, held>> /\ previous' = Snapshot
 Again == /\ screen = "end" /\ screen' = "play" /\ seed' = seed
-         /\ action' = "again" /\ UNCHANGED <<tick, held>> /\ previous' = Snapshot
+         /\ held' = FALSE /\ action' = "again" /\ UNCHANGED tick /\ previous' = Snapshot
 NewRoad == /\ screen = "end" /\ screen' = "play" /\ seed' \in 0..1
-           /\ action' = "new" /\ UNCHANGED <<tick, held>> /\ previous' = Snapshot
+           /\ held' = FALSE /\ action' = "new" /\ UNCHANGED tick /\ previous' = Snapshot
 Next == Start \/ Hold \/ Release \/ Tick \/ Pause \/ Resume \/ Finish \/ Choose \/ Again \/ NewRoad
 Spec == Init /\ [][Next]_vars
 TypeOK == /\ screen \in {"title", "play", "pause", "pick", "road", "end"}
@@ -34,4 +34,5 @@ PauseOnlyInPlay == action \in {"pause", "hide"} => previous.screen = "play"
 StillDoesNotAdvance == previous.screen # "play" => tick = previous.tick
 SameRoadKeepsSeed == action = "again" => seed = previous.seed
 PauseReleasesSteering == action \in {"pause", "hide"} => held = FALSE
+RestartReleasesSteering == action \in {"again", "new"} => held = FALSE
 =============================================================================

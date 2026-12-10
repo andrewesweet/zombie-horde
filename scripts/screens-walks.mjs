@@ -3,29 +3,31 @@ import path from "node:path";
 import { tlc } from "./tlc.mjs";
 import { coveringTraces } from "./traces.mjs";
 
+export function parseScreen(block) {
+  const fields = Object.fromEntries(
+    block
+      .matchAll(/^\/\\ (seed|action|held|screen|tick) = (.+)$/gm)
+      .map(([, key, value]) => [
+        key,
+        JSON.parse(
+          value.replaceAll("TRUE", "true").replaceAll("FALSE", "false"),
+        ),
+      ]),
+  );
+  return {
+    action: fields.action,
+    screen: fields.screen,
+    seed: fields.seed,
+    tick: fields.tick,
+    held: fields.held,
+  };
+}
+
 function walk(text) {
   return text
     .split(/^STATE_\d+ ==/m)
     .slice(1)
-    .map((block) => {
-      const fields = Object.fromEntries(
-        block
-          .matchAll(/^\/\\ (seed|action|held|screen|tick) = (.+)$/gm)
-          .map(([, key, value]) => [
-            key,
-            JSON.parse(
-              value.replaceAll("TRUE", "true").replaceAll("FALSE", "false"),
-            ),
-          ]),
-      );
-      return {
-        action: fields.action,
-        screen: fields.screen,
-        seed: fields.seed,
-        tick: fields.tick,
-        held: fields.held,
-      };
-    });
+    .map((block) => parseScreen(block));
 }
 
 const required = [
@@ -73,11 +75,9 @@ export function covering(traces) {
   return selected;
 }
 
-function compare(data) {
-  if (readFileSync("model/screens-walks.json", "utf8") !== data)
-    throw new Error(
-      "model/screens-walks.json is stale: run node scripts/model.mjs --write",
-    );
+export function compare(file, data) {
+  if (readFileSync(file, "utf8") !== data)
+    throw new Error(`${file} is stale: run node scripts/model.mjs --write`);
 }
 
 export async function checkScreensWalks(work, write) {
@@ -99,5 +99,5 @@ export async function checkScreensWalks(work, write) {
   );
   const data = `${JSON.stringify(covering(traces), undefined, 2)}\n`;
   if (write) writeFileSync("model/screens-walks.json", data);
-  else compare(data);
+  else compare("model/screens-walks.json", data);
 }
