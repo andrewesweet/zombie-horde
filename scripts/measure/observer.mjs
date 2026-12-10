@@ -186,6 +186,7 @@ export function newObserver(initial) {
   let sectionsCleared = 0;
   let betweenFightsGains = 0;
   const peaks = new Map();
+  const quiet = {};
   const phases = { section: phaseTotals(), boss: phaseTotals() };
   const recover = recovery(initial.squad.length);
   const picks = { perk: [], road: [] };
@@ -237,6 +238,9 @@ export function newObserver(initial) {
     if (phase === "section") {
       if (!peaks.has(section)) peaks.set(section, pressure());
       peaks.get(section).add(visible);
+      const calm = (quiet[section] ??= { ticks: 0, quiet: 0 });
+      calm.ticks += 1;
+      calm.quiet += Number(visible <= 3);
       sectionsCleared += Number(
         game.run.phase !== phase && game.run.phase !== "over",
       );
@@ -260,6 +264,12 @@ export function newObserver(initial) {
       boss: phaseMetrics(phases.boss),
       pressurePeaks: Object.fromEntries(points),
       pressureSlope: slope(points),
+      quietShares: Object.fromEntries(
+        Object.entries(quiet).map(([section, calm]) => [
+          section,
+          calm.quiet / calm.ticks,
+        ]),
+      ),
       betweenFightsGains,
       ...recover.metrics(),
       firepowerLostMean: mean(

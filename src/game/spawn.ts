@@ -167,3 +167,16 @@ export function spawnDue(game: Game): void {
     event = game.events[game.next];
   }
 }
+
+// Zombies keep coming between the road's events, so the road is never empty for
+// long. Each one has its own random stream.
+export function spawnStream(game: Game, dt: number): void {
+  if (game.clock > game.settings.sectionLength_s - 4) return;
+  const { section } = game.run;
+  const rate = balance.streamBase_ps + balance.streamGrowth_ps * (section - 1);
+  const due = Math.floor(game.clock * rate);
+  if (due === Math.floor((game.clock - dt) * rate)) return;
+  game.spawnRandom = stream(game.seed, "horde", section, due);
+  const x = field.left + (field.right - field.left) * game.spawnRandom();
+  addZombie(game, "walker", x, -20);
+}
