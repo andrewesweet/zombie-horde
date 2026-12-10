@@ -54,7 +54,6 @@ function again(
 function release(app: App): void {
   app.drag = undefined;
   app.held = { left: false, right: false };
-  app.game.steer = 0;
   app.game.target = app.game.x;
 }
 
@@ -153,7 +152,6 @@ function hold(app: App, key: string, isDown: boolean): void {
   const side = sides[key];
   if (!side) return;
   app.held[side] = isDown;
-  app.game.steer = Number(app.held.right) - Number(app.held.left);
 }
 
 function choices(app: App): number {

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { App } from "../../src/game/app.js";
+import { heldWay, type App } from "../../src/game/app.js";
 import { handle, type Input } from "../../src/game/input.js";
 import { frameCap, newPace, shouldDraw, stress } from "../../src/game/loop.js";
 import { medals } from "../../src/game/medals.js";
@@ -44,9 +44,9 @@ it.each([
   const game = app();
   key(game, "x");
   key(game, name);
-  expect(game.game.steer).toBe(side);
+  expect(heldWay(game)).toBe(side);
   send(game, { type: "keyup", key: name });
-  expect(game.game.steer).toBe(0);
+  expect(heldWay(game)).toBe(0);
 });
 
 it("steers by dragging and stops when the finger lifts", () => {
@@ -112,7 +112,7 @@ it.each(["r", "n"])("steers again after a key is held through %s", (name) => {
   key(game, name);
   expect(game.held).toEqual({ left: false, right: false });
   key(game, "ArrowRight");
-  expect(game.game.steer).toBe(1);
+  expect(heldWay(game)).toBe(1);
 });
 
 // Intent: "pause when hidden".
@@ -302,7 +302,7 @@ it("reads ?trace and ?perf, and holds the road full for the speed check", () => 
   const { game } = app();
   for (let tick = 0; tick < 600; tick += 1) {
     stress(game, 200);
-    step(game, 1 / 60);
+    step(game, 1 / 60, 0);
   }
   expect(game.run.phase).toBe("section");
   expect(game.zombies.length).toBeGreaterThan(190);

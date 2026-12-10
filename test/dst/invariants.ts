@@ -1,4 +1,4 @@
-import type { App } from "../../src/game/app.js";
+import { heldWay, type App } from "../../src/game/app.js";
 import { isFighting } from "../../src/game/sim.js";
 import { onRoad } from "../../src/game/squad.js";
 import { field, type Game } from "../../src/game/state.js";
@@ -100,10 +100,6 @@ export function watchStill(app: App, action: () => void): void {
     positions(game) !== before
   )
     throw new Error("Game moved on a still screen");
-}
-
-function heldWay({ held }: App): number {
-  return Number(held.right) - Number(held.left);
 }
 
 // What moves the squad must agree with the keys that count as held.

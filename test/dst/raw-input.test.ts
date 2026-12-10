@@ -131,7 +131,6 @@ function stateKey({ game, down }: Hands): string {
   return JSON.stringify([
     game.see().screen,
     app.held,
-    app.game.steer,
     app.drag?.pointer,
     Math.sign(app.game.target - app.game.x),
     [...down].toSorted((left, right) => left.localeCompare(right)),

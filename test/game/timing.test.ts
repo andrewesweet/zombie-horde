@@ -1,5 +1,6 @@
 import fc from "fast-check";
 import { expect, it } from "vitest";
+import { heldWay } from "../../src/game/app.js";
 import { newDriver } from "../../src/game/driver.js";
 import { digest } from "../../src/game/record.js";
 import { playReplay } from "../../src/game/replay.js";
@@ -93,10 +94,10 @@ it("applies an input at its scheduled tick within a multi-step frame", () => {
   driver.frame(1000 + 9 * (1000 / 60));
   driver.frame(1000 + 10 * (1000 / 60));
   expect(driver.ticks()).toBe(10);
-  expect(driver.app.game.steer).toBe(0);
+  expect(heldWay(driver.app)).toBe(0);
   driver.frame(1000 + 12 * (1000 / 60));
   expect(driver.ticks()).toBe(12);
-  expect(driver.app.game.steer).toBe(-1);
+  expect(heldWay(driver.app)).toBe(-1);
   expect(() => {
     driver.schedule(11, { type: "up" });
   }).toThrow("Scheduled inputs must be in tick order and not in the past");
