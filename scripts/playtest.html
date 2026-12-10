@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#10151b" />
+    <title>Zombie Horde playtest</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          1rem/1.45 system-ui,
+          sans-serif;
+        color: #edf1f6;
+        background: #10151b;
+        --accent: #ffd166;
+        --border: #82909d;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+      }
+      iframe {
+        position: fixed;
+        inset: auto;
+        top: env(safe-area-inset-top);
+        left: env(safe-area-inset-left);
+        width: calc(
+          100% - env(safe-area-inset-left) - env(safe-area-inset-right)
+        );
+        height: calc(
+          100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+        );
+        border: 0;
+        background: #000;
+      }
+      main {
+        position: relative;
+        min-height: 100dvh;
+        padding: calc(1.25rem + env(safe-area-inset-top))
+          calc(1.25rem + env(safe-area-inset-right))
+          calc(1.25rem + env(safe-area-inset-bottom))
+          calc(1.25rem + env(safe-area-inset-left));
+        background: #10151b;
+      }
+      section {
+        max-width: 28rem;
+        margin-inline: auto;
+      }
+      h1 {
+        margin: 0 0 0.75rem;
+        font-size: 2rem;
+        line-height: 1.1;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+      fieldset {
+        min-width: 0;
+        margin: 0 0 0.75rem;
+        border: 0;
+        padding: 0;
+      }
+      legend {
+        padding: 0;
+        font-weight: 650;
+      }
+      .options {
+        display: grid;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        gap: 0.375rem;
+        margin-top: 0.25rem;
+      }
+      .ends {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        color: #c4cfda;
+        font-size: 0.875rem;
+      }
+      .option {
+        position: relative;
+      }
+      .option input {
+        position: absolute;
+        opacity: 0;
+      }
+      .option span,
+      button,
+      .download {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        padding: 0.25rem;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        text-align: center;
+        touch-action: manipulation;
+      }
+      .option span {
+        height: 100%;
+      }
+      .option input:focus-visible + span,
+      :focus-visible {
+        outline: 3px solid #a9d9ff;
+        outline-offset: 2px;
+      }
+      .option input:checked + span,
+      button {
+        background: var(--accent);
+        color: #16191c;
+        border-color: var(--accent);
+      }
+      button {
+        width: 100%;
+        min-height: 48px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        margin: 0.25rem 0 0.75rem;
+        padding: 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        background: #19222c;
+        font: inherit;
+        resize: vertical;
+      }
+      .download {
+        margin-top: 0.5rem;
+        color: var(--accent);
+      }
+      [role="status"] {
+        margin-top: 0.5rem;
+      }
+      [role="status"]:empty {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe title="Zombie Horde" hidden></iframe>
+    <main>
+      <section id="landing">
+        <h1 id="welcome" tabindex="-1">Zombie Horde playtest</h1>
+        <p id="instructions">
+          At the end, tap <strong>Save run log</strong> to open the rating form.
+        </p>
+        <button id="start">Start playtest</button>
+        <p id="start-status" role="status"></p>
+      </section>
+
+      <section id="rating" hidden>
+        <h1 id="rating-title" tabindex="-1">Rate this run</h1>
+        <form id="feedback">
+          <div id="scales"></div>
+          <label for="comment">Run comment (optional)</label>
+          <textarea
+            id="comment"
+            name="comment"
+            rows="2"
+            maxlength="2000"
+          ></textarea>
+          <div id="comparison" hidden>
+            <fieldset id="preference">
+              <legend>Which was better?</legend>
+              <div class="options"></div>
+            </fieldset>
+            <label for="pair-comment">Pair comment (optional)</label>
+            <textarea
+              id="pair-comment"
+              name="pairComment"
+              rows="2"
+              maxlength="2000"
+            ></textarea>
+          </div>
+          <button id="submit">Send rating</button>
+          <p id="upload-status" role="status"></p>
+          <a class="download" id="download" download="run.json" hidden
+            >Save run log file</a
+          >
+          <a class="download" id="backup" download="playtest-result.json" hidden
+            >Save rating and log file</a
+          >
+        </form>
+      </section>
+    </main>
+    <script type="module">
+      const questions = [
+        ["tension", "How tense was it?", "Calm", "Very tense"],
+        ["loss", "How much did losing a soldier hurt?", "Not at all", "A lot"],
+        ["choices", "How hard were the choices?", "Easy", "Very hard"],
+        ["again", "How much do you want another run?", "Not at all", "A lot"],
+      ];
+
+      const byId = (id) => document.getElementById(id);
+      const main = document.querySelector("main");
+      const frame = document.querySelector("iframe");
+      const landing = byId("landing");
+      const rating = byId("rating");
+      const form = byId("feedback");
+      const start = byId("start");
+      const submit = byId("submit");
+      const welcome = byId("welcome");
+      const instructions = byId("instructions");
+      const comparison = byId("comparison");
+      const preference = byId("preference");
+      const upload = byId("upload-status");
+      const download = byId("download");
+      const backup = byId("backup");
+      let session;
+      let position = 1;
+      let runLog;
+      let packet;
+
+      function option(name, value, text, accessibleName = text) {
+        const label = document.createElement("label");
+        label.className = "option";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = name;
+        input.value = value;
+        input.required = true;
+        input.setAttribute("aria-label", accessibleName);
+        const caption = document.createElement("span");
+        caption.textContent = text;
+        label.append(input, caption);
+        return label;
+      }
+
+      for (const [name, question, low, high] of questions) {
+        const scale = document.createElement("fieldset");
+        const legend = document.createElement("legend");
+        legend.textContent = question;
+        const choices = document.createElement("div");
+        choices.className = "options";
+        for (let score = 1; score <= 5; score += 1) {
+          const text = String(score);
+          const caption = { 1: `1, ${low}`, 5: `5, ${high}` }[score] ?? text;
+          choices.append(option(name, text, text, caption));
+        }
+        const ends = document.createElement("div");
+        ends.className = "ends";
+        ends.setAttribute("aria-hidden", "true");
+        for (const description of [low, high]) {
+          const end = document.createElement("span");
+          end.textContent = description;
+          ends.append(end);
+        }
+        scale.append(legend, choices, ends);
+        byId("scales").append(scale);
+      }
+
+      for (const [value, label] of [
+        ["first", "First"],
+        ["second", "Second"],
+        ["no difference", "No difference"],
+      ]) {
+        preference
+          .querySelector(".options")
+          .append(option("preference", value, label));
+      }
+
+      function keepPage(event) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+
+      function showRating() {
+        frame.hidden = true;
+        main.hidden = false;
+        landing.hidden = true;
+        rating.hidden = false;
+        const compare = session.runs === 2 && position === 2;
+        comparison.hidden = !compare;
+        preference.disabled = !compare;
+        const heading = byId("rating-title");
+        heading.textContent =
+          session.runs === 1
+            ? "Rate this run"
+            : position === 1
+              ? "Rate the first run"
+              : "Rate the second run";
+        heading.focus();
+      }
+
+      function captureLog(game) {
+        const urls = new Map();
+        const { createObjectURL, revokeObjectURL } = game.URL;
+        const click = game.HTMLAnchorElement.prototype.click;
+        game.URL.createObjectURL = function (blob) {
+          const url = createObjectURL.call(this, blob);
+          urls.set(url, blob);
+          return url;
+        };
+        game.URL.revokeObjectURL = function (url) {
+          urls.delete(url);
+          revokeObjectURL.call(this, url);
+        };
+        game.HTMLAnchorElement.prototype.click = function () {
+          const blob = urls.get(this.href);
+          if (blob && /^run-\d+\.json$/u.test(this.download)) {
+            if (runLog) return;
+            runLog = blob;
+            window.addEventListener("beforeunload", keepPage);
+            // Keep the follow-up touch click in the game after its pointerup.
+            setTimeout(showRating, 350);
+          } else click.call(this);
+        };
+      }
+
+      start.addEventListener("click", async () => {
+        start.disabled = true;
+        const status = byId("start-status");
+        status.textContent = "Loading game…";
+        try {
+          if (!session) {
+            const response = await fetch("/session", {
+              method: "POST",
+              signal: AbortSignal.timeout(15000),
+            });
+            if (!response.ok) throw new Error("Session request failed");
+            session = await response.json();
+          }
+          frame.onload = () => {
+            try {
+              if (!frame.contentDocument.querySelector("canvas"))
+                throw new Error("Game did not load");
+              captureLog(frame.contentWindow);
+              main.hidden = true;
+              frame.contentWindow.focus();
+            } catch {
+              frame.hidden = true;
+              status.textContent = "Game could not load. Try again.";
+            } finally {
+              start.disabled = false;
+            }
+          };
+          frame.src = `/game/${session.id}/${position}/?trace&seed=${session.seed}`;
+          frame.hidden = false;
+        } catch {
+          status.textContent = "Game could not load. Try again.";
+          start.disabled = false;
+        }
+      });
+
+      async function makePacket() {
+        const data = new FormData(form);
+        const ratings = Object.fromEntries(
+          questions.map(([key]) => [key, Number(data.get(key))]),
+        );
+        const result = {
+          raw: await runLog.text(),
+          ratings,
+          comment: data.get("comment"),
+        };
+        if (!comparison.hidden) {
+          result.preference = data.get("preference");
+          result.pairComment = data.get("pairComment");
+        }
+        return JSON.stringify(result);
+      }
+
+      function advance() {
+        window.removeEventListener("beforeunload", keepPage);
+        runLog = undefined;
+        packet = undefined;
+        for (const link of [download, backup]) {
+          if (!link.hidden) URL.revokeObjectURL(link.href);
+          link.hidden = true;
+        }
+        form.reset();
+        lockAnswers(false);
+        rating.hidden = true;
+        landing.hidden = false;
+        welcome.textContent = "Thanks for playing";
+        byId("start-status").textContent = "";
+        instructions.textContent = "Your rating and run log were saved.";
+        if (position < session.runs) {
+          position += 1;
+          start.textContent = "Start second run";
+        } else {
+          start.textContent =
+            session.runs === 2 ? "Start another pair" : "Start another run";
+          session = undefined;
+          position = 1;
+        }
+        welcome.focus();
+      }
+
+      function offerFile(link, blob) {
+        if (!link.hidden) return;
+        link.href = URL.createObjectURL(blob);
+        link.hidden = false;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        submit.disabled = true;
+        upload.textContent = "Sending rating…";
+        try {
+          packet ??= await makePacket();
+          lockAnswers(true);
+          const response = await fetch(`/result/${session.id}/${position}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: packet,
+            signal: AbortSignal.timeout(30000),
+          });
+          if (!response.ok) throw new Error("Upload failed");
+          advance();
+          submit.textContent = "Send rating";
+          upload.textContent = "";
+        } catch {
+          upload.textContent = "Upload failed. Retry or save a copy.";
+          submit.textContent = "Retry upload";
+          offerFile(download, runLog);
+          if (packet)
+            offerFile(backup, new Blob([packet], { type: "application/json" }));
+        } finally {
+          submit.disabled = false;
+        }
+      });
+
+      // An acknowledged retry must refer to the original submission.
+      function lockAnswers(locked) {
+        for (const control of form.querySelectorAll("input, textarea")) {
+          control.disabled = locked;
+        }
+      }
+    </script>
+  </body>
+</html>
