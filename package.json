@@ -25,7 +25,8 @@
     "workflows": "actionlint && uv tool run --from zizmor==1.33.1 zizmor --offline .github/workflows",
     "verification-sync": "node scripts/check-verification-sync.mjs",
     "mutation": "node scripts/mutation.mjs",
-    "crap": "npm run test && node scripts/check-crap.mjs"
+    "crap": "npm run test && node scripts/check-crap.mjs",
+    "measure": "node scripts/measure.mjs"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",

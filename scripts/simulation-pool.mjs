@@ -26,13 +26,11 @@ function execute(worker, index, input) {
   });
 }
 
-export async function verifyCases(cases) {
+export async function runCases(cases, workerUrl, limit, workerData) {
   const results = Array.from({ length: cases.length });
   let next = 0;
   async function run() {
-    const worker = new Worker(
-      new URL("simulation-worker.mjs", import.meta.url),
-    );
+    const worker = new Worker(workerUrl, { workerData });
     try {
       while (next < cases.length) {
         const index = next;
@@ -43,7 +41,11 @@ export async function verifyCases(cases) {
       await worker.terminate();
     }
   }
-  const count = Math.min(4, os.availableParallelism(), cases.length);
+  const count = Math.min(limit, os.availableParallelism(), cases.length);
   await Promise.all(Array.from({ length: count }, run));
   return results;
+}
+
+export function verifyCases(cases) {
+  return runCases(cases, new URL("simulation-worker.mjs", import.meta.url), 4);
 }

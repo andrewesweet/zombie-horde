@@ -249,6 +249,7 @@ npm run ci
 | `npm run model`                      | Check both models, the generated walks and 20 bot runs with TLC        |
 | `npm run dst`                        | Play and check the 100 fixed cases                                     |
 | `npm run dst -- <master-seed> 300`   | Add 300 cases from another master seed, such as one from a nightly log |
+| [`npm run measure`](measuring.md)    | Measure balance across bot seeds, replay logs and perk choices         |
 | `npm run replay -- run.json`         | Replay a saved run and stop at the first difference                    |
 | `npm run trace -- run.json`          | Check only a saved run's log against `CoreLoop`                        |
 | `npm run browser-replays -- firefox` | Check the fixed replays in one browser, after `npm run build`          |
