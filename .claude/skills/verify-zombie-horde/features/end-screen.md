@@ -8,6 +8,7 @@ A finished run shows its score, kills, clean sections, time, seed and medals, an
 - `end-won` shows `Run complete`.
 - `end-same` restarts on the same road.
 - `end-new` starts a new road.
+- `end-release` lets go of steering when a new run starts.
 
 ## How to get to it (user POV)
 
@@ -24,6 +25,7 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 - **New road.** Starts again by tap and by key. The seed changes.
 - **Win.** Run `drive.mjs --headless win`. The bot wins a whole run, and `won.txt` includes `Run complete`.
 - **Proof.** Loses a fifth run and matches a replay of all five.
+- **Held key.** In a second session, holds left while two runs are lost and restarts with R and N. The squad stands still, and the right key then steers. See `steers-after-r.png` and `steers-after-n.png`.
 
 ## Gotchas
 
