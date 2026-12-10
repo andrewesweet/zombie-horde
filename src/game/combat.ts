@@ -1,5 +1,5 @@
 import { shootGate, type Gate } from "../core/gates.js";
-import { level, synergies } from "../core/perks.js";
+import { level } from "../core/perks.js";
 import { toughness } from "../core/director.js";
 import { balance } from "./balance.js";
 import { enemies } from "./catalog.js";
@@ -18,7 +18,13 @@ export function tough(game: Game): number {
 }
 
 function burnFor(game: Game, damage: number): number {
-  return 0.4 * damage * level(game.levels, "fire");
+  return balance.burnShare * damage * level(game.levels, "fire");
+}
+
+export function countKill(game: Game): void {
+  game.kills += 1;
+  const recharge = balance.grenadeRecharge_s * level(game.levels, "gren");
+  game.grenadeWait = Math.max(0, game.grenadeWait - recharge);
 }
 
 export function blast(
@@ -90,7 +96,7 @@ function isStoppedByZombie(game: Game, bullet: Bullet): boolean {
   if (bullet.burst > 0) blast(game, bullet, bullet.burst, bullet.damage / 2);
   if (bullet.pierce <= 0) return true;
   bullet.pierce -= 1;
-  bullet.damage *= synergies(game.levels).includes("rail") ? 1 : 0.6;
+  bullet.damage *= 0.6;
   return false;
 }
 
@@ -120,41 +126,4 @@ export function moveBullets(game: Game, dt: number): void {
       isGone(bullet) || targets.some((target) => target(game, bullet));
   }
   game.bullets = game.bullets.filter((bullet) => !bullet.spent);
-}
-
-// The thickest crowd on screen, for grenades.
-function crowd(game: Game): Point | undefined {
-  let best: Point | undefined = game.boss;
-  let most = 0;
-  for (const zombie of game.zombies) {
-    if (zombie.y < 40 || zombie.y > 500) continue;
-    const near = game.zombies.filter((other) => isWithin(zombie, other, 50));
-    if (near.length <= most) {
-      continue;
-    }
-
-    most = near.length;
-    best = zombie;
-  }
-  return best;
-}
-
-export function lob(game: Game, at: Point, damage: number): void {
-  if (!synergies(game.levels).includes("cluster")) {
-    blast(game, at, 52, damage);
-    return;
-  }
-  blast(game, at, 40, damage);
-  blast(game, { x: at.x - 40, y: at.y - 20 }, 34, 0.6 * damage);
-  blast(game, { x: at.x + 40, y: at.y - 20 }, 34, 0.6 * damage);
-}
-
-export function autoGrenade(game: Game, dt: number): void {
-  const rank = level(game.levels, "gren");
-  if (rank === 0) return;
-  game.lobWait -= dt;
-  if (game.lobWait > 0) return;
-  game.lobWait = 4 / (1 + 0.3 * (rank - 1));
-  const at = crowd(game);
-  if (at) lob(game, at, 14 * tough(game));
 }

@@ -54,6 +54,9 @@ Run these from the root of the repository:
 .claude/skills/verify-zombie-horde/scripts/drive.mjs --headless all # no browser
 ```
 
+For gate or perk pool changes, run `gates-and-crates perks grenade roads` to
+check gate and crate rewards, perk picks, grenade controls and both road inputs.
+
 A name is the name of a feature file, except `win`. Use `--headless` while you
 work: all 13 of its journeys take about 20 seconds. On the page a journey takes one
 to four minutes, and `all` took 20 minutes on 9 December 2026. Finish on the

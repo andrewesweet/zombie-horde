@@ -7,8 +7,7 @@ name in [`../scripts/journeys.mjs`](../scripts/journeys.mjs).
 
 - `drive.mjs doctor` prints `Ready:`.
 - Each journey starts with an empty browser profile. Its sessions share that profile.
-- Runs use seed 8. An idle squad loses on it after about 65 seconds of play, which
-  makes it the quickest way to the end screen.
+- Most journeys use seed 8. To reach the end screen, let the squad lose without steering.
 
 ## What counts as proof
 

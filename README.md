@@ -23,8 +23,16 @@ link to play the same seed. You can also add `?seed=42` to the play page,
 using a whole number from 0 to 4294967295. A link from a different build
 opens the current game with a warning because the run may differ.
 
-Your squad is three to five named soldiers. Gates, crates and the Rally perk
-recruit the missing ones; a full squad gets damage instead.
+You start with three named soldiers and can recruit up to five from gates or
+crates. Recruits above the cap become extra firepower, which increases shot
+damage and firing rate. Each gate row offers two lanes. Soldier gates change how
+many soldiers you have, and power gates raise firepower. From section 3, a row
+can include a deal gate that trades soldiers for a larger firepower boost.
+
+The six perks are Scatter, Incendiary, Grenadier, Medic, Lone wolves and
+Scavenger. Incendiary spreads fire between nearby zombies, and Grenadier makes
+zombie kills recharge your grenade. Medic returns up to one soldier per level
+when you pick a perk, capped by that section's losses and the empty places.
 
 | Soldier | Gun         | Skill                             |
 | ------- | ----------- | --------------------------------- |

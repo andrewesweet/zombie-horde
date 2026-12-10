@@ -1,6 +1,6 @@
 # Bosses
 
-Small bosses follow sections 3 and 6. A larger boss follows section 8 and ends the run.
+Small bosses follow sections 3 and 6. A larger boss follows section 8 and ends the run. If you have Medic, the perk pick after a small boss counts losses from its fight and the preceding road together.
 
 ## Sub-features
 
@@ -23,4 +23,4 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 ## Gotchas
 
 - This is the longest journey on the page, at several minutes. The page draws every frame without a graphics chip.
-- The bot beats the first boss on seed 8. After a balance change it may lose. Then choose another seed and say so here.
+- This journey uses seed 8 to reach the first boss. A balance change may require a new seed.

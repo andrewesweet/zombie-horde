@@ -22,4 +22,4 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 
 ## Gotchas
 
-- There are three roads and each choice shows two of them, so one journey does not cover all three.
+- Each choice shows two of the three roads. Horde offers four perks at the next pick, Supply has more crates and gate rows, and Elite grants two levels for the next perk pick.

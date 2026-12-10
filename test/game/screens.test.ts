@@ -145,12 +145,12 @@ it("picks a perk and then a road by keys or taps", () => {
   const game = app();
   key(game, "x");
   game.game.run = { ...game.game.run, phase: "pick" };
-  game.game.perks = ["drum", "ap", "feet"];
+  game.game.perks = ["scatter", "fire", "gren"];
   expect(words(game)).toEqual(
     expect.arrayContaining([
-      "Drum mags",
-      "AP rounds",
-      "Light packs",
+      "Scatter",
+      "Incendiary",
+      "Grenadier",
       "Mara, Rifle",
       "Shots pierce one zombie",
     ]),
@@ -159,7 +159,7 @@ it("picks a perk and then a road by keys or taps", () => {
   key(game, "ArrowLeft");
   key(game, "ArrowDown");
   key(game, "Enter");
-  expect(game.game.levels).toEqual({ ap: 1 });
+  expect(game.game.levels).toEqual({ fire: 1 });
   expect(game.game.run.phase).toBe("road");
   expect(game.game.forks).toHaveLength(2);
   const chosen = game.game.forks[1];
@@ -316,11 +316,9 @@ it("sounds each cue no faster than its gap, and none when muted", () => {
 it.each([
   ["men", -1, "−1", "soldier"],
   ["men", 2, "+2", "soldiers"],
-  ["rate", 12, "+12%", "fire rate"],
-  ["dmg", -4, "−4%", "damage"],
-  ["pierce", 1, "+1", "pierce"],
-  ["deal", 1, "−1 soldier", "pierce +30% dmg"],
-  ["deal", 2, "−1 soldier", "+40% fire rate"],
+  ["power", 12, "+12%", "firepower"],
+  ["power", -4, "−4%", "firepower"],
+  ["deal", 60, "−1 soldier", "+60% firepower"],
 ] as const)("labels a %s gate of %i", (kind, value, big, small) => {
   const game = app();
   key(game, "x");
@@ -336,11 +334,11 @@ it("draws crates, barrels, wrecks and drops with what they give", () => {
   key(game, "x");
   const bare = view(game).road.shapes.length;
   game.game.wrecks.push({ x: 40, y: 100, width: 80, wait: 0 });
-  game.game.crates.push({ x: 180, y: 200, health: 21.4, reward: "rate" });
+  game.game.crates.push({ x: 180, y: 200, health: 21.4, reward: "power" });
   game.game.barrels.push({ x: 250, y: 200, health: 5 });
   game.game.drops.push({ x: 90, y: 300, reward: "men" });
   expect(view(game).road.shapes).toHaveLength(bare + 6);
   expect(words(game)).toEqual(
-    expect.arrayContaining(["22", "+10% rate", "+1 soldier"]),
+    expect.arrayContaining(["22", "+10% power", "+1 soldier"]),
   );
 });

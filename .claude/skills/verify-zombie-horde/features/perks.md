@@ -1,6 +1,6 @@
 # Perks
 
-After each section but the last, the player picks one of three perks. The Horde road offers four.
+After each section but the last, the player picks one of three perks. The Horde road offers four. The six perks are Scatter, Incendiary, Grenadier, Medic, Lone wolves and Scavenger.
 
 ## Sub-features
 
@@ -25,4 +25,5 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 
 - The offer follows from the seed, the section and the perks already taken.
 - The Elite road gives two levels for one pick.
-- Synergies need two perks together. No journey reaches one.
+- The threat does not rise with perks. With Scavenger it counts only part of the squad's firepower.
+- Medic returns up to one soldier per level when you pick a perk, capped by the losses in that section and the empty places. For a section with a boss, the pick follows the boss fight.

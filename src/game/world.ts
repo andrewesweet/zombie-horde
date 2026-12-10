@@ -1,8 +1,7 @@
 import { gateEffect } from "../core/gates.js";
-import { level, synergies } from "../core/perks.js";
 import { balance } from "./balance.js";
 import { enemies } from "./catalog.js";
-import { blast, tough, isWithin } from "./combat.js";
+import { blast, countKill, tough, isWithin } from "./combat.js";
 import {
   dismiss,
   hurt,
@@ -35,13 +34,9 @@ const rewards: Record<Reward, (game: Game) => string> = {
     join(game, 1);
     return "Recruit";
   },
-  rate: (game) => {
-    game.boost.rate += 10;
-    return "+10% fire rate";
-  },
-  dmg: (game) => {
-    game.boost.damage += 10;
-    return "+10% damage";
+  power: (game) => {
+    game.boost += 10;
+    return "+10% firepower";
   },
 };
 
@@ -107,9 +102,7 @@ function enterGate(game: Game, row: GateRow): void {
   const gate = row.gates[Math.floor((game.x - field.left) / width)];
   if (!gate) return;
   const effect = gateEffect(gate, game.squad.length);
-  game.boost.rate += effect.rate;
-  game.boost.damage += effect.damage;
-  game.boost.pierce += effect.pierce;
+  game.boost += effect.power;
   dismiss(game, effect.losses);
   join(game, effect.recruits);
   game.cues.add("gate");
@@ -130,7 +123,6 @@ function burn(game: Game, zombie: Zombie, dt: number): void {
   const spent = Math.min(zombie.burn, zombie.burn * dt * 1.2 + 2 * dt);
   zombie.health -= spent;
   zombie.burn -= spent;
-  if (!synergies(game.levels).includes("dragon")) return;
   for (const other of game.zombies) {
     if (other !== zombie && isWithin(other, zombie, 30)) other.burn += spent;
   }
@@ -163,25 +155,17 @@ function walk(game: Game, zombie: Zombie, move: number, dt: number): void {
   }
 }
 
-function isShielded(game: Game, zombie: Zombie): boolean {
-  const isSmall = zombie.kind === "walker" || zombie.kind === "runner";
-  const odds = Math.min(0.8, 0.35 * level(game.levels, "shield"));
-  return isSmall && game.shieldRandom() < odds;
-}
-
 function hasBitten(game: Game, zombie: Zombie): boolean {
   const index = touching(game, zombie, enemies[zombie.kind].radius);
   const member = game.squad[index];
   if (!member) return false;
-  if (!isShielded(game, zombie)) {
-    hurt(game, member, enemies[zombie.kind].bite);
-  }
+  hurt(game, member, enemies[zombie.kind].bite);
   return true;
 }
 
 function isDead(game: Game, zombie: Zombie): boolean {
   if (zombie.health > 0) return false;
-  game.kills += 1;
+  countKill(game);
   game.points += enemies[zombie.kind].score;
   game.cues.add("kill");
   return true;

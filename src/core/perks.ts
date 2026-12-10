@@ -1,28 +1,15 @@
 import { sample, stream } from "./random.js";
 
 export const perkIds = [
-  "hollow",
-  "drum",
-  "ap",
   "scatter",
   "fire",
   "gren",
   "medic",
-  "rally",
   "lone",
-  "shield",
-  "feet",
   "scav",
 ] as const;
 export type PerkId = (typeof perkIds)[number];
 export type Levels = Readonly<Partial<Record<PerkId, number>>>;
-
-export const synergyPairs = {
-  dragon: ["fire", "scatter"],
-  rail: ["ap", "hollow"],
-  cluster: ["gren", "scatter"],
-} as const;
-export type SynergyId = keyof typeof synergyPairs;
 
 const maxLevel = 3;
 
@@ -44,14 +31,11 @@ export function take(levels: Levels, id: PerkId, gain: number): Levels {
   return { ...levels, [id]: Math.min(maxLevel, level(levels, id) + gain) };
 }
 
-export function synergies(levels: Levels): SynergyId[] {
-  const ids = Object.keys(synergyPairs) as SynergyId[];
-  return ids.filter((id) =>
-    synergyPairs[id].every((perk) => level(levels, perk) > 0),
-  );
-}
-
-// Medic returns half the section's losses per level, rounded up.
-export function medicReturns(levels: Levels, lost: number): number {
-  return -Math.floor(-lost * Math.min(1, 0.5 * level(levels, "medic")));
+// Medic returns one of the section's fallen per level, while there is a place.
+export function medicReturns(
+  levels: Levels,
+  lost: number,
+  places: number,
+): number {
+  return Math.min(lost, places, level(levels, "medic"));
 }

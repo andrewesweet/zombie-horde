@@ -1,7 +1,7 @@
-import { level, synergyPairs, type PerkId } from "../core/perks.js";
+import { level, type PerkId } from "../core/perks.js";
 import { lastSection } from "../core/run.js";
 import type { App } from "./app.js";
-import { forkCards, perkCards, synergyCards } from "./catalog.js";
+import { forkCards, perkCards } from "./catalog.js";
 import { medals } from "./medals.js";
 import { box, disc, text, type Command, type Scene } from "./scene.js";
 import { perkGain } from "./sim.js";
@@ -86,17 +86,6 @@ function title(scene: Scene, app: App): void {
   text(scene.over, about, middle, 600, 11, "#9aa3ad");
 }
 
-function completes(game: Game, id: PerkId): string {
-  const found = Object.entries(synergyPairs).find(([, pair]) => {
-    const other = pair.find((perk) => perk !== id);
-    const isPart = pair.some((perk) => perk === id);
-    return isPart && other !== undefined && level(game.levels, other) > 0;
-  });
-  return !found || level(game.levels, id) > 0
-    ? ""
-    : `★ ${synergyCards[found[0] as keyof typeof synergyCards][0]}`;
-}
-
 function rank(game: Game, id: PerkId): string {
   const now = level(game.levels, id);
   const then = Math.min(3, now + perkGain(game));
@@ -126,7 +115,7 @@ function pick(scene: Scene, app: App): void {
   text(scene.over, done, middle, 44, 16);
   for (const [index, id] of game.perks.entries()) {
     const [name, body] = perkCards[id];
-    card(scene, app, index, [name, body, rank(game, id), completes(game, id)]);
+    card(scene, app, index, [name, body, rank(game, id), ""]);
   }
   squadList(scene, game, 460);
 }

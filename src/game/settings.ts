@@ -15,7 +15,7 @@ export interface Settings {
 export const settings: Settings = {
   roadSpeed_pxps: 75,
   sectionLength_s: 50,
-  hordeDensity_x: 1,
+  hordeDensity_x: 1.2,
   threatAdapts_pct: 50,
   gateRaise: true,
   bigSquadSlower: true,

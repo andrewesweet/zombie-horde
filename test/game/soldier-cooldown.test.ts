@@ -6,7 +6,7 @@ import { started } from "./support.js";
 // Intent: the approved simulation plan and cooldown decision require non-negative soldier timers.
 it("does not carry a negative timer from a high firing rate", () => {
   const game = started();
-  game.boost.rate = 758;
+  game.boost = 1516;
   fire(game, 1 / 60);
   for (const member of game.squad)
     expect(member.wait).toBeGreaterThanOrEqual(0);
@@ -22,7 +22,7 @@ it("keeps soldier timers non-negative as firing rates vary", () => {
     fc.property(rates, (rates) => {
       const game = started();
       for (const rate of rates) {
-        game.boost.rate = rate;
+        game.boost = rate;
         fire(game, 1 / 60);
         for (const member of game.squad)
           expect(member.wait).toBeGreaterThanOrEqual(0);

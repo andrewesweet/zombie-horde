@@ -80,8 +80,7 @@ function spitters(game: Game, event: SpawnEvent): void {
 }
 
 function reward(roll: number): Reward {
-  if (roll < 0.4) return "men";
-  return roll < 0.7 ? "rate" : "dmg";
+  return roll < 0.4 ? "men" : "power";
 }
 
 function crate(game: Game, event: SpawnEvent): void {

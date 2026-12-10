@@ -120,7 +120,7 @@ instructions applies to you.
 
 ### What was checked for this handoff
 
-These facts were read on 9 December 2026.
+These facts describe the merged game as of 9 December 2026, before the pool was reduced.
 
 - `main` is at `a743d7d`. Pull requests 1 to 8 are merged. No other pull request
   and no issue was open.
@@ -158,6 +158,30 @@ again for this handoff:
 - `?selfcheck` passed in Safari on an iPhone. The owner checked this.
 
 Nobody played the published game by hand for this handoff.
+
+### Smaller pool branch
+
+Each row has two gates. Soldier and power gates appear from the first section.
+Deals join the pool in section 3. The six perks are Scatter, Incendiary, Grenadier,
+Medic, Lone wolves and Scavenger. The threat leaves perks out, because it used to
+rise and cancel the perk that a player picked.
+
+The bot played 300 seeds for each row below. With a perk fixed at level 3 and no
+other perks, against 4.3% with none:
+
+| Perk        | Runs won | Gain in points |
+| ----------- | -------- | -------------- |
+| Scavenger   | 25.7%    | 21             |
+| Incendiary  | 25.7%    | 21             |
+| Lone wolves | 22.0%    | 18             |
+| Scatter     | 15.7%    | 11             |
+| Grenadier   | 14.0%    | 10             |
+| Medic       | 12.0%    | 8              |
+
+The bot weighs each deal against the gate beside it and wins 70.3%. It wins 54.7%
+when it never takes a deal and 8.3% when it always does. Which perk to take matters
+less than intended: random picks win 74.0%, and a bot that picks for the size of
+its squad wins 73.3%. The aim was for the second to win by 10 points or more.
 
 ### Known gaps
 
@@ -256,8 +280,10 @@ The owner or an approved plan settled these. Do not reopen them without asking.
   replaced an earlier plan for a crowd of up to 150.
 - Nothing carries over between runs except what the player remembers: the score,
   seed and medals on the end screen.
-- Threat adapts to half of the squad's strength. The same seed therefore fixes
-  which zombies appear, but a stronger squad still meets more and tougher ones.
+- Threat adapts to half of the strength that comes from soldiers and firepower, and
+  not to perks. Scavenger hides part of the firepower as well. The same seed
+  therefore fixes which zombies appear, but a stronger squad still meets more and
+  tougher ones.
 - Gate boosts add up. They do not multiply.
 
 ### Seeds and replays
@@ -288,8 +314,10 @@ The owner or an approved plan settled these. Do not reopen them without asking.
 - The simulation compares the passes of a case by their final digest, frame count
   and logs, for speed. Saved replays compare a digest after every event.
 - The nightly sweep always includes the 100 fixed cases. Fresh seeds alone can
-  miss a loss in section 1, which the coverage check needs.
-- Six pinned runs reach losses in sections 4 to 8 and at the section 6 boss. Three
+  miss a step that the coverage check needs.
+- Seven pinned runs reach losses in sections 1 and 4 to 8 and at the section 6
+  boss. The one in section 1 plays to lose, because ordinary play almost never
+  loses there. Three
   more pinned runs cover the 16 screen transitions.
 - TLC checks screen traces in groups of five, because 100 at once ran out of
   memory.

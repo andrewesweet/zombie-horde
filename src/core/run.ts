@@ -53,11 +53,10 @@ function phaseAfterClear(run: Run): Phase {
   return run.section === lastSection ? "win" : "pick";
 }
 
-export function Clear(run: Run, squad: number, score: number): Run {
+export function Clear(run: Run, score: number): Run {
   allow(isFighting(run), "Clear");
-  allow(isCount(squad, run.squad, squadCap), "Clear");
   allow(isCount(score, run.score, Number.MAX_SAFE_INTEGER), "Clear");
-  return { ...run, phase: phaseAfterClear(run), squad, score };
+  return { ...run, phase: phaseAfterClear(run), score };
 }
 
 export function Perk(run: Run, squad: number): Run {

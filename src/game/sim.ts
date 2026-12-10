@@ -1,10 +1,18 @@
-import { medicReturns, offer, synergies, take } from "../core/perks.js";
+import { medicReturns, offer, take } from "../core/perks.js";
 import { stream } from "../core/random.js";
 import type { PerkId } from "../core/perks.js";
 import { forks, road, type Fork } from "../core/road.js";
-import { Clear, Enter, Fight, lastSection, Perk } from "../core/run.js";
-import { forkCards, synergyCards } from "./catalog.js";
-import { autoGrenade, lob, moveBullets, tough } from "./combat.js";
+import {
+  Clear,
+  Enter,
+  Fight,
+  lastSection,
+  Perk,
+  squadCap,
+} from "../core/run.js";
+import { balance } from "./balance.js";
+import { forkCards } from "./catalog.js";
+import { blast, moveBullets, tough } from "./combat.js";
 import { isBeaten, moveBoss, summonBoss } from "./boss.js";
 import { reheat } from "./director.js";
 import { spawnDue } from "./spawn.js";
@@ -25,7 +33,6 @@ export function isFighting(game: Game): boolean {
 function startSection(game: Game): void {
   record(game, "Enter", Enter(game.run));
   const { section } = game.run;
-  game.shieldRandom = stream(game.seed, "shield", section, 0);
   game.events = road(game.seed, section, game.fork, game.settings);
   game.next = 0;
   game.clock = 0;
@@ -51,26 +58,24 @@ export function perkGain(game: Game): number {
 
 export function choosePerk(game: Game, id: PerkId): void {
   if (game.run.phase !== "pick" || !game.perks.includes(id)) return;
-  const gain = perkGain(game);
-  const before = synergies(game.levels);
-  game.levels = take(game.levels, id, gain);
-  if (id === "rally") join(game, gain);
-  for (const synergy of synergies(game.levels)) {
-    if (before.includes(synergy)) continue;
-    const [name, effect] = synergyCards[synergy];
-    banner(game, `${name}: ${effect}`);
-  }
+  game.levels = take(game.levels, id, perkGain(game));
+  const places = squadCap - game.squad.length;
+  join(game, medicReturns(game.levels, game.lost, places));
   record(game, "Perk", Perk(game.run, game.squad.length));
   game.forks = forks(game.seed, game.run.section);
 }
+
+export const grenadeReach = 230;
+export const grenadeRadius = balance.grenadeRadius;
 
 export function grenade(game: Game): void {
   if (!isFighting(game) || game.grenadeWait > 0) return;
   const sooner = hasSoldier(game, "Boone") ? 0.75 : 1;
   game.grenadeWait = game.settings.grenadeCooldown_s * sooner;
-  lob(
+  blast(
     game,
-    { x: game.x, y: field.squadY - 230 },
+    { x: game.x, y: field.squadY - grenadeReach },
+    grenadeRadius,
     40 * tough(game) * damageFactor(game),
   );
 }
@@ -101,10 +106,9 @@ function sweep(game: Game): void {
 
 // Survivors patch up whenever a section or boss is cleared.
 function clear(game: Game): void {
-  join(game, medicReturns(game.levels, game.lost));
   heal(game);
   const bonus = 100 * game.run.section;
-  const next = Clear(game.run, game.squad.length, game.run.score + bonus);
+  const next = Clear(game.run, game.run.score + bonus);
   const final = next.phase === "win" ? 100 * next.squad : 0;
   record(game, "Clear", { ...next, score: next.score + final });
   game.cues.add("clear");
@@ -147,7 +151,6 @@ export function step(game: Game, dt: number): void {
   advance(game, dt);
   steer(game, dt);
   fire(game, dt);
-  autoGrenade(game, dt);
   moveBullets(game, dt);
   moveWorld(game, dt);
   const isDone = game.squad.length > 0 && isCleared(game);

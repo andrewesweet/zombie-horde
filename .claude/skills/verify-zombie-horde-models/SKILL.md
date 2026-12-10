@@ -31,7 +31,8 @@ models leave out. Read it before you change a model.
 
 The first and fifth rows are complete within their bounds. The others are samples.
 No verifier runs on this TypeScript, so none of this proves the code. The models
-leave out positions, time, damage, perks and balance.
+track the perk pick and its resulting squad count. They leave out perk identities
+and levels, gate effects, positions, time, damage and balance.
 
 ## Run the checks
 

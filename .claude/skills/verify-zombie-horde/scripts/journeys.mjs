@@ -104,9 +104,9 @@ async function grenade({ open }) {
 }
 
 async function gatesAndCrates({ open }) {
-  const game = await open("?seed=8&trace");
+  const game = await open("?seed=1&trace");
   game.key("Enter");
-  game.play(({ rows }) => rows.length > 0);
+  game.play(({ rows }) => rows.some(({ y }) => y >= 40));
   const total = () =>
     game.game().rows[0].gates.reduce((sum, { value }) => sum + value, 0);
   const before = total();
@@ -116,13 +116,17 @@ async function gatesAndCrates({ open }) {
   await game.shot("raised");
   const gains = () => {
     const { squad, boost } = game.game();
-    return squad.length * 100 + boost.rate + boost.damage;
+    return [squad.length, boost];
   };
   const had = gains();
   game.play(({ rows }) => rows.every(({ used }) => used));
-  game.check(gains() !== had, "driving through a gate changes the squad");
-  const rewards = new Set(["Recruit", "+10% fire rate", "+10% damage"]);
-  game.play(({ crates }) => crates.length > 0);
+  const [soldiers, power] = gains();
+  game.check(
+    soldiers !== had[0] || power !== had[1],
+    "driving through a gate changes squad size or firepower",
+  );
+  const rewards = new Set(["Recruit", "+10% firepower"]);
+  game.play(({ crates }) => crates.some(({ y }) => y >= 65));
   await game.shot("crate");
   game.play(({ notes }) => notes.some(({ text }) => rewards.has(text)));
   await game.shot("reward");

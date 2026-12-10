@@ -8,7 +8,6 @@ function checkCooldown(value: number): void {
 }
 
 function checkCooldowns(game: Game): void {
-  checkCooldown(game.lobWait);
   for (const object of [...game.squad, ...game.zombies, ...game.wrecks])
     checkCooldown(object.wait);
   if (!game.boss) return;

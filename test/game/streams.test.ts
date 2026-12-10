@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { expect, it } from "vitest";
 import { road } from "../../src/core/road.js";
-import { chooseFork, step } from "../../src/game/sim.js";
+import { step } from "../../src/game/sim.js";
 import { spawnDue } from "../../src/game/spawn.js";
 import { started } from "./support.js";
 
@@ -43,19 +43,6 @@ it("keeps each event's shared zombies fixed across different heat", () => {
   );
   expect(kinds.has("wave")).toBe(true);
   expect(kinds.has("barrels")).toBe(true);
-});
-
-// Intent: shield chance starts a separate stream for each section.
-it("resets the shield stream on entering a section", () => {
-  const first = started(12);
-  const second = started(12);
-  second.shieldRandom();
-  for (const game of [first, second]) {
-    game.run = { ...game.run, phase: "road" };
-    game.forks = ["horde"];
-    chooseFork(game, "horde");
-  }
-  expect(second.shieldRandom()).toBe(first.shieldRandom());
 });
 
 // Intent: boss summons use a stream independent of prior events.

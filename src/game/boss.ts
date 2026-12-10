@@ -1,6 +1,6 @@
 import { sine } from "../core/arithmetic.js";
 import { balance } from "./balance.js";
-import { tough } from "./combat.js";
+import { countKill, tough } from "./combat.js";
 import { expected } from "./director.js";
 import { addZombie } from "./spawn.js";
 import { banner, field, type Boss, type Game } from "./state.js";
@@ -58,7 +58,7 @@ export function isBeaten(game: Game): boolean {
   const { boss } = game;
   if (!boss || boss.health > 0) return false;
   game.points += boss.mini ? 500 : 1500;
-  game.kills += 1;
+  countKill(game);
   game.blasts.push({ x: boss.x, y: boss.y, radius: 90, age: 0 });
   game.boss = undefined;
   game.zombies = [];

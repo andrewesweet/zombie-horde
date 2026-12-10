@@ -26,7 +26,7 @@ interface Input {
 const actions: Record<string, (run: Run, input: Input) => Run> = {
   Enter: (run) => Enter(run),
   Fight: (run, { squad, score }) => Fight(run, squad, score),
-  Clear: (run, { squad, score }) => Clear(run, squad, score),
+  Clear: (run, { score }) => Clear(run, score),
   Perk: (run, { squad }) => Perk(run, squad),
 };
 

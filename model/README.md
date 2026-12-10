@@ -63,7 +63,8 @@ that the player does not wait on a menu forever.
 - Positions, steering, time and frame rate: no rule depends on them.
 - Which soldier, their guns and skills: the rules only count soldiers.
 - Gates, hits, deals, grenades, barrels and enemy kinds: all are `Fight`.
-- Which perk and which road: they change no rule.
+- Perk and road identities: `Perk` records the squad count after the pick, and
+  `Enter` starts the chosen road.
 - A separate action for beating a boss: it is `Clear`.
 - A separate action for picking a road: it is `Enter`, as is starting.
 - A fairness assumption on `Fight`: runs end without it.
@@ -82,9 +83,9 @@ arbitrary values the model allows, not game balance: the game core must accept
 them as given.
 The script also fails if the kept walks miss a step of the approved run.
 
-In a replay, each state's `action`, `squad` and `score` are inputs to the game
-core, and its `phase` and `section` are what the core must produce. That checks
-only the paths in the file. Logs of real game runs get their own TLC check.
+In a replay, each state's `action` is an input to the game core. So are the
+`score` of a `Fight` or `Clear` and the `squad` of a `Fight` or `Perk`. The core
+must produce the rest of the state. That checks only the paths in the file. Logs of real game runs get their own TLC check.
 
 ## Checking game logs
 

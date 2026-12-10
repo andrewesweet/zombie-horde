@@ -1,6 +1,6 @@
 # Gates and crates
 
-Gates change the squad when it drives through them, and shots raise their numbers first. Crates break open and drop a reward.
+Each row has two gates. Soldier gates change squad size. Power gates raise shot damage and firing rate. Shots can raise the numbers on either gate before you drive through it. Crates drop a recruit or a firepower boost.
 
 ## Sub-features
 
@@ -18,12 +18,12 @@ Gates change the squad when it drives through them, and shots raise their number
 Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zombie-horde/scripts/drive.mjs gates-and-crates`. Add `--headless` for a run without the page.
 
 - **Raise.** Waits for the first row in `gates.png`, then 2 seconds. A number is higher in `raised.png`.
-- **Enter.** Drives through the row. The squad, the fire rate or the damage changes.
-- **Crate.** Plays until a reward is collected. `reward.png` shows its note, such as `Recruit`.
+- **Enter.** Drives through the row. The squad size or firepower changes.
+- **Crate.** Plays until a reward is collected. `reward.png` shows its note, such as `Recruit` or `+10% firepower`.
 - **Proof.** Loses the run and matches its replay.
 
 ## Gotchas
 
 - A soldier gate starts at −1 and takes a soldier if you do not raise it.
-- A purple deal gate appears from section 3 and cannot be raised. This journey does not reach one.
-- With five soldiers, a recruit becomes 15% damage instead.
+- From section 3, a row can include a purple deal gate. It trades soldiers for firepower and has a fixed value. This journey uses seed 1 to show a gate row and collect a crate reward in section 1.
+- With five soldiers, a recruit becomes a 15-point firepower boost.
