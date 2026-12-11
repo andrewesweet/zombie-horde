@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { changedSince, proveBreak } from "./prove-break.mjs";
 
 const upkeep = {
   "verify-zombie-horde": "/maintain-verification-skill",
@@ -26,6 +27,14 @@ const exempt = new Set([
   "src/game/view-screens.ts",
   "src/game/view.ts",
 ]);
+// The checks of each skill. A unit test that catches a break says nothing about
+// whether the skill still describes the code. A drive on the page would fail on any
+// change, because the page is not built again.
+const ownChecks = {
+  "verify-zombie-horde": /drive\.mjs --headless /,
+  "verify-zombie-horde-models":
+    /^npm run (?:model|dst)\b|^npx vitest run test\/(?:core|dst)\b/,
+};
 const buttonsKey = "buttons on each screen";
 
 const skills = Object.keys(covered);
@@ -80,20 +89,38 @@ function recordFile(skill) {
 export function check(buttons, root = ".") {
   const problems = skills.flatMap((skill) => {
     const file = path.join(root, recordFile(skill));
-    const { files } = JSON.parse(readFileSync(file, "utf8"));
-    const changed = changes(files, fingerprint(skill, buttons, root));
-    if (changed.length === 0) return [];
+    const record = JSON.parse(readFileSync(file, "utf8"));
+    const changed = changes(record.files, fingerprint(skill, buttons, root));
+    if (changed.length === 0)
+      return record.break ? [] : `${file} names no break that a check caught.`;
     const names = changed.map((name) => `  ${name}`).join("\n");
     return `${skill} was last confirmed before these changed:\n${names}\nRun ${upkeep[skill]}.`;
   });
   if (problems.length > 0) throw new Error(problems.join("\n\n"));
 }
 
-// Only the last step of a skill's upkeep calls this, with the commit it checked.
-export function confirm(skill, commit, buttons, root = ".") {
+function checkCommit(skill, commit, root) {
   if (!/^[\da-f]{40}$/.test(commit))
     throw new Error("Give the full hash of the commit you checked.");
-  const record = { commit, files: fingerprint(skill, buttons, root) };
+  const changed = changedSince(commit, covered[skill], root);
+  if (changed.length > 0)
+    throw new Error(
+      `Check and review again. These changed after ${commit}:\n${changed.join("\n")}`,
+    );
+}
+
+// Only the last step of a skill's upkeep calls this, with the commit that was
+// checked and reviewed, and a break that the skill's own checks catch.
+export function confirm(skill, commit, evidence, buttons, root = ".") {
+  checkCommit(skill, commit, root);
+  const { patch, command } = evidence;
+  if (!ownChecks[skill].test(command.join(" ")))
+    throw new Error(`Catch the break with a check that ${skill} describes.`);
+  const record = {
+    commit,
+    break: proveBreak(patch, command, root),
+    files: fingerprint(skill, buttons, root),
+  };
   writeFileSync(
     path.join(root, recordFile(skill)),
     `${JSON.stringify(record, undefined, 2)}\n`,

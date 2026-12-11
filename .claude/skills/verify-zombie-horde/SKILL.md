@@ -118,11 +118,20 @@ A major change must bring this skill up to date with
 against and a digest of each covered file.
 
 Confirm the skill only as the last step of that upkeep, after `drive.mjs all` and
-`drive.mjs --headless win` have passed at the commit you checked:
+`drive.mjs --headless win` have passed and the change has been reviewed, both at the
+same commit. Commit all your work first, because the next step takes out every
+uncommitted change in `src`. Make a break there, save it and take it out, then confirm:
 
 ```sh
-npm run verification-sync -- --confirm verify-zombie-horde "$(git rev-parse HEAD)"
+git diff -- src > break.patch && git restore src
+npm run verification-sync -- --confirm verify-zombie-horde "$(git rev-parse HEAD)" \
+  break.patch .claude/skills/verify-zombie-horde/scripts/drive.mjs --headless end-screen
 ```
+
+The check must be a `--headless` drive. The command applies the break, checks that the
+same drive then fails, and takes the break out again. `sync.json` keeps the break for
+the reviewer. Break the part that you changed: if no check in this skill notices, the
+skill does not cover your change yet.
 
 Give the time that the upkeep took in the pull request. Never run the command only
 to make CI pass. If `git show` cannot find the recorded commit, it came from a
