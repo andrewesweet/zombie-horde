@@ -48,6 +48,8 @@ const sends: Record<string, (game: Player, step: Step) => void> = {
     game.finish(step.toScreen === "pick");
   },
   choose: (game) => {
+    // The game takes an answer only once the question is drawn.
+    game.frame();
     game.send({ type: "keydown", key: "Enter" });
   },
   again: (game) => {

@@ -3,8 +3,8 @@ import { expect, it } from "vitest";
 import { isStep, Player, type Seen, type Step } from "./player.js";
 
 // Intent: whatever a player presses, on whatever screen, the game takes a step
-// that the Screens model allows, and steers with what the player holds and with
-// nothing else.
+// that the Screens model allows, steers with what the player holds and with
+// nothing else, and takes no answer to a question before the page shows it.
 const steps = JSON.parse(
   readFileSync("model/screens-graph.json", "utf8"),
 ) as Step[];
@@ -170,19 +170,35 @@ function isHeldSteering(hands: Hands): boolean {
   );
 }
 
+const questions: Partial<Record<Seen["screen"], string>> = {
+  pick: "pick a perk",
+  road: "Pick the road",
+};
+
+// Whether the game waits for an answer to a question it has not drawn yet.
+function isUnasked({ game }: Hands): boolean {
+  const question = questions[game.see().screen];
+  if (question === undefined) return false;
+  const { labels } = game.driver.scene().over;
+  return labels.every(({ text }) => !text.includes(question));
+}
+
 type Choice = readonly [string, Act];
 
 // Does one thing and gives what was wrong with the outcome.
 function take(hands: Hands, [name, act]: Choice) {
   const { game, steering } = hands;
   const before = game.see();
+  const wasUnasked = isUnasked(hands);
   act(hands);
   const after = game.see();
+  const isBlind = wasUnasked && before.screen !== after.screen;
   const isLetGo = isLettingGo(name, before, after);
   if (isLetGo) steering.clear();
   const faults = [
     ...(isAllowed(before, after) ? [] : ["not a step of Screens"]),
     ...(isHeldSteering(hands) ? [] : ["does not steer with what is held"]),
+    ...(isBlind ? ["answers a question that is not drawn yet"] : []),
   ];
   return { faults, isLetGo, steps: taken(before, after) };
 }
@@ -191,8 +207,10 @@ function take(hands: Hands, [name, act]: Choice) {
 function isStillMoving({ game }: Hands): boolean {
   const { x, target } = game.driver.app.game;
   // Only play moves the squad, so go back to it from the pause, perk or road screen.
-  for (let press = 0; press < 2 && game.see().screen !== "play"; press += 1)
+  for (let press = 0; press < 2 && game.see().screen !== "play"; press += 1) {
+    game.frame();
     game.send({ type: "keydown", key: "Enter" });
+  }
   game.frame();
   return target !== x || game.driver.app.game.x !== x;
 }
