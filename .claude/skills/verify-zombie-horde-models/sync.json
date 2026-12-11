@@ -1,5 +1,5 @@
 {
-  "commit": "8c38451a809e886348f952146db630cdf019c31e",
+  "commit": "8e95df556913b1c4d38f28bb9961609a00a8e1b1",
   "break": {
     "patch": "diff --git a/src/game/input.ts b/src/game/input.ts\nindex 630179f..9912d48 100644\n--- a/src/game/input.ts\n+++ b/src/game/input.ts\n@@ -216,7 +216,6 @@ const handlers: {\n   hide: (app) => {\n     pause(app);\n     // Keys and fingers may lift while the page cannot see them.\n-    release(app);\n   },\n   resize: () => {\n     // Only the redraw below.\n",
     "caughtBy": "npx vitest run test/dst/raw-input.test.ts"
@@ -53,8 +53,8 @@
     "test/dst/case.ts": "a1a9f3b2dcff1e92df552155dbc03bd87c6925a21f9901ee8923bc8ccb16ad5e",
     "test/dst/core-acceptance.test.ts": "7e51e73f91c1c555caa06bf4c1a2c90d1176b5a0023dc72d2db4b4103ebb368a",
     "test/dst/core-acceptance.ts": "6ac9d9d20651e5d38d662d78fe4235db741ae02397cb955e7350f0f905b36c33",
-    "test/dst/failure.test.ts": "b9ac9f014832ffd3d19a28912dff6a1d57b09e9464814ac6e787d841f7e52b00",
-    "test/dst/failure.ts": "a82762c5f3f31b8107cc436063d9f4224787e00de3a8b1c07c3f2491a65ef7a1",
+    "test/dst/failure.test.ts": "0bf3728332976226045c6aeafdaae627ce1701c6cf94886a78f7f01bf4ca4486",
+    "test/dst/failure.ts": "5fff3a81f17c056963f655124660633d89022e5cbfbc98e9b2b4a5e304e340b5",
     "test/dst/invariants.test.ts": "4959ade974177d99009d540f4fc18ab3db176c9e75d297b197e052e96d26b202",
     "test/dst/invariants.ts": "eedbf130f52f8ab5a31c55f33a0e58d0c4abfa3a3c3b2eeeca2992aa43883a21",
     "test/dst/matrix.test.ts": "b4f93f1c633449fd6857e5343dd89ab7b2e577fb4fd6a7f60e7c51c584f5b036",
