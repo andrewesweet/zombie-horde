@@ -157,18 +157,19 @@ different steps in TLC's state graph. `test/dst/screens-graph.test.ts` takes eac
 them from every screen and steering state that the driver can reach, with a key and
 with a finger. It ends a fight by emptying the squad or the road, and it does not
 check when a fight should end. `test/dst/raw-input.test.ts` goes the other way. It
-sends the arrow keys, a steering finger, taps on every button, other keys, a resize
-and leaving the page on every screen it can reach, and requires each result to be a
-step of `Screens`. It also keeps its own account of what the player holds, and fails
-when the game counts anything else as held or moves the squad after letting go. The
-model cannot say either, because it knows only whether something is held. The model
-also does not say when a screen is drawn, so `Choose` allows a road pick that follows
-the perk pick at once. The game ignores a tap or key press that answers a question
-before it is drawn, and this test fails on one that counts sooner. Scheduled inputs use
-the state of the game at their tick, whatever was drawn last, because their result must
-not depend on the frame rate. Tests use them, and replay files can contain them. This
-test leaves out the A and D keys, scheduled inputs and boss fights. `model/screens-walks.json` holds fixed-seed walks. The driver
-replays the part of each walk before a fight ends.
+sends the arrow keys, other keys, a resize and leaving the page on every screen it can
+reach, and requires each result to be a step of `Screens`. It searches once with a
+steering finger and taps on every button, and once with the A and D keys. It also keeps
+its own account of what the player holds, and fails when the game counts anything else
+as held or moves the squad after letting go. The model cannot say either, because it
+knows only whether something is held. The model also does not say when a screen is
+drawn, so `Choose` allows a road pick that follows the perk pick at once. The game
+ignores a tap or key press that answers a question before it is drawn, and this test
+fails on one that counts sooner. Scheduled inputs use the state of the game at their
+tick, whatever was drawn last, because their result must not depend on the frame rate.
+Tests use them, and replay files can contain them. This test leaves out A and D together
+with a finger, scheduled inputs and boss fights. `model/screens-walks.json` holds
+fixed-seed walks. The driver replays the part of each walk before a fight ends.
 Run `node scripts/model.mjs --write` to regenerate both files.
 
 `npm run dst` also checks each simulation's observed screen changes with

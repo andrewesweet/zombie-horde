@@ -49,6 +49,32 @@ it.each([
   expect(heldWay(game)).toBe(0);
 });
 
+// Intent: each side has two keys, and either one steers for as long as it is down.
+it.each([
+  ["ArrowLeft", "a", -1],
+  ["a", "ArrowLeft", -1],
+  ["ArrowRight", "d", 1],
+  ["d", "ArrowRight", 1],
+])("keeps steering with %s after %s is let go", (kept, tapped, side) => {
+  const game = app();
+  key(game, "x");
+  key(game, kept);
+  key(game, tapped);
+  send(game, { type: "keyup", key: tapped });
+  expect(heldWay(game)).toBe(side);
+  send(game, { type: "keyup", key: kept });
+  expect(heldWay(game)).toBe(0);
+});
+
+// Shift or Caps Lock can change the letter while the key is down.
+it("stops when a letter key comes up in the other case", () => {
+  const game = app();
+  key(game, "x");
+  key(game, "a");
+  send(game, { type: "keyup", key: "A" });
+  expect(heldWay(game)).toBe(0);
+});
+
 it("steers by dragging and stops when the finger lifts", () => {
   const game = app();
   key(game, "x");
@@ -110,7 +136,7 @@ it.each(["r", "n"])("steers again after a key is held through %s", (name) => {
   key(game, "ArrowLeft");
   game.game.run = { ...game.game.run, phase: "over" };
   key(game, name);
-  expect(game.held).toEqual({ left: false, right: false });
+  expect(game.held.size).toBe(0);
   key(game, "ArrowRight");
   expect(heldWay(game)).toBe(1);
 });

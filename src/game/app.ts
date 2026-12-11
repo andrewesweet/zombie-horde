@@ -12,7 +12,8 @@ export interface App {
   muted: boolean;
   battery: boolean;
   drag: { from: number; x: number; pointer: number | undefined } | undefined;
-  held: { left: boolean; right: boolean };
+  // The steering keys that are down, in lower case.
+  readonly held: Set<string>;
   // Bumped by anything that changes a still screen.
   revision: number;
   saveRequested: boolean;
@@ -21,9 +22,22 @@ export interface App {
   copyStatus: string;
 }
 
-// -1 for left, 1 for right, and 0 for neither key or both.
-export function heldWay({ held }: App): number {
-  return Number(held.right) - Number(held.left);
+export const sides = new Map<string, "left" | "right">([
+  ["arrowleft", "left"],
+  ["a", "left"],
+  ["arrowright", "right"],
+  ["d", "right"],
+]);
+
+export function heldSides({ held }: App): { left: boolean; right: boolean } {
+  const down = new Set([...held].map((key) => sides.get(key)));
+  return { left: down.has("left"), right: down.has("right") };
+}
+
+// -1 for left, 1 for right, and 0 for neither side or both.
+export function heldWay(app: App): number {
+  const { left, right } = heldSides(app);
+  return Number(right) - Number(left);
 }
 
 export function newApp(
@@ -39,7 +53,7 @@ export function newApp(
     paused: false,
     selected: 0,
     drag: undefined,
-    held: { left: false, right: false },
+    held: new Set(),
     revision: 0,
     saveRequested: false,
     copyRequested: false,

@@ -1,8 +1,8 @@
 {
-  "commit": "ac578f0b1fffc93f5b034e723aa07f4270992771",
+  "commit": "9553b875cd62906ac539989ef0c1ef01ea80fbea",
   "break": {
-    "patch": "diff --git a/src/game/input.ts b/src/game/input.ts\nindex dba6bdd..8e70473 100644\n--- a/src/game/input.ts\n+++ b/src/game/input.ts\n@@ -27,7 +27,6 @@ function choose(app: App, index: number, scene: Scene): void {\n   app.selected = 0;\n   const { phase } = app.game.run;\n   // A quick second tap or key can come before the next question is drawn.\n-  if (phase !== scene.phase) return;\n   const perk = app.game.perks[index];\n   const fork = app.game.forks[index];\n   if (phase === \"pick\" && perk) choosePerk(app.game, perk);\n",
-    "caughtBy": ".claude/skills/verify-zombie-horde/scripts/drive.mjs --headless roads"
+    "patch": "diff --git a/src/game/input.ts b/src/game/input.ts\nindex 308f779..622d95a 100644\n--- a/src/game/input.ts\n+++ b/src/game/input.ts\n@@ -154,7 +154,9 @@ function move(app: App, { x, pointer }: At): void {\n function hold(app: App, key: string, isDown: boolean): void {\n   if (!sides.has(key)) return;\n   if (isDown) app.held.add(key);\n-  else app.held.delete(key);\n+  else\n+    for (const name of app.held)\n+      if (sides.get(name) === sides.get(key)) app.held.delete(name);\n }\n \n function choices(app: App): number {\n",
+    "caughtBy": ".claude/skills/verify-zombie-horde/scripts/drive.mjs --headless steering"
   },
   "files": {
     "model/CoreLoop.cfg": "9ae39e2c360f877edd51ae14c88ccf3b7b6638d56fdc0f76d4ea98d7d7dff8c3",
@@ -27,18 +27,18 @@
     "src/core/random.ts": "fd67c18613777d1b6df6fad8c03376e0b8c606eca038c96ded97957bcacc8a8a",
     "src/core/road.ts": "5aaa59ed5690eb9d2d1cfca2437a14bb213d41e00eade673a19ce29ad79c9197",
     "src/core/run.ts": "1cc87ed5aa5b83b2730baf392192c64fb603baa14fc3f185417e9ad4dc557bf4",
-    "src/game/app.ts": "c3501e911c99fdb707280aabfc0d3ae5ad186d05a482ed72360844ddd46bdd79",
+    "src/game/app.ts": "161bcf0af5aa9db48815ba4b91e86ac5a5b6eb6cba3924068ab934f3f65c4654",
     "src/game/boss.ts": "ba389feb846fd65275f736a4f7681406ba4a5093e6c08b212465472561eaa5f1",
     "src/game/bot.ts": "43bf05e9b03f76a092dc0adf1362730f47a11030615cd927da3d51a38372b6ff",
     "src/game/catalog.ts": "a83304df10d6771b75911e40e0418fd1c63015b4e5074f8bd7b355c9b943bac6",
     "src/game/combat.ts": "6c0cec900ec09aef1dd2eea316fd89f3450f0700df24842b00f470f90f3fa7b2",
     "src/game/director.ts": "4eed1b42f61f96a7c68fff649d525341b215fc0eed58ad8d1e0c06e4503353e4",
-    "src/game/driver.ts": "16322c948f69001c3f1abf921fe0f7d3b18b635e68bdc14bd78533afaf842410",
-    "src/game/input.ts": "c5c6664dcca895c84dccf882386414167478bbc19e7efda19176900415d0ca9a",
+    "src/game/driver.ts": "8316223760b0bd592c355abd610d720833e5f4baae788465e3dcce38e61a0bcc",
+    "src/game/input.ts": "66044b4ca2b7b612407e636cc6393978aa5e4fa468bbcf26e62ec0e07ee6551c",
     "src/game/loop.ts": "b342105c7feb021f8a49633e8ef4a24a8acfe0087e4c7609f08034ebdefe1d06",
     "src/game/medals.ts": "1caf71f046fd00c3f4be84133ca14e49b26f07c9a41e85b71cb7a8c70a388fad",
     "src/game/page.ts": "893b0c589fb7a803116b064afe94d2670c35a166d1017c31353df5f870e78cc2",
-    "src/game/record.ts": "93b19507d044c31bb504b3fd93f69ad89c677864fe0b00cf61aa4a4b9e7897dd",
+    "src/game/record.ts": "8804b2b47288059534bb2ff52967c4afd92a599d9701f5d8ff4f8b6a913686f2",
     "src/game/replay.ts": "057f6f9e251b8ec049806b17174b70c7333652500c4462bcbe3628c94c3b3da2",
     "src/game/settings.ts": "1e2d5dd22d1f2a003f5f38301cd31c631e42207f953a2f02350f89b014c8c83b",
     "src/game/sim.ts": "58cc0f132e85a8de6e4d54b7fa2db118fe2eacb72e0bb4ee81c26b5c01d8ef58",

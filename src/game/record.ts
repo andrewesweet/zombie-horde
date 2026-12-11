@@ -1,4 +1,4 @@
-import type { App } from "./app.js";
+import { heldSides, type App } from "./app.js";
 import type { Input } from "./input.js";
 import type { Settings } from "./settings.js";
 import type { LogEntry } from "./state.js";
@@ -64,6 +64,9 @@ const omitted = new Set([
 export function digest(app: App): string {
   const text = JSON.stringify(app, (key: string, value: unknown) => {
     if (typeof value === "function" || omitted.has(key)) return;
+    // Sides, not keys, so that older replays with one key for each side still
+    // match.
+    if (key === "held") return heldSides(app);
     if (value instanceof Set) return [...(value as Set<unknown>)];
     return value;
   });

@@ -51,6 +51,20 @@ async function steering({ open }) {
     hold(key);
     game.check(side * (x() - before) > 30, `${key} steers`);
   }
+  for (const [kept, tapped, side] of [
+    ["ArrowLeft", "a", -1],
+    ["d", "ArrowRight", 1],
+  ]) {
+    game.send({ type: "keydown", key: kept });
+    game.key(tapped);
+    const before = x();
+    game.frames(25);
+    // The squad goes at most 60 units further once nothing is held.
+    const isMoving = side * (x() - before) > 70;
+    game.check(isMoving, `${kept} still steers after ${tapped} is let go`);
+    game.send({ type: "keyup", key: kept });
+    game.frames(30);
+  }
   const before = x();
   game.send({ type: "down", x: 180, y: 400 });
   game.send({ type: "move", x: 120, y: 400 });
@@ -251,8 +265,7 @@ async function pause({ open }) {
     game.frames(60);
     game.sees("Paused");
     game.check(game.game().time === time, `${name} stops the game`);
-    const { left, right } = game.app.held;
-    game.check(!left && !right, "pausing lets go of steering");
+    game.check(game.app.held.size === 0, "pausing lets go of steering");
     await game.shot(`paused-${index + 1}`);
     game.send({ type: "keyup", key: "ArrowLeft" });
     resumes[index % 2]();
