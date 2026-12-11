@@ -230,6 +230,27 @@ async function endScreen({ open }) {
     game.check(isSame === name.startsWith("same"), `${name} picks the road`);
   }
   await prove(game);
+  await heldThroughRestart(open);
+}
+
+async function heldThroughRestart(open) {
+  const game = await open("?seed=8&trace");
+  game.key("Enter");
+  for (const again of ["r", "n"]) {
+    game.send({ type: "keydown", key: "ArrowLeft" });
+    game.lose();
+    game.key(again);
+    const { x } = game.game();
+    game.frames(20);
+    game.check(game.game().x === x, `${again} lets go of a held key`);
+    game.send({ type: "keydown", key: "ArrowRight" });
+    game.frames(20);
+    game.check(game.game().x > x + 30, "the other key then steers");
+    await game.shot(`steers-after-${again}`);
+    game.send({ type: "keyup", key: "ArrowRight" });
+    game.send({ type: "keyup", key: "ArrowLeft" });
+  }
+  await prove(game);
 }
 
 async function win({ open }) {

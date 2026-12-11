@@ -54,6 +54,36 @@ it("records steering changes and a restart request before the seed changes", () 
   expect(result.seeds[1]).not.toBe(1);
 });
 
+// A release stamped with the next run's seed is a step the model does not have.
+it("records a finger let go by a restart before the seed changes", () => {
+  const kinds: unknown[] = [];
+  let seed = 0;
+  const driver = newDriver(
+    settings,
+    () => {
+      seed += 1;
+      return seed;
+    },
+    { traceable: false, muted: true, battery: false },
+    {
+      onObservation: (event) => {
+        kinds.push([event.kind, event.seed]);
+      },
+    },
+  );
+  driver.frame(1);
+  driver.send({ type: "keydown", key: "Enter" });
+  driver.send({ type: "down", x: 180, y: 300 });
+  driver.app.game.squad = [];
+  driver.frame(18);
+  driver.send({ type: "keydown", key: "n" });
+  expect(kinds.slice(-3)).toEqual([
+    ["held", 1],
+    ["restart", 1],
+    ["screen", 2],
+  ]);
+});
+
 it("observes a fight ending on the tick that ends play", () => {
   const result = captureCase({
     seed: 1,
