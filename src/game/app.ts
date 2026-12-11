@@ -21,6 +21,11 @@ export interface App {
   copyStatus: string;
 }
 
+// -1 for left, 1 for right, and 0 for neither key or both.
+export function heldWay({ held }: App): number {
+  return Number(held.right) - Number(held.left);
+}
+
 export function newApp(
   settings: Settings,
   newSeed: () => number,

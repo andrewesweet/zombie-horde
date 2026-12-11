@@ -136,8 +136,9 @@ export function onRoad(x: number): number {
   return Math.min(field.right - margin, Math.max(field.left + margin, x));
 }
 
-export function steer(game: Game, dt: number): void {
-  if (game.steer !== 0) game.target = game.x + 60 * game.steer;
+// way is heldWay of the app.
+export function steer(game: Game, dt: number, way: number): void {
+  if (way !== 0) game.target = game.x + 60 * way;
   game.target = onRoad(game.target);
   const most = steerSpeed(game) * dt;
   game.x += Math.min(most, Math.max(-most, game.target - game.x));

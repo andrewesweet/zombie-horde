@@ -1,4 +1,4 @@
-import type { App } from "./app.js";
+import { heldWay, type App } from "./app.js";
 import { addZombie } from "./spawn.js";
 import { begin, isFighting, step } from "./sim.js";
 import { heal } from "./squad.js";
@@ -52,7 +52,7 @@ function simulate(
       pace.owed = 0;
       break;
     }
-    step(app.game, stepSeconds);
+    step(app.game, stepSeconds, heldWay(app));
     pace.steps += 1;
     afterStep?.(pace.steps);
     pace.owed -= stepSeconds;

@@ -114,8 +114,6 @@ export interface Game {
   squad: Soldier[];
   x: number;
   target: number;
-  // -1, 0 or 1 while a steering key is held.
-  steer: number;
   levels: Levels;
   // Gates and crates add up, in percent of firepower.
   boost: number;
@@ -180,7 +178,6 @@ export function newGame(seed: number, settings: Settings): Game {
     squad: roster.slice(0, Init.squad).map(({ name }) => soldier(name)),
     x: field.width / 2,
     target: field.width / 2,
-    steer: 0,
     levels: {},
     boost: 0,
     fork: undefined,

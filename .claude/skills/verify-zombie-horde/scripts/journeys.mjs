@@ -223,7 +223,8 @@ async function pause({ open }) {
     game.frames(60);
     game.sees("Paused");
     game.check(game.game().time === time, `${name} stops the game`);
-    game.check(game.game().steer === 0, "pausing lets go of steering");
+    const { left, right } = game.app.held;
+    game.check(!left && !right, "pausing lets go of steering");
     await game.shot(`paused-${index + 1}`);
     game.send({ type: "keyup", key: "ArrowLeft" });
     resumes[index % 2]();
