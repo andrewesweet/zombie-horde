@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { playBot } from "../../src/game/bot.js";
+import { controlBot, playBot } from "../../src/game/bot.js";
+import { newDriver } from "../../src/game/driver.js";
 import { settings } from "../../src/game/settings.js";
 
 // Intent: ZOH-7's plan, "never steering finishes 0 of 20 seeded runs;
@@ -47,3 +48,22 @@ it("keeps the named squad equal to the run's count", () => {
 it("plays the same run again from the same seed", () => {
   expect(playBot(3, settings, { steers: true }).log).toEqual(steered[2]?.log);
 }, 60_000);
+
+// Intent: one choice never answers a question that has not been drawn. The bot
+// plays on every frame, also on those that the battery saver does not draw.
+it("still takes the road it wants when the road screen is drawn late", () => {
+  const driver = newDriver(settings, () => 1, {
+    traceable: false,
+    muted: true,
+    battery: true,
+  });
+  const { game } = driver.app;
+  let frame = 0;
+  for (; game.run.section < 2 && frame < 6000; frame += 1) {
+    if (game.run.phase === "road") game.forks = ["elite", "supply"];
+    controlBot(driver, { steers: true }, frame);
+    driver.frame(1000 + frame * (1000 / 60));
+  }
+  expect(game.run.section).toBe(2);
+  expect(game.fork).toBe("supply");
+});

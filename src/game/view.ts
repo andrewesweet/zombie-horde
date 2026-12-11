@@ -90,7 +90,7 @@ function hud(scene: Scene, game: Game): void {
 }
 
 export function view(app: App): Scene {
-  const scene = emptyScene();
+  const scene = emptyScene(app.game.run.phase);
   drawRoad(scene.road, app.game);
   if (isFighting(app.game) && !app.paused) hud(scene, app.game);
   else drawScreen(scene, app);

@@ -188,6 +188,34 @@ async function roads({ open }) {
   game.key("Enter");
   game.check(game.game().fork === other, "the arrow keys move the choice");
   await prove(game);
+  await twiceBeforeTheRoads(open);
+}
+
+async function twiceBeforeTheRoads(open) {
+  const game = await open("?seed=8&trace");
+  const card = { x: 180, y: 112 };
+  for (const [name, down, up, input] of [
+    ["tap", "down", "up", card],
+    ["Enter", "keydown", "keyup", { key: "Enter" }],
+    ["Space", "keydown", "keyup", { key: " " }],
+  ]) {
+    const choose = () => {
+      game.send({ type: down, ...input });
+      game.send({ type: up, ...input });
+    };
+    game.play(inPhase("pick"));
+    choose();
+    choose();
+    game.check(inPhase("road")(game.game()), `a second ${name} picks no road`);
+    game.frames(1);
+    game.sees("Pick the road for section");
+    await game.shot(`roads-after-two-${name}`);
+    const [first] = game.game().forks;
+    choose();
+    game.frames(1);
+    game.check(game.game().fork === first, `a later ${name} picks the first`);
+  }
+  await prove(game);
 }
 
 async function bosses({ open }) {

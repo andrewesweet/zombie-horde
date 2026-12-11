@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { newDriver } from "../../src/game/driver.js";
+import type { Input } from "../../src/game/input.js";
 import { digest } from "../../src/game/record.js";
 import { settings } from "../../src/game/settings.js";
 
@@ -71,4 +72,35 @@ it("starts, advances, pauses on hide and resumes through the shared driver", () 
   game.send({ type: "keydown", key: "Enter" });
   game.frame(500);
   expect(game.app.game.time).toBeGreaterThan(pausedTime);
+});
+
+// Intent: one choice never answers a question the player has not been shown.
+it.each<Input>([
+  { type: "down", x: 180, y: 112 },
+  { type: "keydown", key: "Enter" },
+  { type: "keydown", key: " " },
+])("takes no answer to the road choice before it is drawn: %o", (input) => {
+  const driver = newDriver(settings, () => 123, {
+    traceable: false,
+    muted: false,
+    battery: false,
+  });
+  const { game } = driver.app;
+  driver.send({ type: "keydown", key: "Enter" });
+  driver.frame(100);
+  game.clock = settings.sectionLength_s;
+  game.events = [];
+  game.zombies = [];
+  driver.frame(117);
+  expect(game.run.phase).toBe("pick");
+  driver.send(input);
+  driver.send(input);
+  expect(game.run.phase).toBe("road");
+  expect(driver.frame(118)).toBe(false);
+  driver.send(input);
+  expect(game.run.phase).toBe("road");
+  expect(driver.frame(134)).toBe(true);
+  driver.send(input);
+  expect(game.run).toMatchObject({ phase: "section", section: 2 });
+  expect(game.fork).toBe(game.forks[0]);
 });

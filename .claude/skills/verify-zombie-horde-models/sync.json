@@ -1,7 +1,7 @@
 {
-  "commit": "8e95df556913b1c4d38f28bb9961609a00a8e1b1",
+  "commit": "ac578f0b1fffc93f5b034e723aa07f4270992771",
   "break": {
-    "patch": "diff --git a/src/game/input.ts b/src/game/input.ts\nindex 630179f..9912d48 100644\n--- a/src/game/input.ts\n+++ b/src/game/input.ts\n@@ -216,7 +216,6 @@ const handlers: {\n   hide: (app) => {\n     pause(app);\n     // Keys and fingers may lift while the page cannot see them.\n-    release(app);\n   },\n   resize: () => {\n     // Only the redraw below.\n",
+    "patch": "diff --git a/src/game/input.ts b/src/game/input.ts\nindex dba6bdd..8e70473 100644\n--- a/src/game/input.ts\n+++ b/src/game/input.ts\n@@ -27,7 +27,6 @@ function choose(app: App, index: number, scene: Scene): void {\n   app.selected = 0;\n   const { phase } = app.game.run;\n   // A quick second tap or key can come before the next question is drawn.\n-  if (phase !== scene.phase) return;\n   const perk = app.game.perks[index];\n   const fork = app.game.forks[index];\n   if (phase === \"pick\" && perk) choosePerk(app.game, perk);\n",
     "caughtBy": "npx vitest run test/dst/raw-input.test.ts"
   },
   "files": {
@@ -34,7 +34,7 @@
     "src/game/combat.ts": "6c0cec900ec09aef1dd2eea316fd89f3450f0700df24842b00f470f90f3fa7b2",
     "src/game/director.ts": "4eed1b42f61f96a7c68fff649d525341b215fc0eed58ad8d1e0c06e4503353e4",
     "src/game/driver.ts": "16322c948f69001c3f1abf921fe0f7d3b18b635e68bdc14bd78533afaf842410",
-    "src/game/input.ts": "eb366ca32115fe4c7c71de99f72f9ee3e75db061ca14f84391d740e3102da811",
+    "src/game/input.ts": "c5c6664dcca895c84dccf882386414167478bbc19e7efda19176900415d0ca9a",
     "src/game/loop.ts": "b342105c7feb021f8a49633e8ef4a24a8acfe0087e4c7609f08034ebdefe1d06",
     "src/game/medals.ts": "1caf71f046fd00c3f4be84133ca14e49b26f07c9a41e85b71cb7a8c70a388fad",
     "src/game/page.ts": "893b0c589fb7a803116b064afe94d2670c35a166d1017c31353df5f870e78cc2",
@@ -59,15 +59,15 @@
     "test/dst/invariants.ts": "eedbf130f52f8ab5a31c55f33a0e58d0c4abfa3a3c3b2eeeca2992aa43883a21",
     "test/dst/matrix.test.ts": "b4f93f1c633449fd6857e5343dd89ab7b2e577fb4fd6a7f60e7c51c584f5b036",
     "test/dst/matrix.ts": "3667f58e7fefd6d5bfbf32f86c30fdc05f45e59d6b16afc995509c2cf1055d8c",
-    "test/dst/pilot.test.ts": "3c1c7366d6f57f6b8af0b93510ff8df5dbb49c550557bc63d59ed2c7d6c5b590",
+    "test/dst/pilot.test.ts": "4e6cbf78ec4e533f349bea0d0a514de55da4c9ddb1142ecb2baaea6b1c1026fb",
     "test/dst/pilot.ts": "ab5ddac0d41b06129d62560bf34cb5cd74742fe5f8c5922bc0e6acfba4c958bd",
     "test/dst/player.ts": "27ce83414826d66d7f11d0ccd303b6e4375bef806df1458cb7126320887fb8d9",
-    "test/dst/raw-input.test.ts": "85c6aad9effa3c904bf25735311f155e4f65d167614279ea6ed90bbf0920e4a2",
+    "test/dst/raw-input.test.ts": "afb3779cc2b6482e400f730338c209543a8c3eaf4b68e65ec88a9d98ada1bf77",
     "test/dst/screens-acceptance.test.ts": "bc16281597040947ffb9420f89988230327cfc683d05364828902eeb59befb63",
     "test/dst/screens-acceptance.ts": "e782325982805454d22690b6e5730af451022f21a3f5a53810e18edf623dc312",
     "test/dst/screens-cover.test.js": "64a51b29f1d20f4361d8626b6c69985e74924e66c9c69a35c9f6f1057e1f5d06",
     "test/dst/screens-data.test.js": "a261782efb0f3c9c7ce294f14b84a86d1c9249022782b2c0c71c8a42aa21b4b1",
-    "test/dst/screens-graph.test.ts": "b52cb36ec58a2c358e4d378d72e42b6fc66d8fe25d3c6056842aca96cecd3998",
+    "test/dst/screens-graph.test.ts": "02a5b1a55436fe07c62e59397d1e840ef1efe157d3ccb9ace837f198ca448803",
     "test/dst/screens-observer.test.ts": "caffcae3fec560a55ec66c38247a9b2d332902c89fb4ce34b4533a41b9c76a62",
     "test/dst/screens-steps.test.js": "f1bc5e9fe5b84073527915bac22c9eedbe23b5314e8b6fa659ce3295583471e8",
     "test/dst/screens-walks.test.ts": "e1f0e9e06be0604688a3975842f4170bb5b637961c8f97769c722a2d5c519fcf",
