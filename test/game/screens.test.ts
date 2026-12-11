@@ -49,6 +49,23 @@ it.each([
   expect(heldWay(game)).toBe(0);
 });
 
+// Intent: each side has two keys, and either one steers for as long as it is down.
+it.each([
+  ["ArrowLeft", "a", -1],
+  ["a", "ArrowLeft", -1],
+  ["ArrowRight", "d", 1],
+  ["d", "ArrowRight", 1],
+])("keeps steering with %s after %s is let go", (kept, tapped, side) => {
+  const game = app();
+  key(game, "x");
+  key(game, kept);
+  key(game, tapped);
+  send(game, { type: "keyup", key: tapped });
+  expect(heldWay(game)).toBe(side);
+  send(game, { type: "keyup", key: kept });
+  expect(heldWay(game)).toBe(0);
+});
+
 it("steers by dragging and stops when the finger lifts", () => {
   const game = app();
   key(game, "x");
