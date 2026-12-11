@@ -29,4 +29,4 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 - The squad stops 26 units from the edge of the road, so a long hold moves less than you expect.
 - A squad of four or five steers more slowly.
 - The first finger steers until it lifts. Another finger can press a button, but cannot steer.
-- Pausing or starting a new run lets go of a held key and of a drag. Press again to steer.
+- Pausing, leaving the page on any screen or starting a new run lets go of a held key and of a drag. Press again to steer.

@@ -149,6 +149,27 @@ async function perks({ open }) {
   game.press({ type: "choose", index: 0 });
   game.check(game.game().levels[first] > level, "a tap takes the first perk");
   await prove(game);
+  await leftOnPerks(open);
+}
+
+async function leftOnPerks(open) {
+  const game = await open("?seed=8&trace");
+  game.play(({ clock }) => clock > 49);
+  game.send({ type: "keydown", key: "ArrowLeft" });
+  game.play(inPhase("pick"));
+  game.send({ type: "hide" });
+  game.key("Enter");
+  game.key("Enter");
+  // The key took the squad to the left edge, where it would stand still anyway.
+  const { x } = game.game();
+  game.send({ type: "down", x: 180, y: 400 });
+  game.send({ type: "move", x: 240, y: 400 });
+  game.frames(60);
+  game.check(game.game().x > x + 60, "leaving the page lets go of a held key");
+  await game.shot("dragged-after-leaving");
+  game.send({ type: "up" });
+  game.send({ type: "keyup", key: "ArrowLeft" });
+  await prove(game);
 }
 
 async function roads({ open }) {
@@ -198,7 +219,7 @@ async function pause({ open }) {
     game.send({ type: "keydown", key: "ArrowLeft" });
     game.frames(5);
     stop();
-    const { time } = game.game();
+    const { time, x } = game.game();
     game.frames(60);
     game.sees("Paused");
     game.check(game.game().time === time, `${name} stops the game`);
@@ -208,6 +229,7 @@ async function pause({ open }) {
     resumes[index % 2]();
     game.frames(60);
     game.check(game.game().time > time, "it resumes");
+    game.check(game.game().x === x, "the squad stays where it was");
   }
   await prove(game);
 }

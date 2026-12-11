@@ -22,7 +22,7 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 
 - **Pause.** Holds the left arrow and pauses in each of the four ways. `paused-1.png` to `paused-4.png` read `Paused`.
 - **Still.** Waits 60 frames. The run's clock has not moved and the squad is not steering.
-- **Resume.** Resumes by key and by button in turn. The clock moves again.
+- **Resume.** Resumes by key and by button in turn. The clock moves again and the squad stays where it was.
 - **Proof.** Loses the run and matches its replay.
 
 ## Gotchas
