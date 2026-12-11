@@ -22,7 +22,7 @@ if (["dst-failure", "dst-failure-unfinished"].includes(replay.build)) {
   const { module: failure } = await runnerImport("/test/dst/failure.ts", {
     configFile: false,
   });
-  await checkScreens([failure.replayObservations(replay)]);
+  await checkScreens([failure.replayFailure(replay).observations]);
 }
 await checkLogs([replay.log]);
 console.log(

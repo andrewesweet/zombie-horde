@@ -1,7 +1,7 @@
 import { apply, replayDriver } from "../../src/game/replay.js";
 import type { Replay, ReplayAction } from "../../src/game/record.js";
 import type { ScreenObservation } from "../../src/game/driver.js";
-import { monitor, watchStill } from "./invariants.js";
+import { monitor, watchStill, watchSteering } from "./invariants.js";
 
 function isRestart(action: ReplayAction): boolean {
   return (
@@ -49,24 +49,31 @@ export function failureReplay(
   return driver.record(build);
 }
 
-export function replayObservations(replay: Replay) {
+// Makes the same checks as a simulated run, so that its failures show again.
+export function replayFailure(replay: Replay) {
+  const check = monitor();
   const observations: ScreenObservation[] = [];
   const { driver } = replayDriver(replay, {
     isSavingEvents: false,
-    afterStep: monitor(),
+    afterStep: check,
     onObservation: (observation) => {
       observations.push(observation);
     },
   });
   for (const event of replay.events) {
-    watchStill(driver.app, () => {
+    const act = () => {
       apply(driver, event);
+    };
+    watchStill(driver.app, () => {
+      if (event.kind === "frame") watchSteering(driver.app, act);
+      else act();
     });
+    if (event.kind === "frame") check(driver.app);
   }
   if (
     replay.build === "dst-failure-unfinished" &&
     !["over", "win"].includes(driver.app.game.run.phase)
   )
     throw new Error("Game did not end");
-  return observations;
+  return { observations, log: driver.app.game.log };
 }

@@ -262,11 +262,16 @@ Do not use `npm run fixtures` or `--write` to make an unexplained failure pass.
 
 ### If the nightly sweep fails
 
-The sweep only reports. It never blocks a merge.
+The sweep only reports. It never blocks a merge. It opens an issue, "Nightly
+simulation is failing", or adds a comment while that issue is open. The report
+describes up to five replays and lists the inputs that each failure needs. Shortening
+stops after 8 minutes, and what is left may not be the shortest path.
 
-1. Open the failed run. Note the master seed that its log prints.
+1. Open the failed run that the issue links to. Note the master seed that its log
+   prints.
 2. Download the `simulation-failures` artifact.
-3. Run `npm run replay -- <file>` on a replay from it.
+3. Run `npm run replay -- <file>` on a file whose name starts with `short-`. Its
+   events give the same failure as the whole replay.
 4. If there is no replay, run `npm run dst -- <master-seed> 300`.
 5. Find the cause in the game, the model or the test before you change any of
    them.
