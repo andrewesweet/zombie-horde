@@ -152,8 +152,7 @@ function move(app: App, { x, pointer }: At): void {
 }
 
 function hold(app: App, key: string, isDown: boolean): void {
-  const side = sides[key];
-  if (!side) return;
+  if (!sides.has(key)) return;
   if (isDown) app.held.add(key);
   else app.held.delete(key);
 }

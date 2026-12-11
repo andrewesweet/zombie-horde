@@ -66,6 +66,15 @@ it.each([
   expect(heldWay(game)).toBe(0);
 });
 
+// Shift or Caps Lock can change the letter while the key is down.
+it("stops when a letter key comes up in the other case", () => {
+  const game = app();
+  key(game, "x");
+  key(game, "a");
+  send(game, { type: "keyup", key: "A" });
+  expect(heldWay(game)).toBe(0);
+});
+
 it("steers by dragging and stops when the finger lifts", () => {
   const game = app();
   key(game, "x");

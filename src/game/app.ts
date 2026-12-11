@@ -22,15 +22,15 @@ export interface App {
   copyStatus: string;
 }
 
-export const sides: Record<string, "left" | "right"> = {
-  arrowleft: "left",
-  a: "left",
-  arrowright: "right",
-  d: "right",
-};
+export const sides = new Map<string, "left" | "right">([
+  ["arrowleft", "left"],
+  ["a", "left"],
+  ["arrowright", "right"],
+  ["d", "right"],
+]);
 
 export function heldSides({ held }: App): { left: boolean; right: boolean } {
-  const down = new Set([...held].map((key) => sides[key]));
+  const down = new Set([...held].map((key) => sides.get(key)));
   return { left: down.has("left"), right: down.has("right") };
 }
 
