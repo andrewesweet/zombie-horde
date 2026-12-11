@@ -39,7 +39,7 @@ export type ScreenObservation =
   | { kind: "restart"; same: boolean; seed: number; tick: number };
 
 export function isSteeringHeld(app: App): boolean {
-  return app.held.left || app.held.right || app.drag !== undefined;
+  return app.held.size > 0 || app.drag !== undefined;
 }
 
 export function screen(app: App): Screen {

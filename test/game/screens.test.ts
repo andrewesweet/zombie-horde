@@ -127,7 +127,7 @@ it.each(["r", "n"])("steers again after a key is held through %s", (name) => {
   key(game, "ArrowLeft");
   game.game.run = { ...game.game.run, phase: "over" };
   key(game, name);
-  expect(game.held).toEqual({ left: false, right: false });
+  expect(game.held.size).toBe(0);
   key(game, "ArrowRight");
   expect(heldWay(game)).toBe(1);
 });

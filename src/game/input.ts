@@ -1,4 +1,4 @@
-import type { App } from "./app.js";
+import { sides, type App } from "./app.js";
 import type { Button, Command, Scene } from "./scene.js";
 import { begin, chooseFork, choosePerk, grenade, isFighting } from "./sim.js";
 import { newGame } from "./state.js";
@@ -56,7 +56,7 @@ function again(
 // also stops short of where it was heading.
 function release(app: App): void {
   app.drag = undefined;
-  app.held = { left: false, right: false };
+  app.held.clear();
   app.game.target = app.game.x;
 }
 
@@ -151,17 +151,11 @@ function move(app: App, { x, pointer }: At): void {
   app.game.target = app.drag.x + 1.4 * (x - app.drag.from);
 }
 
-const sides: Record<string, "left" | "right"> = {
-  arrowleft: "left",
-  a: "left",
-  arrowright: "right",
-  d: "right",
-};
-
 function hold(app: App, key: string, isDown: boolean): void {
   const side = sides[key];
   if (!side) return;
-  app.held[side] = isDown;
+  if (isDown) app.held.add(key);
+  else app.held.delete(key);
 }
 
 function choices(app: App): number {

@@ -211,7 +211,7 @@ it("rejects a score decrease in the same run", () => {
 // once kept a key as held while the squad stood still.
 it("rejects a squad that does not follow the held key", () => {
   const game = app();
-  game.held.left = true;
+  game.held.add("arrowleft");
   const check = monitor();
   check(game);
   game.game.time += 1;

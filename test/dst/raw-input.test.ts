@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { heldWay } from "../../src/game/app.js";
 import { isStep, Player, type Seen, type Step } from "./player.js";
 
 // Intent: whatever a player presses, on whatever screen, the game takes a step
@@ -26,6 +27,7 @@ class Hands {
 }
 
 type Act = (hands: Hands) => void;
+type Choice = readonly [string, Act];
 
 function press(key: string): Act {
   return ({ game }) => {
@@ -62,7 +64,7 @@ const lift: Act = ({ game, down }) => {
   game.send({ type: "up", pointer: 2 });
 };
 
-const always: readonly (readonly [string, Act])[] = [
+const always: readonly Choice[] = [
   ["Enter", press("Enter")],
   ["Space", press(" ")],
   ["Escape", press("Escape")],
@@ -71,13 +73,6 @@ const always: readonly (readonly [string, Act])[] = [
   ["n", press("n")],
   ["ArrowLeft", hold("ArrowLeft")],
   ["ArrowRight", hold("ArrowRight")],
-  ["finger 1 on the road", steer],
-  [
-    "move finger 1",
-    ({ game }) => {
-      game.send({ type: "move", x: 200, y: 300, pointer: 1 });
-    },
-  ],
   [
     "resize",
     ({ game }) => {
@@ -99,7 +94,20 @@ const always: readonly (readonly [string, Act])[] = [
     },
   ],
 ];
-const endings: readonly (readonly [string, Act])[] = [
+const drag: readonly Choice[] = [
+  ["finger 1 on the road", steer],
+  [
+    "move finger 1",
+    ({ game }) => {
+      game.send({ type: "move", x: 200, y: 300, pointer: 1 });
+    },
+  ],
+];
+const letters: readonly Choice[] = [
+  ["a", hold("a")],
+  ["d", hold("d")],
+];
+const endings: readonly Choice[] = [
   [
     "lose",
     ({ game }) => {
@@ -115,7 +123,7 @@ const endings: readonly (readonly [string, Act])[] = [
 ];
 
 // One finger steers and the other taps whatever button the page shows.
-function choices({ game, down }: Hands): (readonly [string, Act])[] {
+function fingers({ game, down }: Hands): readonly Choice[] {
   const { buttons } = game.driver.scene();
   const taps = down.has("finger 2")
     ? [["lift finger 2", lift] as const]
@@ -123,14 +131,21 @@ function choices({ game, down }: Hands): (readonly [string, Act])[] {
         (button) =>
           [`finger 2 on ${button.command.type}`, tap(button)] as const,
       );
-  return [...always, ...(game.see().screen === "play" ? endings : []), ...taps];
+  return [...drag, ...taps];
+}
+
+type Extra = (hands: Hands) => readonly Choice[];
+
+function choices(hands: Hands, extra: Extra): Choice[] {
+  const isPlaying = hands.game.see().screen === "play";
+  return [...always, ...(isPlaying ? endings : []), ...extra(hands)];
 }
 
 function stateKey({ game, down }: Hands): string {
   const { app } = game.driver;
   return JSON.stringify([
     game.see().screen,
-    app.held,
+    [...app.held].toSorted((left, right) => left.localeCompare(right)),
     app.drag?.pointer,
     Math.sign(app.game.target - app.game.x),
     [...down].toSorted((left, right) => left.localeCompare(right)),
@@ -155,18 +170,22 @@ function isLettingGo(name: string, before: Seen, after: Seen): boolean {
 
 function found({ game }: Hands): string[] {
   const { drag, held } = game.driver.app;
-  return [
-    ...(held.left ? ["ArrowLeft"] : []),
-    ...(held.right ? ["ArrowRight"] : []),
-    ...(drag ? [`finger ${String(drag.pointer)}`] : []),
-  ];
+  return [...held, ...(drag ? [`finger ${String(drag.pointer)}`] : [])];
+}
+
+function expectedWay({ steering }: Hands): number {
+  const isLeft = steering.has("ArrowLeft") || steering.has("a");
+  const isRight = steering.has("ArrowRight") || steering.has("d");
+  return Number(isRight) - Number(isLeft);
 }
 
 function isHeldSteering(hands: Hands): boolean {
   const steers = found(hands);
+  const names = [...hands.steering].map((name) => name.toLowerCase());
   return (
-    steers.length === hands.steering.size &&
-    steers.every((name) => hands.steering.has(name))
+    heldWay(hands.game.driver.app) === expectedWay(hands) &&
+    steers.length === names.length &&
+    steers.every((name) => names.includes(name))
   );
 }
 
@@ -182,8 +201,6 @@ function isUnasked({ game }: Hands): boolean {
   const { labels } = game.driver.scene().over;
   return labels.every(({ text }) => !text.includes(question));
 }
-
-type Choice = readonly [string, Act];
 
 // Does one thing and gives what was wrong with the outcome.
 function take(hands: Hands, [name, act]: Choice) {
@@ -231,13 +248,13 @@ function tryAfter(path: readonly Choice[], choice: Choice) {
 }
 
 // Shortest path first, so the first path to a fault is the shortest.
-function explore() {
+function explore(extra: Extra) {
   const wrong: string[] = [];
   const missed = new Set(steps);
   const seen = new Set([stateKey(play([]))]);
   const paths: (readonly Choice[])[] = [[]];
   for (let path = paths.shift(); path; path = paths.shift()) {
-    const offered = choices(play(path));
+    const offered = choices(play(path), extra);
     for (const choice of offered) {
       const result = tryAfter(path, choice);
       const whole = [...path, choice];
@@ -251,6 +268,14 @@ function explore() {
   return { wrong: wrong.slice(0, 5), missed: [...missed] };
 }
 
-it("stays on the model and steers only with what is held, whatever is pressed", () => {
-  expect(explore()).toEqual({ wrong: [], missed: [] });
-}, 60_000);
+// One search with the fingers and the letters takes longer than the limit.
+it.each<[string, Extra]>([
+  ["two fingers", fingers],
+  ["A and D", () => letters],
+])(
+  "stays on the model and steers only with what is held, with the arrow keys and %s",
+  (_name, extra) => {
+    expect(explore(extra)).toEqual({ wrong: [], missed: [] });
+  },
+  60_000,
+);

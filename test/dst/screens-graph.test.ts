@@ -95,7 +95,7 @@ function isAllowed({ step, send }: Move, game: Player): boolean {
 
 function stateKey({ driver }: Player): string {
   const { app } = driver;
-  return JSON.stringify([screen(app), app.held, app.drag !== undefined]);
+  return JSON.stringify([screen(app), [...app.held], app.drag !== undefined]);
 }
 
 // Shortest path first, so a rejected path is the shortest way to show the fault.
