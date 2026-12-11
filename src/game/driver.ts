@@ -17,7 +17,7 @@ function checkSchedule(at: number, current: number, last: number): void {
     );
 }
 
-type Screen = "title" | "play" | "pause" | "pick" | "road" | "end";
+export type Screen = "title" | "play" | "pause" | "pick" | "road" | "end";
 export interface ScreenChange {
   from: Screen;
   to: Screen;

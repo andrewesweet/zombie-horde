@@ -117,47 +117,54 @@ stateDiagram-v2
   s0: Title
   s1: Playing
   s2: Run ended
-  s3: Pick a perk
-  s4: Paused
+  s3: Paused
+  s4: Pick a perk
   s5: Playing, steering
-  s6: Pick a road
-  s7: Run ended, steering
-  s8: Pick a perk, steering
+  s6: Run ended, steering
+  s7: Pick a perk, steering
+  s8: Pick a road
   s9: Pick a road, steering
   [*] --> s0
   s0 --> s1: start
   s1 --> s2: fight ends
-  s1 --> s3: fight ends
-  s1 --> s4: leave the page or pause
+  s1 --> s3: leave the page or pause
+  s1 --> s4: fight ends
   s1 --> s5: press a key or finger
   s2 --> s1: same road or new road
-  s3 --> s6: choose
-  s4 --> s1: resume
+  s3 --> s1: resume
+  s4 --> s8: choose
+  s5 --> s6: fight ends
+  s5 --> s3: leave the page or pause
   s5 --> s7: fight ends
-  s5 --> s8: fight ends
-  s5 --> s4: leave the page or pause
   s5 --> s1: let go
-  s6 --> s1: choose
-  s7 --> s1: same road or new road
-  s7 --> s2: let go
-  s8 --> s9: choose
-  s8 --> s3: let go
+  s6 --> s2: let go or leave the page
+  s6 --> s1: same road or new road
+  s7 --> s4: let go or leave the page
+  s7 --> s9: choose
+  s8 --> s1: choose
   s9 --> s5: choose
-  s9 --> s6: let go
+  s9 --> s8: let go or leave the page
 ```
 
-The model checks that pause and hide start only during play, stopped screens do
-not advance ticks, the same road retains its seed, and pausing or starting a new
-run releases held steering. TLC also checks that no screen leaves the player stuck.
+The model checks that pausing starts only during play, leaving the page pauses only
+play, stopped screens do not advance ticks, the same road retains its seed, and
+pausing, leaving the page on any screen or starting a new run releases held
+steering. TLC also checks that no screen leaves the player stuck.
 These model checks do not by themselves check the implementation.
 
-Two tests take the model through the driver. `model/screens-graph.json` holds the
-25 different steps in TLC's state graph. `test/dst/screens-graph.test.ts` takes each
+Three tests take the model through the driver. `model/screens-graph.json` holds the
+33 different steps in TLC's state graph. `test/dst/screens-graph.test.ts` takes each
 of them from every screen and steering state that the driver can reach, with a key
 and with a finger. It ends a fight by emptying the squad or the road, and it does
-not check when a fight should end. `model/screens-walks.json` holds fixed-seed
-walks. The driver replays the part of each walk before a fight ends. Run
-`node scripts/model.mjs --write` to regenerate both files.
+not check when a fight should end. `test/dst/raw-input.test.ts` goes the other way.
+It sends the arrow keys, a steering finger, taps on every button, other keys, a resize
+and leaving the page on every screen it can reach, and requires each result to be a
+step of `Screens`. It also keeps its own account of what the player holds, and fails
+when the game counts anything else as held or moves the squad after letting go. The
+model cannot say either, because it knows only whether something is held. This test
+leaves out the A and D keys, scheduled inputs and boss fights. `model/screens-walks.json`
+holds fixed-seed walks. The driver replays the part of each walk before a fight ends.
+Run `node scripts/model.mjs --write` to regenerate both files.
 
 `npm run dst` also checks each simulation's observed screen changes with
 `ScreensTrace.tla`. Three pinned real-game runs cover the 16 screen transitions;

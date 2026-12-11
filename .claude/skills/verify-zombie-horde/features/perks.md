@@ -19,10 +19,12 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 - **Offer.** Clears section 1 with the bot. `offer.png` reads `Section 1 cleared: pick a perk`.
 - **Keys.** Presses the down arrow and Enter. The second perk is at level 1.
 - **Tap.** Clears section 2 and taps the first card. Its level rises.
-- **Proof.** Loses the run and matches its replay.
+- **Leave.** In a second run, holds left until the section ends, leaves the page on the perk screen and picks a perk and a road. A drag then moves the squad right. See `dragged-after-leaving.png`.
+- **Proof.** Loses each run and matches its replay.
 
 ## Gotchas
 
+- Leaving the page here lets go of steering, so a key held since the fight must be pressed again.
 - The offer follows from the seed, the section and the perks already taken.
 - The Elite road gives two levels for one pick.
 - The threat does not rise with perks. With Scavenger it counts only part of the squad's firepower.

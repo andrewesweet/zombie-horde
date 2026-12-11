@@ -4,7 +4,7 @@ import { digest, type ReplayAction } from "../../src/game/record.js";
 import type { App } from "../../src/game/app.js";
 import { settings } from "../../src/game/settings.js";
 import type { LogEntry } from "../../src/game/state.js";
-import { monitor, watchStill } from "./invariants.js";
+import { monitor, watchSteering, watchStill } from "./invariants.js";
 import { newPilot, pressEnd, type Pilot } from "./pilot.js";
 
 interface Case {
@@ -107,7 +107,9 @@ function run(
       play(driver, frame);
     });
     watchStill(driver.app, () => {
-      driver.frame(now);
+      watchSteering(driver.app, () => {
+        driver.frame(now);
+      });
     });
     check(driver.app);
     now += frame % 997 === 0 ? 125 : 1000 / input.fps;
