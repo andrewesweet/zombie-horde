@@ -1,5 +1,6 @@
 import type { App } from "../../src/game/app.js";
 import { isFighting } from "../../src/game/sim.js";
+import { onRoad } from "../../src/game/squad.js";
 import { field, type Game } from "../../src/game/state.js";
 
 function checkCooldown(value: number): void {
@@ -101,14 +102,41 @@ export function watchStill(app: App, action: () => void): void {
     throw new Error("Game moved on a still screen");
 }
 
+function heldWay({ held }: App): number {
+  return Number(held.right) - Number(held.left);
+}
+
+// What moves the squad must agree with the keys that count as held.
+function checkSteering(app: App, from: number): void {
+  const way = heldWay(app);
+  const isAtEdge = onRoad(from + way) === from;
+  if (way !== 0 && !isAtEdge && Math.sign(app.game.x - from) !== way)
+    throw new Error("The squad does not follow the held key");
+}
+
+// Frames alone must not send the squad anywhere new.
+export function watchSteering(app: App, frame: () => void): void {
+  const { game } = app;
+  const target = onRoad(game.target);
+  const isHeld = heldWay(app) !== 0;
+  frame();
+  if (!isHeld && onRoad(game.target) !== target)
+    throw new Error("The squad steers with no key held");
+}
+
 export function monitor() {
   let previous: Game | undefined;
   let score = 0;
+  let time = 0;
+  let x = 0;
   return (app: App) => {
+    const { game } = app;
     checkGame(app);
-    if (previous !== app.game) score = 0;
-    if (app.game.run.score < score) throw new Error("Score fell during a run");
-    previous = app.game;
-    score = app.game.run.score;
+    if (previous !== game) score = 0;
+    else if (game.time > time) checkSteering(app, x);
+    if (game.run.score < score) throw new Error("Score fell during a run");
+    previous = game;
+    ({ time, x } = game);
+    score = game.run.score;
   };
 }

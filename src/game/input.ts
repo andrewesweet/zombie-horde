@@ -38,6 +38,8 @@ function again(
   isSameRoad: boolean,
   onRestart?: RestartObserver,
 ): void {
+  // A quick second tap can land on the button before the new run is drawn.
+  if (isFighting(app.game)) return;
   release(app);
   onRestart?.(isSameRoad);
   const seed = isSameRoad ? app.game.seed : app.newSeed();
@@ -47,11 +49,13 @@ function again(
   begin(app.game);
 }
 
-// Letting go of everything, so that nothing stays held across screens.
+// Letting go of everything, so that nothing stays held across screens. The squad
+// also stops short of where it was heading.
 function release(app: App): void {
   app.drag = undefined;
   app.held = { left: false, right: false };
   app.game.steer = 0;
+  app.game.target = app.game.x;
 }
 
 function pause(app: App): void {
@@ -213,8 +217,8 @@ const handlers: {
   },
   hide: (app) => {
     pause(app);
-    // The finger may lift while the page cannot see it.
-    app.drag = undefined;
+    // Keys and fingers may lift while the page cannot see them.
+    release(app);
   },
   resize: () => {
     // Only the redraw below.

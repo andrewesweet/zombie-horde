@@ -1,88 +1,32 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { isSteeringHeld, newDriver, screen } from "../../src/game/driver.js";
-import { settings } from "../../src/game/settings.js";
+import { screen } from "../../src/game/driver.js";
+import { isStep, Player, type Step } from "./player.js";
 
 // Intent: the game takes every step of the Screens model, and no other step, from
 // every screen it can reach. Steering counts as a different state for a finger
 // and a key, because the game keeps them apart.
-interface Step {
-  screen: string;
-  held: boolean;
-  action: string;
-  toScreen: string;
-  toHeld: boolean;
-  seeds: boolean;
-  ticks: boolean;
-}
 interface Move {
   name: string;
   step: Step;
-  send: (game: Game) => void;
+  send: (game: Player) => void;
 }
 
 const steps = JSON.parse(
   readFileSync("model/screens-graph.json", "utf8"),
 ) as Step[];
 
-class Game {
-  private seed = 0;
-  private now = 1;
-  readonly driver = newDriver(
-    settings,
-    () => {
-      this.seed += 1;
-      return this.seed;
-    },
-    { traceable: false, muted: true, battery: false },
-  );
-
-  constructor() {
-    this.driver.frame(this.now);
-  }
-
-  frame(): void {
-    this.now += 17;
-    this.driver.frame(this.now);
-  }
-
-  key(key: string): void {
-    this.driver.send({ type: "keydown", key });
-  }
-
-  // Ends the fight on the next tick, through the same code as a real ending.
-  finish(isCleared: boolean): void {
-    const { game } = this.driver.app;
-    if (isCleared) {
-      game.clock = settings.sectionLength_s;
-      game.events = [];
-      game.zombies = [];
-    } else game.squad = [];
-    this.frame();
-  }
-
-  see() {
-    const { app } = this.driver;
-    return {
-      screen: screen(app),
-      held: isSteeringHeld(app),
-      seed: app.game.seed,
-      tick: this.driver.ticks(),
-    };
-  }
-}
-
-const holds: Record<string, (game: Game) => void> = {
+const holds: Record<string, (game: Player) => void> = {
   finger: ({ driver }) => {
     driver.send({ type: "down", x: 180, y: 300, pointer: 1 });
   },
   key: (game) => {
-    game.key("ArrowLeft");
+    game.send({ type: "keydown", key: "ArrowLeft" });
   },
 };
-const sends: Record<string, (game: Game, step: Step) => void> = {
+const sends: Record<string, (game: Player, step: Step) => void> = {
   start: (game) => {
-    game.key("Enter");
+    game.send({ type: "keydown", key: "Enter" });
   },
   release: ({ driver }) => {
     driver.send({ type: "up", pointer: 1 });
@@ -92,25 +36,25 @@ const sends: Record<string, (game: Game, step: Step) => void> = {
     game.frame();
   },
   pause: (game) => {
-    game.key("p");
+    game.send({ type: "keydown", key: "p" });
   },
   hide: ({ driver }) => {
     driver.send({ type: "hide" });
   },
   resume: (game) => {
-    game.key("Enter");
+    game.send({ type: "keydown", key: "Enter" });
   },
   finish: (game, step) => {
     game.finish(step.toScreen === "pick");
   },
   choose: (game) => {
-    game.key("Enter");
+    game.send({ type: "keydown", key: "Enter" });
   },
   again: (game) => {
-    game.key("r");
+    game.send({ type: "keydown", key: "r" });
   },
   new: (game) => {
-    game.key("n");
+    game.send({ type: "keydown", key: "n" });
   },
 };
 
@@ -135,25 +79,19 @@ function moves(step: Step): Move[] {
   ];
 }
 
-function play(path: Move[]): Game {
-  const game = new Game();
+function play(path: Move[]): Player {
+  const game = new Player();
   for (const { send } of path) send(game);
   return game;
 }
 
-function isAllowed({ step, send }: Move, game: Game): boolean {
+function isAllowed({ step, send }: Move, game: Player): boolean {
   const before = game.see();
   send(game);
-  const after = game.see();
-  return (
-    after.screen === step.toScreen &&
-    after.held === step.toHeld &&
-    (step.seeds || after.seed === before.seed) &&
-    (step.ticks || after.tick === before.tick)
-  );
+  return isStep(step, before, game.see());
 }
 
-function stateKey({ driver }: Game): string {
+function stateKey({ driver }: Player): string {
   const { app } = driver;
   return JSON.stringify([screen(app), app.held, app.drag !== undefined]);
 }

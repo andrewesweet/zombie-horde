@@ -11,6 +11,15 @@
   {
     "screen": "end",
     "held": false,
+    "action": "hide",
+    "toScreen": "end",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "end",
+    "held": false,
     "action": "new",
     "toScreen": "play",
     "toHeld": false,
@@ -22,6 +31,15 @@
     "held": true,
     "action": "again",
     "toScreen": "play",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "end",
+    "held": true,
+    "action": "hide",
+    "toScreen": "end",
     "toHeld": false,
     "seeds": false,
     "ticks": false
@@ -47,6 +65,15 @@
   {
     "screen": "pause",
     "held": false,
+    "action": "hide",
+    "toScreen": "pause",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "pause",
+    "held": false,
     "action": "resume",
     "toScreen": "play",
     "toHeld": false,
@@ -64,10 +91,28 @@
   },
   {
     "screen": "pick",
+    "held": false,
+    "action": "hide",
+    "toScreen": "pick",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "pick",
     "held": true,
     "action": "choose",
     "toScreen": "road",
     "toHeld": true,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "pick",
+    "held": true,
+    "action": "hide",
+    "toScreen": "pick",
+    "toHeld": false,
     "seeds": false,
     "ticks": false
   },
@@ -199,6 +244,15 @@
   },
   {
     "screen": "road",
+    "held": false,
+    "action": "hide",
+    "toScreen": "road",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "road",
     "held": true,
     "action": "choose",
     "toScreen": "play",
@@ -209,8 +263,26 @@
   {
     "screen": "road",
     "held": true,
+    "action": "hide",
+    "toScreen": "road",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "road",
+    "held": true,
     "action": "release",
     "toScreen": "road",
+    "toHeld": false,
+    "seeds": false,
+    "ticks": false
+  },
+  {
+    "screen": "title",
+    "held": false,
+    "action": "hide",
+    "toScreen": "title",
     "toHeld": false,
     "seeds": false,
     "ticks": false
