@@ -1,5 +1,5 @@
 {
-  "commit": "68b29c2d2578c8b5947865f64613f4075609b474",
+  "commit": "93a4d9d53ddbbee7d6a196bec76a2dffeb7d3648",
   "files": {
     "model/CoreLoop.cfg": "9ae39e2c360f877edd51ae14c88ccf3b7b6638d56fdc0f76d4ea98d7d7dff8c3",
     "model/CoreLoop.tla": "07706c1fed8b20f520a88ee22b7e30bfd6d567286db5630da4cebc4ea25f8e30",
@@ -9,7 +9,7 @@
     "model/Screens.cfg": "68bac4cfba916c8c9ea16b19b10175cfb8bcf1a9bfc1e7c1c78f1dfb9ff0a758",
     "model/Screens.tla": "3573fe1b8543d8ddbd27321de6ca81f46d0cb8701cc31394cde68e6c989c4ffc",
     "model/ScreensTrace.cfg": "bed010975b8fb652877d8246562d914f29f03bf61bdab766846e48e3dc356911",
-    "model/ScreensTrace.tla": "b6e84a68e2ed7807a0640d062c066dfc9326ec8fbb0b34c22c8ebcaa1155b8bd",
+    "model/ScreensTrace.tla": "771a592662af04dcd4c97f030b16dab007356af7e4340144f13eab6b6c6a9750",
     "model/TraceCheck.cfg": "fb108cd3f46f016cebd2b069de6678ad3723442ee975fc37d1b760f10ebb2597",
     "model/TraceCheck.tla": "67bf89da43784af7bd92e9f406af65be9ed5d4a0478e3e61bcf36e28399b5b5a",
     "model/Traces.cfg": "fe40edc5b3174793a6f9ef8245b7033979ae5739ad3b4d26f297154a66a00ba4",
@@ -29,7 +29,7 @@
     "src/game/catalog.ts": "a83304df10d6771b75911e40e0418fd1c63015b4e5074f8bd7b355c9b943bac6",
     "src/game/combat.ts": "6c0cec900ec09aef1dd2eea316fd89f3450f0700df24842b00f470f90f3fa7b2",
     "src/game/director.ts": "4eed1b42f61f96a7c68fff649d525341b215fc0eed58ad8d1e0c06e4503353e4",
-    "src/game/driver.ts": "d83768b5e728cf33f5c6feecaad4354039e19eed5de312a6347942deb6117b95",
+    "src/game/driver.ts": "16322c948f69001c3f1abf921fe0f7d3b18b635e68bdc14bd78533afaf842410",
     "src/game/input.ts": "eb366ca32115fe4c7c71de99f72f9ee3e75db061ca14f84391d740e3102da811",
     "src/game/loop.ts": "b342105c7feb021f8a49633e8ef4a24a8acfe0087e4c7609f08034ebdefe1d06",
     "src/game/medals.ts": "1caf71f046fd00c3f4be84133ca14e49b26f07c9a41e85b71cb7a8c70a388fad",
