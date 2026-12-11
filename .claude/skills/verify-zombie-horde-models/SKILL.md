@@ -122,11 +122,20 @@ does. [`sync.json`](sync.json) records the commit at which the models were last
 confirmed to describe the code, and a digest of each covered file.
 
 Confirm the skill only as the last step of that upkeep, after you have read every
-change to the covered files and all three commands have passed:
+change to the covered files, all three commands have passed and the change has been
+reviewed, all at the same commit. Commit all your work first, because the next step
+takes out every uncommitted change in `src` and `model`. Make a break there, save it
+and take it out, then confirm:
 
 ```sh
-npm run verification-sync -- --confirm verify-zombie-horde-models "$(git rev-parse HEAD)"
+git diff -- src model > break.patch && git restore src model
+npm run verification-sync -- --confirm verify-zombie-horde-models "$(git rev-parse HEAD)" \
+  break.patch npx vitest run test/dst/raw-input.test.ts
 ```
+
+The command applies the break, checks that the same command then fails, and takes the
+break out again. `sync.json` keeps the break for the reviewer. Break the part that you
+changed: if no check in this skill notices, the skill does not cover your change yet.
 
 Give the time that the upkeep took in the pull request. Never run the command only
 to make CI pass. If `git show` cannot find the recorded commit, it came from a

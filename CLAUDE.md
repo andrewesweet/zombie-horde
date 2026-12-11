@@ -21,10 +21,16 @@ Before a major change merges:
 2. Run `/maintain-verification-skill` on `.claude/skills/verify-zombie-horde`.
 3. Run `/maintain-formal-verification-skill` on
    `.claude/skills/verify-zombie-horde-models`.
+4. Have someone who did not write the change review it. A fix made after a review
+   needs a review too. The fault that failed the first nightly sweep came in with
+   such a fix, in pull request 12.
+5. Confirm both skills at the commit that was checked and reviewed.
 
 `npm run verification-sync` is part of `npm run ci`. It fails when a covered file
-no longer matches the digest that a skill records. Only the upkeep in steps 2 and 3
-refreshes a digest. Balance numbers in `src/game/balance.ts` are not covered.
+no longer matches the digest that a skill records. Only step 5 refreshes a digest. It
+refuses when a covered file changed after that commit, or when the skill's own checks
+do not catch a break that you make on purpose. Balance numbers in
+`src/game/balance.ts` are not covered.
 
 To prove any change in the game itself, follow
 `.claude/skills/verify-zombie-horde/SKILL.md`.

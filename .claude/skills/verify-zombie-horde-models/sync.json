@@ -1,5 +1,9 @@
 {
-  "commit": "93a4d9d53ddbbee7d6a196bec76a2dffeb7d3648",
+  "commit": "8c38451a809e886348f952146db630cdf019c31e",
+  "break": {
+    "patch": "diff --git a/src/game/input.ts b/src/game/input.ts\nindex 630179f..9912d48 100644\n--- a/src/game/input.ts\n+++ b/src/game/input.ts\n@@ -216,7 +216,6 @@ const handlers: {\n   hide: (app) => {\n     pause(app);\n     // Keys and fingers may lift while the page cannot see them.\n-    release(app);\n   },\n   resize: () => {\n     // Only the redraw below.\n",
+    "caughtBy": "npx vitest run test/dst/raw-input.test.ts"
+  },
   "files": {
     "model/CoreLoop.cfg": "9ae39e2c360f877edd51ae14c88ccf3b7b6638d56fdc0f76d4ea98d7d7dff8c3",
     "model/CoreLoop.tla": "07706c1fed8b20f520a88ee22b7e30bfd6d567286db5630da4cebc4ea25f8e30",
