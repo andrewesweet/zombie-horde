@@ -56,6 +56,10 @@ npx vitest run test/core                          # the core against CoreLoop
 npx vitest run test/dst/screens-graph.test.ts test/dst/raw-input.test.ts # input against Screens
 ```
 
+A trace event describes everything that one input did. Do not split an event in
+`src/game/driver.ts` to make a trace pass: TLC would then accept a restart that lets
+go of steering as a finger that the player lifted.
+
 ## Read a failure
 
 Read every TLC result with pstack's `/statechart`. It gives a broken rule as its
@@ -68,7 +72,7 @@ copy of its configuration, set `MaxScore` to 0, which leaves 139.
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Invariant … is violated`                              | The model itself allows a bad state. Read the path.                                                                                                |
 | `Deadlock reached` in `TraceCheck`                     | The game took a step that `CoreLoop` does not allow. The last state is the one before that step.                                                   |
-| `Deadlock reached` in `ScreensTrace`                   | The game changed screens in a way that `Screens` does not allow.                                                                                   |
+| `Deadlock reached` in `ScreensTrace`                   | One input changed the screen or held steering in a way that `Screens` does not allow. `Answers` lists what each input may do.                      |
 | `model/traces.json is stale`                           | The model changed. After an intended change, run `node scripts/model.mjs --write`.                                                                 |
 | `model/screens-graph.json is stale`                    | The steps of `Screens` changed. Do the same.                                                                                                       |
 | `rejected` or `missed` in `screens-graph.test.ts`      | `rejected` lists the shortest inputs that end where the model does not allow. `missed` lists steps the game never took.                            |
