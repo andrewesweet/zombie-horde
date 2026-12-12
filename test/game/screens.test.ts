@@ -114,6 +114,7 @@ it("lets a new finger steer when the steering finger has not moved", () => {
   send(game, { type: "move", x: 150, y: 400, pointer: 2 });
   expect(game.game.target).toBe(250);
   send(game, { type: "move", x: 300, y: 400, pointer: 1 });
+  expect(game.game.target).toBe(250);
   send(game, { type: "up", pointer: 1 });
   send(game, { type: "move", x: 160, y: 400, pointer: 2 });
   expect(game.game.target).toBe(264);
