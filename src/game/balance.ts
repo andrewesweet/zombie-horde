@@ -8,7 +8,7 @@ export const balance = {
   // Zombies a second that walk on between the road's events: in section 1, and
   // more in each later section.
   streamBase_ps: 0.25,
-  streamGrowth_ps: 0.2,
+  streamGrowth_ps: 0.21,
   miniBossSeconds: 95,
   bossSeconds: 145,
   slamDamage: 12,

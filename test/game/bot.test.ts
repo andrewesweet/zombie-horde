@@ -3,12 +3,14 @@ import { controlBot, playBot } from "../../src/game/bot.js";
 import { newDriver } from "../../src/game/driver.js";
 import { settings } from "../../src/game/settings.js";
 
-// Intent: ZOH-7's plan, "never steering finishes 0 of 20 seeded runs;
-// steering with gate picks finishes at least 12" and "a full run takes 9 to 11
-// minutes".
+// Intent: ZOH-7's plan, "never steering finishes 0 of 20 seeded runs" and "a
+// full run takes 9 to 11 minutes"; the owner later set the win target.
 const seeds = Array.from({ length: 20 }, (_, index) => index + 1);
 const idle = seeds.map((seed) => playBot(seed, settings, { steers: false }));
-const steered = seeds.map((seed) => playBot(seed, settings, { steers: true }));
+// A hundred steered runs: twenty alone swing about four wins either way.
+const steered = Array.from({ length: 100 }, (_, index) =>
+  playBot(index + 1, settings, { steers: true }),
+);
 
 const won = steered.filter((game) => game.run.phase === "win");
 
@@ -17,9 +19,9 @@ it("never lets a squad that does not steer finish", () => {
 });
 
 // The owner's target is a 35 to 50 per cent win rate for a good player.
-it("lets a steering squad finish 7 to 10 of 20", () => {
-  expect(won.length).toBeGreaterThanOrEqual(7);
-  expect(won.length).toBeLessThanOrEqual(10);
+it("lets a steering squad finish 35 to 50 of 100", () => {
+  expect(won.length).toBeGreaterThanOrEqual(35);
+  expect(won.length).toBeLessThanOrEqual(50);
 });
 
 // The bot picks at once; a person is allowed 9 seconds for the perk and the
