@@ -11,7 +11,14 @@ export interface App {
   selected: number;
   muted: boolean;
   battery: boolean;
-  drag: { from: number; x: number; pointer: number | undefined } | undefined;
+  drag:
+    | {
+        from: number;
+        x: number;
+        pointer: number | undefined;
+        hasMoved: boolean;
+      }
+    | undefined;
   // The steering keys that are down, in lower case.
   readonly held: Set<string>;
   // Bumped by anything that changes a still screen.

@@ -130,6 +130,12 @@ function isSteering(app: App, pointer: number | undefined): boolean {
   return app.drag !== undefined && app.drag.pointer === pointer;
 }
 
+// A finger that has moved steers until it lifts. One that has not moved may be
+// one whose lift iOS lost at the edge of the screen, so a new finger takes over.
+function canSteer(app: App, pointer: number | undefined): boolean {
+  return !app.drag?.hasMoved || isSteering(app, pointer);
+}
+
 function down(
   app: App,
   scene: Scene,
@@ -140,14 +146,15 @@ function down(
   if (button) run(app, button.command, scene, onRestart);
   else if (app.game.run.phase === "title") begin(app.game);
   else if (isFighting(app.game) && !app.paused) {
-    // The first finger keeps steering until it lifts.
-    if (app.drag && !isSteering(app, pointer)) return;
-    app.drag = { from: x, x: app.game.x, pointer };
+    if (!canSteer(app, pointer)) return;
+    app.drag = { from: x, x: app.game.x, pointer, hasMoved: false };
   }
 }
 
 function move(app: App, { x, pointer }: At): void {
   if (!app.drag || !isSteering(app, pointer) || app.paused) return;
+  // Pressure alone also sends a move, and a finger iOS lost may send one.
+  app.drag.hasMoved ||= x !== app.drag.from;
   app.game.target = app.drag.x + 1.4 * (x - app.drag.from);
 }
 

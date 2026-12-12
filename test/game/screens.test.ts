@@ -104,6 +104,23 @@ it("keeps steering with the first finger while another taps", () => {
   expect(game.drag).toBeUndefined();
 });
 
+// Intent: iOS can lose the lift of a finger that touched the edge of the screen,
+// and that finger must not stop steering for the rest of the run.
+it("lets a new finger steer when the steering finger has not moved", () => {
+  const game = app();
+  key(game, "x");
+  send(game, { type: "down", x: 31, y: 400, pointer: 1 });
+  send(game, { type: "move", x: 31, y: 410, pointer: 1 });
+  send(game, { type: "down", x: 100, y: 400, pointer: 2 });
+  send(game, { type: "move", x: 150, y: 400, pointer: 2 });
+  expect(game.game.target).toBe(250);
+  send(game, { type: "move", x: 300, y: 400, pointer: 1 });
+  expect(game.game.target).toBe(250);
+  send(game, { type: "up", pointer: 1 });
+  send(game, { type: "move", x: 160, y: 400, pointer: 2 });
+  expect(game.game.target).toBe(264);
+});
+
 // The finger may lift where the page cannot see it, so nothing may wait for it.
 it("lets a new finger steer after the page was hidden on any screen", () => {
   const game = app();

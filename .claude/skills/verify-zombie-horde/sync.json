@@ -1,8 +1,8 @@
 {
-  "commit": "c051b54d9fc34f4574e7fb199cbf6cea5305b852",
+  "commit": "c61dee1b6493cbba12090ba08bbc094031babf8b",
   "break": {
-    "patch": "diff --git a/src/core/run.ts b/src/core/run.ts\nindex 743517f..ac596ca 100644\n--- a/src/core/run.ts\n+++ b/src/core/run.ts\n@@ -37,7 +37,7 @@ function isCount(value: number, least: number, most: number): boolean {\n export function Enter(run: Run): Run {\n   allow(run.phase === \"title\" || run.phase === \"road\", \"Enter\");\n   allow(run.section < lastSection, \"Enter\");\n-  return { ...run, phase: \"section\", section: run.section + 1 };\n+  return { ...run, phase: \"section\", section: run.section === 0 ? 2 : run.section + 1 };\n }\n \n export function Fight(run: Run, squad: number, score: number): Run {\n",
-    "caughtBy": ".claude/skills/verify-zombie-horde/scripts/drive.mjs --headless replays"
+    "patch": "diff --git a/src/game/input.ts b/src/game/input.ts\nindex 453b72e..04036fc 100644\n--- a/src/game/input.ts\n+++ b/src/game/input.ts\n@@ -133,7 +133,7 @@ function isSteering(app: App, pointer: number | undefined): boolean {\n // A finger that has moved steers until it lifts. One that has not moved may be\n // one whose lift iOS lost at the edge of the screen, so a new finger takes over.\n function canSteer(app: App, pointer: number | undefined): boolean {\n-  return !app.drag?.hasMoved || isSteering(app, pointer);\n+  return !app.drag || isSteering(app, pointer);\n }\n \n function down(\n",
+    "caughtBy": ".claude/skills/verify-zombie-horde/scripts/drive.mjs --headless steering"
   },
   "files": {
     "model/CoreLoop.cfg": "9ae39e2c360f877edd51ae14c88ccf3b7b6638d56fdc0f76d4ea98d7d7dff8c3",
@@ -27,14 +27,14 @@
     "src/core/random.ts": "fd67c18613777d1b6df6fad8c03376e0b8c606eca038c96ded97957bcacc8a8a",
     "src/core/road.ts": "5aaa59ed5690eb9d2d1cfca2437a14bb213d41e00eade673a19ce29ad79c9197",
     "src/core/run.ts": "1cc87ed5aa5b83b2730baf392192c64fb603baa14fc3f185417e9ad4dc557bf4",
-    "src/game/app.ts": "161bcf0af5aa9db48815ba4b91e86ac5a5b6eb6cba3924068ab934f3f65c4654",
+    "src/game/app.ts": "f63a9cf7658b482ef297d5b71311a9a827b6dbbe1f7c4791420d5a01bc344ac2",
     "src/game/boss.ts": "ba389feb846fd65275f736a4f7681406ba4a5093e6c08b212465472561eaa5f1",
     "src/game/bot.ts": "43bf05e9b03f76a092dc0adf1362730f47a11030615cd927da3d51a38372b6ff",
     "src/game/catalog.ts": "a83304df10d6771b75911e40e0418fd1c63015b4e5074f8bd7b355c9b943bac6",
     "src/game/combat.ts": "6c0cec900ec09aef1dd2eea316fd89f3450f0700df24842b00f470f90f3fa7b2",
     "src/game/director.ts": "4eed1b42f61f96a7c68fff649d525341b215fc0eed58ad8d1e0c06e4503353e4",
     "src/game/driver.ts": "8316223760b0bd592c355abd610d720833e5f4baae788465e3dcce38e61a0bcc",
-    "src/game/input.ts": "66044b4ca2b7b612407e636cc6393978aa5e4fa468bbcf26e62ec0e07ee6551c",
+    "src/game/input.ts": "ae5367cf2251db74c6c4f9b2015f3f45f9c8f9d5c744a0e3907414bcc650d4a0",
     "src/game/loop.ts": "b342105c7feb021f8a49633e8ef4a24a8acfe0087e4c7609f08034ebdefe1d06",
     "src/game/medals.ts": "1caf71f046fd00c3f4be84133ca14e49b26f07c9a41e85b71cb7a8c70a388fad",
     "src/game/page.ts": "893b0c589fb7a803116b064afe94d2670c35a166d1017c31353df5f870e78cc2",

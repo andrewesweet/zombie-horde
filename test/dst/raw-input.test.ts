@@ -16,13 +16,26 @@ class Hands {
   readonly down = new Set<string>();
   // What should steer: pressed in play, and neither lifted nor let go since.
   readonly steering = new Set<string>();
+  // The fingers that moved since they touched down.
+  readonly moved = new Set<string>();
 
   toggle(name: string): boolean {
     const isDown = !this.down.delete(name);
+    this.moved.delete(name);
     if (isDown) this.down.add(name);
     if (!isDown) this.steering.delete(name);
     else if (this.game.see().screen === "play") this.steering.add(name);
     return isDown;
+  }
+
+  // Only one finger steers. One that has moved keeps it, and one that has not
+  // gives it to the new finger.
+  touch(name: string): void {
+    const other = [...this.steering].find(
+      (held) => held.startsWith("finger") && held !== name,
+    );
+    if (other === undefined || !this.steering.has(name)) return;
+    this.steering.delete(this.moved.has(other) ? name : other);
   }
 }
 
@@ -43,14 +56,25 @@ function hold(key: string): Act {
 }
 
 // No screen has a button here, also not one that is about to be drawn over.
-const steer: Act = (hands) => {
-  const isDown = hands.toggle("finger 1");
-  hands.game.send(
-    isDown
-      ? { type: "down", x: 10, y: 450, pointer: 1 }
-      : { type: "up", pointer: 1 },
-  );
-};
+function steer(pointer: number): Act {
+  return (hands) => {
+    const name = `finger ${String(pointer)}`;
+    const isDown = hands.toggle(name);
+    if (isDown) hands.touch(name);
+    hands.game.send(
+      isDown
+        ? { type: "down", x: 10, y: 450, pointer }
+        : { type: "up", pointer },
+    );
+  };
+}
+
+function slide(pointer: number): Act {
+  return ({ game, moved }) => {
+    moved.add(`finger ${String(pointer)}`);
+    game.send({ type: "move", x: 200, y: 300, pointer });
+  };
+}
 
 function tap({ x, y }: { x: number; y: number }): Act {
   return ({ game, down }) => {
@@ -59,9 +83,9 @@ function tap({ x, y }: { x: number; y: number }): Act {
   };
 }
 
-const lift: Act = ({ game, down }) => {
-  down.delete("finger 2");
-  game.send({ type: "up", pointer: 2 });
+const lift: Act = (hands) => {
+  hands.toggle("finger 2");
+  hands.game.send({ type: "up", pointer: 2 });
 };
 
 const always: readonly Choice[] = [
@@ -95,13 +119,8 @@ const always: readonly Choice[] = [
   ],
 ];
 const drag: readonly Choice[] = [
-  ["finger 1 on the road", steer],
-  [
-    "move finger 1",
-    ({ game }) => {
-      game.send({ type: "move", x: 200, y: 300, pointer: 1 });
-    },
-  ],
+  ["finger 1 on the road", steer(1)],
+  ["move finger 1", slide(1)],
 ];
 const letters: readonly Choice[] = [
   ["a", hold("a")],
@@ -122,15 +141,22 @@ const endings: readonly Choice[] = [
   ],
 ];
 
-// One finger steers and the other taps whatever button the page shows.
+// One finger steers and the other taps whatever button the page shows, or the
+// road.
 function fingers({ game, down }: Hands): readonly Choice[] {
   const { buttons } = game.driver.scene();
-  const taps = down.has("finger 2")
-    ? [["lift finger 2", lift] as const]
-    : buttons.map(
-        (button) =>
-          [`finger 2 on ${button.command.type}`, tap(button)] as const,
-      );
+  const taps: readonly Choice[] = down.has("finger 2")
+    ? [
+        ["lift finger 2", lift],
+        ["move finger 2", slide(2)],
+      ]
+    : [
+        ["finger 2 on the road", steer(2)],
+        ...buttons.map(
+          (button) =>
+            [`finger 2 on ${button.command.type}`, tap(button)] as const,
+        ),
+      ];
   return [...drag, ...taps];
 }
 
@@ -147,6 +173,7 @@ function stateKey({ game, down }: Hands): string {
     game.see().screen,
     [...app.held].toSorted((left, right) => left.localeCompare(right)),
     app.drag?.pointer,
+    app.drag?.hasMoved,
     Math.sign(app.game.target - app.game.x),
     [...down].toSorted((left, right) => left.localeCompare(right)),
     game.driver.scene().buttons.map(({ command }) => command.type),

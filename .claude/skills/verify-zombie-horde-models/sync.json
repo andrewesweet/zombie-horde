@@ -1,8 +1,8 @@
 {
-  "commit": "c051b54d9fc34f4574e7fb199cbf6cea5305b852",
+  "commit": "c61dee1b6493cbba12090ba08bbc094031babf8b",
   "break": {
-    "patch": "diff --git a/src/core/run.ts b/src/core/run.ts\nindex 743517f..8e4d76e 100644\n--- a/src/core/run.ts\n+++ b/src/core/run.ts\n@@ -49,7 +49,8 @@ export function Fight(run: Run, squad: number, score: number): Run {\n }\n \n function phaseAfterClear(run: Run): Phase {\n-  if (run.phase === \"section\" && bossSections.has(run.section)) return \"boss\";\n+  if (run.phase === \"section\" && bossSections.has(run.section) && run.section !== 3)\n+    return \"boss\";\n   return run.section === lastSection ? \"win\" : \"pick\";\n }\n \n",
-    "caughtBy": "npm run model"
+    "patch": "diff --git a/src/game/input.ts b/src/game/input.ts\nindex 453b72e..6833e3e 100644\n--- a/src/game/input.ts\n+++ b/src/game/input.ts\n@@ -154,7 +154,6 @@ function down(\n function move(app: App, { x, pointer }: At): void {\n   if (!app.drag || !isSteering(app, pointer) || app.paused) return;\n   // Pressure alone also sends a move, and a finger iOS lost may send one.\n-  app.drag.hasMoved ||= x !== app.drag.from;\n   app.game.target = app.drag.x + 1.4 * (x - app.drag.from);\n }\n \n",
+    "caughtBy": "npx vitest run test/dst/raw-input.test.ts"
   },
   "files": {
     "model/CoreLoop.cfg": "9ae39e2c360f877edd51ae14c88ccf3b7b6638d56fdc0f76d4ea98d7d7dff8c3",
@@ -27,14 +27,14 @@
     "src/core/random.ts": "fd67c18613777d1b6df6fad8c03376e0b8c606eca038c96ded97957bcacc8a8a",
     "src/core/road.ts": "5aaa59ed5690eb9d2d1cfca2437a14bb213d41e00eade673a19ce29ad79c9197",
     "src/core/run.ts": "1cc87ed5aa5b83b2730baf392192c64fb603baa14fc3f185417e9ad4dc557bf4",
-    "src/game/app.ts": "161bcf0af5aa9db48815ba4b91e86ac5a5b6eb6cba3924068ab934f3f65c4654",
+    "src/game/app.ts": "f63a9cf7658b482ef297d5b71311a9a827b6dbbe1f7c4791420d5a01bc344ac2",
     "src/game/boss.ts": "ba389feb846fd65275f736a4f7681406ba4a5093e6c08b212465472561eaa5f1",
     "src/game/bot.ts": "43bf05e9b03f76a092dc0adf1362730f47a11030615cd927da3d51a38372b6ff",
     "src/game/catalog.ts": "a83304df10d6771b75911e40e0418fd1c63015b4e5074f8bd7b355c9b943bac6",
     "src/game/combat.ts": "6c0cec900ec09aef1dd2eea316fd89f3450f0700df24842b00f470f90f3fa7b2",
     "src/game/director.ts": "4eed1b42f61f96a7c68fff649d525341b215fc0eed58ad8d1e0c06e4503353e4",
     "src/game/driver.ts": "8316223760b0bd592c355abd610d720833e5f4baae788465e3dcce38e61a0bcc",
-    "src/game/input.ts": "66044b4ca2b7b612407e636cc6393978aa5e4fa468bbcf26e62ec0e07ee6551c",
+    "src/game/input.ts": "ae5367cf2251db74c6c4f9b2015f3f45f9c8f9d5c744a0e3907414bcc650d4a0",
     "src/game/loop.ts": "b342105c7feb021f8a49633e8ef4a24a8acfe0087e4c7609f08034ebdefe1d06",
     "src/game/medals.ts": "1caf71f046fd00c3f4be84133ca14e49b26f07c9a41e85b71cb7a8c70a388fad",
     "src/game/page.ts": "893b0c589fb7a803116b064afe94d2670c35a166d1017c31353df5f870e78cc2",
@@ -62,7 +62,7 @@
     "test/dst/pilot.test.ts": "3495c42b976b1b3718c27fdf480c5b59feeb7cee31bcb2e742c1ee25e5901f94",
     "test/dst/pilot.ts": "ab5ddac0d41b06129d62560bf34cb5cd74742fe5f8c5922bc0e6acfba4c958bd",
     "test/dst/player.ts": "27ce83414826d66d7f11d0ccd303b6e4375bef806df1458cb7126320887fb8d9",
-    "test/dst/raw-input.test.ts": "cac4848a0bc98d43695b295d6bfef073682517e9626c9ef15709aedf6c72513d",
+    "test/dst/raw-input.test.ts": "5a8d6d831d4a45f5c2e6894b487d5fb6b0a65059670f7383b6e2476f4a832a7f",
     "test/dst/screens-acceptance.test.ts": "bc16281597040947ffb9420f89988230327cfc683d05364828902eeb59befb63",
     "test/dst/screens-acceptance.ts": "e782325982805454d22690b6e5730af451022f21a3f5a53810e18edf623dc312",
     "test/dst/screens-cover.test.js": "64a51b29f1d20f4361d8626b6c69985e74924e66c9c69a35c9f6f1057e1f5d06",
