@@ -1,8 +1,8 @@
 {
-  "commit": "c61dee1b6493cbba12090ba08bbc094031babf8b",
+  "commit": "9881f76966a7c9a9a9021431b09016fd046bec27",
   "break": {
-    "patch": "diff --git a/src/game/input.ts b/src/game/input.ts\nindex 453b72e..6833e3e 100644\n--- a/src/game/input.ts\n+++ b/src/game/input.ts\n@@ -154,7 +154,6 @@ function down(\n function move(app: App, { x, pointer }: At): void {\n   if (!app.drag || !isSteering(app, pointer) || app.paused) return;\n   // Pressure alone also sends a move, and a finger iOS lost may send one.\n-  app.drag.hasMoved ||= x !== app.drag.from;\n   app.game.target = app.drag.x + 1.4 * (x - app.drag.from);\n }\n \n",
-    "caughtBy": "npx vitest run test/dst/raw-input.test.ts"
+    "patch": "diff --git a/src/game/spawn.ts b/src/game/spawn.ts\nindex 508fef8..c920c42 100644\n--- a/src/game/spawn.ts\n+++ b/src/game/spawn.ts\n@@ -176,7 +176,7 @@ export function spawnStream(game: Game, dt: number): void {\n   const rate = balance.streamBase_ps + balance.streamGrowth_ps * (section - 1);\n   const due = Math.floor(game.clock * rate);\n   if (due === Math.floor((game.clock - dt) * rate)) return;\n-  game.spawnRandom = stream(game.seed, \"horde\", section, due);\n+  game.spawnRandom = Math.random;\n   const x = field.left + (field.right - field.left) * game.spawnRandom();\n   addZombie(game, \"walker\", x, -20);\n }\n",
+    "caughtBy": "npm run dst"
   },
   "files": {
     "model/CoreLoop.cfg": "9ae39e2c360f877edd51ae14c88ccf3b7b6638d56fdc0f76d4ea98d7d7dff8c3",
@@ -41,8 +41,8 @@
     "src/game/record.ts": "8804b2b47288059534bb2ff52967c4afd92a599d9701f5d8ff4f8b6a913686f2",
     "src/game/replay.ts": "057f6f9e251b8ec049806b17174b70c7333652500c4462bcbe3628c94c3b3da2",
     "src/game/settings.ts": "1e2d5dd22d1f2a003f5f38301cd31c631e42207f953a2f02350f89b014c8c83b",
-    "src/game/sim.ts": "58cc0f132e85a8de6e4d54b7fa2db118fe2eacb72e0bb4ee81c26b5c01d8ef58",
-    "src/game/spawn.ts": "370295d7ad5d14a0435ebc341903932cd9f77ab91a7739bc57d9959224f545d3",
+    "src/game/sim.ts": "34fa4607d03d0362af0d7e0ce957754e4cda97cae03889d2ec0ca18f58d2a2cc",
+    "src/game/spawn.ts": "b76bdb1c507de0333b905df0db957be4e098b1aa16d5902713fb1e548341351f",
     "src/game/squad.ts": "0fb76f3e2b1323e520c40f8bc8bdbf20b3809a518d525790e79fcb9063068d9e",
     "src/game/state.ts": "2c03dcd13f5334b45fdbe2c17b6adbf46e6dba9a12ee9e3e8796860f79b5b132",
     "src/game/world.ts": "d2b10f27b61a669126918e30a0ba474b916f504ef4877894daaa0934cb30b07d",

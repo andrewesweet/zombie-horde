@@ -15,7 +15,7 @@ import { forkCards } from "./catalog.js";
 import { blast, moveBullets, tough } from "./combat.js";
 import { isBeaten, moveBoss, summonBoss } from "./boss.js";
 import { reheat } from "./director.js";
-import { spawnDue } from "./spawn.js";
+import { spawnDue, spawnStream } from "./spawn.js";
 import { damageFactor, fire, hasSoldier, heal, join, steer } from "./squad.js";
 import { banner, field, type Action, type Game } from "./state.js";
 import { moveWorld } from "./world.js";
@@ -142,8 +142,10 @@ function advance(game: Game, dt: number): void {
   if (Math.floor(game.clock / 5) !== Math.floor((game.clock - dt) / 5)) {
     reheat(game);
   }
-  if (game.run.phase === "section") spawnDue(game);
-  else if (game.boss) moveBoss(game, game.boss, dt);
+  if (game.run.phase === "section") {
+    spawnDue(game);
+    spawnStream(game, dt);
+  } else if (game.boss) moveBoss(game, game.boss, dt);
 }
 
 export function step(game: Game, dt: number, way: number): void {

@@ -3,8 +3,12 @@ export const balance = {
   soldierHealth: 14,
   // Zombie health grows by this much each section, and so does the firepower
   // the director expects of the squad.
-  toughnessGrowth: 1.85,
+  toughnessGrowth: 1.9,
   expectedGrowth: 1.3,
+  // Zombies a second that walk on between the road's events: in section 1, and
+  // more in each later section.
+  streamBase_ps: 0.25,
+  streamGrowth_ps: 0.21,
   miniBossSeconds: 95,
   bossSeconds: 145,
   slamDamage: 12,

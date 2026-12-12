@@ -1,6 +1,6 @@
 # Frame times
 
-`?perf` shows the time of the busiest 1% of frames. `?perf=200` also fills the road with 200 zombies.
+`?perf` shows the time of the busiest 1% of frames. `?perf=200` also keeps at least 200 zombies on the road; the walker stream can add a few more.
 
 ## Sub-features
 
