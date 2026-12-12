@@ -1,15 +1,15 @@
 {
-  "commit": "9553b875cd62906ac539989ef0c1ef01ea80fbea",
+  "commit": "c051b54d9fc34f4574e7fb199cbf6cea5305b852",
   "break": {
-    "patch": "diff --git a/src/game/input.ts b/src/game/input.ts\nindex 308f779..622d95a 100644\n--- a/src/game/input.ts\n+++ b/src/game/input.ts\n@@ -154,7 +154,9 @@ function move(app: App, { x, pointer }: At): void {\n function hold(app: App, key: string, isDown: boolean): void {\n   if (!sides.has(key)) return;\n   if (isDown) app.held.add(key);\n-  else app.held.delete(key);\n+  else\n+    for (const name of app.held)\n+      if (sides.get(name) === sides.get(key)) app.held.delete(name);\n }\n \n function choices(app: App): number {\n",
-    "caughtBy": ".claude/skills/verify-zombie-horde/scripts/drive.mjs --headless steering"
+    "patch": "diff --git a/src/core/run.ts b/src/core/run.ts\nindex 743517f..ac596ca 100644\n--- a/src/core/run.ts\n+++ b/src/core/run.ts\n@@ -37,7 +37,7 @@ function isCount(value: number, least: number, most: number): boolean {\n export function Enter(run: Run): Run {\n   allow(run.phase === \"title\" || run.phase === \"road\", \"Enter\");\n   allow(run.section < lastSection, \"Enter\");\n-  return { ...run, phase: \"section\", section: run.section + 1 };\n+  return { ...run, phase: \"section\", section: run.section === 0 ? 2 : run.section + 1 };\n }\n \n export function Fight(run: Run, squad: number, score: number): Run {\n",
+    "caughtBy": ".claude/skills/verify-zombie-horde/scripts/drive.mjs --headless replays"
   },
   "files": {
     "model/CoreLoop.cfg": "9ae39e2c360f877edd51ae14c88ccf3b7b6638d56fdc0f76d4ea98d7d7dff8c3",
     "model/CoreLoop.tla": "07706c1fed8b20f520a88ee22b7e30bfd6d567286db5630da4cebc4ea25f8e30",
     "model/screens-graph.json": "9b570e4a4b866d81a6c1d1f8587cffdfddb48bce996ce07865d8a95c1b22d492",
     "model/screens-steps.json": "62b9c3c880f555a99fb1591dedab3d91323cafe22bd6e1e1b8f642ed989e9c5f",
-    "model/screens-walks.json": "d2753f2a300f00d25ce97412d01fb664542cee88855a5459c6e3d3bead9d2ace",
+    "model/screens-walks.json": "db71aac1093b0f6cb3405d8eb6f905a74013a15f4becd3bf1bfd60eb78628950",
     "model/Screens.cfg": "68bac4cfba916c8c9ea16b19b10175cfb8bcf1a9bfc1e7c1c78f1dfb9ff0a758",
     "model/Screens.tla": "3573fe1b8543d8ddbd27321de6ca81f46d0cb8701cc31394cde68e6c989c4ffc",
     "model/ScreensTrace.cfg": "bed010975b8fb652877d8246562d914f29f03bf61bdab766846e48e3dc356911",
@@ -17,7 +17,7 @@
     "model/TraceCheck.cfg": "fb108cd3f46f016cebd2b069de6678ad3723442ee975fc37d1b760f10ebb2597",
     "model/TraceCheck.tla": "67bf89da43784af7bd92e9f406af65be9ed5d4a0478e3e61bcf36e28399b5b5a",
     "model/Traces.cfg": "fe40edc5b3174793a6f9ef8245b7033979ae5739ad3b4d26f297154a66a00ba4",
-    "model/traces.json": "8fdda9716c6a2ef542f5b71867a3e0d4bfaecb948c38345d1afa08d2db6edd9e",
+    "model/traces.json": "8e16a78ec3eeaef5006a6161c4dd742b7f26bc882a92d2fd7daeda6ffa3a9837",
     "src/browser/selfcheck.ts": "e831ec3a2c921f700f4b660773355c975a088a65ce44bcc6e7690d78546bc52d",
     "src/browser/start.ts": "020fea27991c109c367bb47f1a8d0a5f856f16606378cf8944df085826297fe6",
     "src/core/arithmetic.ts": "7e8dd1b630c7b78053aa3bd6f94f31b61dfe1642d642d288003992fa91ee8d53",
