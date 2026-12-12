@@ -37,7 +37,7 @@ async function walkersBetweenEvents(open) {
   const game = await open("?seed=8&trace");
   game.key("Enter");
   let isBetween = false;
-  for (let frame = 0; frame < 60 * 10 && !isBetween; frame += 1) {
+  for (let frame = 0; !isBetween && frame < 60 * 10; frame += 1) {
     const { next, zombies } = game.game();
     const before = zombies.length;
     game.frames(1);
