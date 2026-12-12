@@ -29,6 +29,24 @@ async function start({ open }) {
     await game.shot("started");
     await prove(game);
   }
+  await walkersBetweenEvents(open);
+}
+
+// A frame that adds a zombie but no road event shows the stream.
+async function walkersBetweenEvents(open) {
+  const game = await open("?seed=8&trace");
+  game.key("Enter");
+  let isBetween = false;
+  for (let frame = 0; frame < 60 * 10 && !isBetween; frame += 1) {
+    const { next, zombies } = game.game();
+    const before = zombies.length;
+    game.frames(1);
+    const after = game.game();
+    isBetween = after.next === next && after.zombies.length > before;
+  }
+  game.check(isBetween, "a walker comes on between two road events");
+  await game.shot("stream");
+  await prove(game);
 }
 
 async function steering({ open }) {
@@ -332,7 +350,8 @@ async function heldThroughRestart(open) {
 }
 
 async function win({ open }) {
-  const game = await open("?seed=8&trace");
+  // The bot wins seed 1 but loses seed 8, which the other journeys use.
+  const game = await open("?seed=1&trace");
   game.play(inPhase("win"));
   game.sees("Run complete");
   await game.shot("won");
