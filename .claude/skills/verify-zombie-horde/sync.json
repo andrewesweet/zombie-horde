@@ -1,5 +1,5 @@
 {
-  "commit": "9881f76966a7c9a9a9021431b09016fd046bec27",
+  "commit": "b0ef0faf288a878e67e408d94ff785d1f7fc4def",
   "break": {
     "patch": "diff --git a/src/game/spawn.ts b/src/game/spawn.ts\nindex 508fef8..7d8c0de 100644\n--- a/src/game/spawn.ts\n+++ b/src/game/spawn.ts\n@@ -171,6 +171,7 @@ export function spawnDue(game: Game): void {\n // Zombies keep coming between the road's events, so the road is never empty for\n // long. Each one has its own random stream.\n export function spawnStream(game: Game, dt: number): void {\n+  return;\n   if (game.clock > game.settings.sectionLength_s - 4) return;\n   const { section } = game.run;\n   const rate = balance.streamBase_ps + balance.streamGrowth_ps * (section - 1);\n",
     "caughtBy": ".claude/skills/verify-zombie-horde/scripts/drive.mjs --headless start"
