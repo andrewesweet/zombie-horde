@@ -93,6 +93,20 @@ async function twoFingers(open) {
   game.frames(60);
   game.check(game.game().x > x + 60, "the first finger still steers");
   game.send({ type: "up", ...thumb });
+  // A finger at the edge whose lift never comes, as iOS sometimes does.
+  game.send({ type: "down", x: 31, y: 400, pointer: 3 });
+  game.frames(30);
+  const still = game.game().x;
+  const next = { pointer: 4 };
+  game.send({ type: "down", x: 180, y: 400, ...next });
+  game.send({ type: "move", x: 120, y: 400, ...next });
+  game.frames(60);
+  game.check(
+    game.game().x < still - 60,
+    "a still finger cannot block steering",
+  );
+  await game.shot("steered-past-still-finger");
+  game.send({ type: "up", ...next });
   await prove(game);
 }
 
