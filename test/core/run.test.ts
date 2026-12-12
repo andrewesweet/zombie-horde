@@ -45,6 +45,7 @@ it("never enters a ninth section", () => {
 
 it("keeps the squad and score inside the model's bounds in a fight", () => {
   const run = at("section");
+  expect(Fight(run, 3, 10)).toEqual(run);
   expect(Fight(run, 5, 10).squad).toBe(5);
   expect(Fight(run, 0, 11)).toEqual(at("over", 2, 0, 11));
   expect(() => Fight(run, 6, 10)).toThrow("Fight");

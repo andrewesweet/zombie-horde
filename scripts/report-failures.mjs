@@ -16,7 +16,7 @@ const { module: failure } = await runnerImport("/test/dst/failure.ts", {
 const rejected =
   /Deadlock reached|Assumption .* is false|Invalid screen transition|Bad .* in the log/;
 
-// A missing Java is not an answer.
+// A checker that did not run is not an answer.
 function checkAnswered(error) {
   if (typeof error.status !== "number") throw error;
 }

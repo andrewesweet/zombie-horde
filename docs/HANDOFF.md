@@ -141,9 +141,6 @@ These facts describe the merged game as of 9 December 2026, before the pool was 
   review and Conventional title. It requires no approving review. The three
   browser replay jobs are not required for a merge, but the play page does not
   deploy unless they pass.
-- One code scanning alert is open: `js/http-to-file-access`, a warning about
-  `scripts/tlc.mjs`. It was accepted because the script writes the downloaded TLC
-  file only when its SHA-256 hash matches the pinned one.
 - `npm run ci` passed on a Linux computer with Node 26 and Java 25 for this
   documentation change. GitHub's runner uses Node 22.
 - The mutation score of the core is 95.41%. The gate is 90%. The compressed build is
@@ -219,7 +216,7 @@ its squad wins 73.3%. The aim was for the second to win by 10 points or more.
 | `test/core/`, `test/game/`                 | Unit, property, acceptance and screen tests                                                             |
 | `test/dst/`                                | The simulation's cases, pilots, invariants, pinned witness runs and failure replays                     |
 | `scripts/simulation.mjs`                   | Runs `npm run dst`                                                                                      |
-| `scripts/model.mjs`, `scripts/tlc.mjs`     | Run `npm run model`, and download and verify TLC 1.7.4                                                  |
+| `scripts/model.mjs`, `scripts/tlc.mjs`     | Run `npm run model`, and run everystate with TLC's options                                              |
 | `fixtures/replays.json`                    | The replays that every browser engine must reproduce                                                    |
 | `.github/workflows/ci.yml`                 | The checks, the browser replays and the deployment                                                      |
 | `.github/workflows/nightly-simulation.yml` | The nightly sweep                                                                                       |

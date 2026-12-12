@@ -1,7 +1,7 @@
 # The core loop model
 
 `CoreLoop.tla` is one run as phases and events. It is the source of truth for
-what a correct run is. `npm run model` checks its rules with TLC and checks that
+what a correct run is. `npm run model` checks its rules with everystate and checks that
 `traces.json` is what the model writes.
 
 ```mermaid
@@ -75,9 +75,11 @@ the rules alone would not need them.
 ## Traces
 
 `traces.json` is a list of runs. Each run is a list of states, and each state
-names the action that led to it. TLC walks the model 2,000 times with a fixed
-seed, and the script keeps the walks that add a new step, so that every kind of
-step in every section is replayed. The scores and squad sizes in them are
+names the action that led to it. everystate walks the model 2,000 times with a
+fixed seed, and the script keeps the walks that add a new step, so that every
+kind of step in every section is replayed. everystate leaves a step that changes
+nothing out of the walks it writes, so `test/core/run.test.ts` checks a fight
+that changes nothing. The scores and squad sizes in them are
 arbitrary values the model allows, not game balance: the game core must accept
 them as given.
 The script also fails if the kept walks miss a step of the approved run.
