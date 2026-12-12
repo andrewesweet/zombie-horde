@@ -5,7 +5,7 @@ description: Check Zombie Horde's rules and screen flow against its two TLA+ mod
 
 # Verify the models of Zombie Horde
 
-Two small models say what a correct run is. TLC checks every state of each model
+Two small models say what a correct run is. everystate checks every state of each model
 inside its bounds. Further checks tie the models to the code.
 
 | Model      | The promise                                                                                                            | What breaks for a player                                     |
@@ -40,7 +40,8 @@ levels, gate effects, positions, time, damage and balance.
 
 ## Run the checks
 
-You need Java, from `JAVA_HOME` or `PATH`. The first run downloads TLC 1.7.4.
+The checks run everystate, which `npm ci` installs. It takes TLC's command line and
+exit codes, and it needs no Java.
 
 ```sh
 npm test && npm run model && npm run dst
@@ -57,12 +58,12 @@ npx vitest run test/dst/screens-graph.test.ts test/dst/raw-input.test.ts # input
 ```
 
 A trace event describes everything that one input did. Do not split an event in
-`src/game/driver.ts` to make a trace pass: TLC would then accept a restart that lets
+`src/game/driver.ts` to make a trace pass: everystate would then accept a restart that lets
 go of steering as a finger that the player lifted.
 
 ## Read a failure
 
-Read every TLC result with pstack's `/statechart`. It gives a broken rule as its
+Read every model-check result with pstack's `/statechart`. It gives a broken rule as its
 shortest path in plain words, and draws the model when the rules hold. For the
 charts in `model/README.md`, label a `CoreLoop` state by `phase` and a `Screens`
 state by `screen`. `CoreLoop` has 2,899 states, too many to draw. In a scratch
@@ -80,7 +81,7 @@ copy of its configuration, set `MaxScore` to 0, which leaves 139.
 | `Simulation runs miss CoreLoop steps`                  | No simulated run reached a step of the model. Balance moved, or a step became impossible.                                                                                                     |
 | A failure that names a file in `reports/dst-failures/` | Run `npm run replay -- <file>` to reproduce it.                                                                                                                                               |
 
-`npm run model` also breaks some logs itself and checks that TLC rejects them. Each
+`npm run model` also breaks some logs itself and checks that everystate rejects them. Each
 prints only a line that says the log is rejected, so a printed `Deadlock reached` is
 always a real failure.
 

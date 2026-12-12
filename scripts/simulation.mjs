@@ -113,7 +113,7 @@ for (const [index, witness] of coreWitnesses.entries()) {
     );
   }
 }
-// Parsing all screen traces together exceeds TLC's heap.
+// Parsing all screen traces together ran out of memory under TLC.
 for (let index = 0; index < screens.length; index += 5) {
   try {
     await checkScreens(screens.slice(index, index + 5));

@@ -1,9 +1,8 @@
 # The core loop model
 
 `CoreLoop.tla` is one run as phases and events. It is the source of truth for
-what a correct run is. `npm run model` checks its rules with TLC and checks that
-`traces.json` is what the model writes. It needs Java, taken from `JAVA_HOME`
-when that is set and from `PATH` otherwise.
+what a correct run is. `npm run model` checks its rules with everystate and checks that
+`traces.json` is what the model writes.
 
 ```mermaid
 stateDiagram-v2
@@ -53,7 +52,7 @@ Four variables: `phase`, `section`, `squad` (living soldiers) and `score`.
 | Screens and fights follow in order.       | `PhasesInOrder`                                          |
 | Every run ends.                           | `EveryRunEnds`                                           |
 
-TLC checks every state with scores up to 20, the largest the traces replay.
+everystate checks every state with scores up to 20, the largest the traces replay.
 
 "Every run ends" assumes that a section or boss fight does not last forever and
 that the player does not wait on a menu forever.
@@ -76,16 +75,18 @@ the rules alone would not need them.
 ## Traces
 
 `traces.json` is a list of runs. Each run is a list of states, and each state
-names the action that led to it. TLC walks the model 2,000 times with a fixed
-seed, and the script keeps the walks that add a new step, so that every kind of
-step in every section is replayed. The scores and squad sizes in them are
+names the action that led to it. everystate walks the model 2,000 times with a
+fixed seed, and the script keeps the walks that add a new step, so that every
+kind of step in every section is replayed. everystate leaves a step that changes
+nothing out of the walks it writes, so `test/core/run.test.ts` checks a fight
+that changes nothing. The scores and squad sizes in them are
 arbitrary values the model allows, not game balance: the game core must accept
 them as given.
 The script also fails if the kept walks miss a step of the approved run.
 
 In a replay, each state's `action` is an input to the game core. So are the
 `score` of a `Fight` or `Clear` and the `squad` of a `Fight` or `Perk`. The core
-must produce the rest of the state. That checks only the paths in the file. Logs of real game runs get their own TLC check.
+must produce the rest of the state. That checks only the paths in the file. Logs of real game runs get their own everystate check.
 
 ## Checking game logs
 
@@ -94,7 +95,7 @@ logs the state after each one. `TraceCheck.tla` reads such logs as data, apart
 from `traces.json`. At each step it first sets `phase`, `section`, `squad` and
 `score` from the log and then requires the logged action, so every part of the
 action becomes a check. A step the model does not allow has no successor, and
-TLC reports a deadlock.
+everystate reports a deadlock.
 
 `npm run model` plays 20 seeded bot games, checks their logs, and checks that a
 copy with its second section skipped is rejected.
@@ -107,7 +108,7 @@ the log.
 ## The screen flow model
 
 `Screens.tla` describes the title, play, pause, perk, road and end screens.
-`npm run model` checks the screen rules with TLC. The bounds are two seeds and
+`npm run model` checks the screen rules with everystate. The bounds are two seeds and
 three tick values. The model does not describe combat or individual positions.
 The chart hides ticks that stay on the same screen. "Steering" means that a key or
 a finger is held.
@@ -149,11 +150,11 @@ stateDiagram-v2
 The model checks that pausing starts only during play, leaving the page pauses only
 play, stopped screens do not advance ticks, the same road retains its seed, and
 pausing, leaving the page on any screen or starting a new run releases held
-steering. TLC also checks that no screen leaves the player stuck.
+steering. everystate also checks that no screen leaves the player stuck.
 These model checks do not by themselves check the implementation.
 
 Three tests take the model through the driver. `model/screens-graph.json` holds the 33
-different steps in TLC's state graph. `test/dst/screens-graph.test.ts` takes each of
+different steps in the state graph that everystate writes. `test/dst/screens-graph.test.ts` takes each of
 them from every screen and steering state that the driver can reach, with a key and
 with a finger. It ends a fight by emptying the squad or the road, and it does not
 check when a fight should end. `test/dst/raw-input.test.ts` goes the other way. It
@@ -175,7 +176,7 @@ Run `node scripts/model.mjs --write` to regenerate both files.
 `npm run dst` also checks each simulation's observed screen changes with
 `ScreensTrace.tla`. Three pinned real-game runs cover the 16 screen transitions;
 the check names any transition its assigned run misses and checks every pinned
-trace with TLC. `screens-steps.json` lists the transitions and their assigned
+trace with everystate. `screens-steps.json` lists the transitions and their assigned
 witness targets for both checks.
 
 The trace holds one event for each input or tick that changes the screen or held
@@ -186,7 +187,7 @@ one step that such an input can take. Only lifting a key or finger, leaving the 
 pausing or starting a new run may let go of steering. Stopped-screen transitions must
 keep the stopped tick, and fight endings must come from a tick.
 
-`npm run model` checks captured screen traces and requires TLC to reject a
+`npm run model` checks captured screen traces and requires everystate to reject a
 stopped-screen tick advance, an input-driven fight ending, a swapped restart request,
 a restart answered by a tick or by no new run, a missing held-steering change, held
 steering through pause and steering let go by a key press.

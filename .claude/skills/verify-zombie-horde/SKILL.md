@@ -16,8 +16,7 @@ for the feature you changed before you drive it.
 
 ## Launch
 
-You need Node 22 or later. The `replays` journey also needs Java, from `JAVA_HOME`
-or `PATH`. Run these once, and the build again after each change to `src/`:
+You need Node 22 or later. Run these once, and the build again after each change to `src/`:
 
 ```sh
 npm ci

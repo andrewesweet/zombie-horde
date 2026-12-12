@@ -141,9 +141,6 @@ These facts describe the merged game as of 9 December 2026, before the pool was 
   review and Conventional title. It requires no approving review. The three
   browser replay jobs are not required for a merge, but the play page does not
   deploy unless they pass.
-- One code scanning alert is open: `js/http-to-file-access`, a warning about
-  `scripts/tlc.mjs`. It was accepted because the script writes the downloaded TLC
-  file only when its SHA-256 hash matches the pinned one.
 - `npm run ci` passed on a Linux computer with Node 26 and Java 25 for this
   documentation change. GitHub's runner uses Node 22.
 - The mutation score of the core is 95.41%. The gate is 90%. The compressed build is
@@ -196,7 +193,7 @@ its squad wins 73.3%. The aim was for the second to win by 10 points or more.
 - The two fixed replays in `fixtures/replays.json` end in section 1. The
   three-browser check therefore does not reach bosses, picks or the end screen.
   The Node simulation does.
-- Property tests and simulations are samples, not proofs. TLC checks the models
+- Property tests and simulations are samples, not proofs. everystate checks the models
   completely only within their bounds.
 - `SectionsOneAtATime` and `PhasesInOrder` largely repeat four older rules in
   `CoreLoop`. The older rules were kept because removing a check needs the
@@ -219,7 +216,7 @@ its squad wins 73.3%. The aim was for the second to win by 10 points or more.
 | `test/core/`, `test/game/`                 | Unit, property, acceptance and screen tests                                                             |
 | `test/dst/`                                | The simulation's cases, pilots, invariants, pinned witness runs and failure replays                     |
 | `scripts/simulation.mjs`                   | Runs `npm run dst`                                                                                      |
-| `scripts/model.mjs`, `scripts/tlc.mjs`     | Run `npm run model`, and download and verify TLC 1.7.4                                                  |
+| `scripts/model.mjs`, `scripts/tlc.mjs`     | Run `npm run model`, and run everystate with TLC's options                                              |
 | `fixtures/replays.json`                    | The replays that every browser engine must reproduce                                                    |
 | `.github/workflows/ci.yml`                 | The checks, the browser replays and the deployment                                                      |
 | `.github/workflows/nightly-simulation.yml` | The nightly sweep                                                                                       |
@@ -233,9 +230,8 @@ each call. The driver then builds a scene, which the browser draws.
 
 For phone playtests and blind pairs, see [Run a playtest](playtesting.md).
 
-Install Node 22 or later, Java, [actionlint](https://github.com/rhysd/actionlint)
-and [uv](https://docs.astral.sh/uv/). Set `JAVA_HOME` if `java` is not on your
-`PATH`. The first model check downloads TLC. Then run:
+Install Node 22 or later, [actionlint](https://github.com/rhysd/actionlint)
+and [uv](https://docs.astral.sh/uv/). Then run:
 
 ```sh
 npm ci
@@ -246,7 +242,7 @@ npm run ci
 | ------------------------------------ | ---------------------------------------------------------------------- |
 | `npm run ci`                         | Run every check that the `Checks` job runs                             |
 | `npm test`                           | Run the tests with coverage                                            |
-| `npm run model`                      | Check both models, the generated walks and 20 bot runs with TLC        |
+| `npm run model`                      | Check both models, the generated walks and 20 bot runs with everystate |
 | `npm run dst`                        | Play and check the 100 fixed cases                                     |
 | `npm run dst -- <master-seed> 300`   | Add 300 cases from another master seed, such as one from a nightly log |
 | [`npm run measure`](measuring.md)    | Measure balance across bot seeds, replay logs and perk choices         |
@@ -327,14 +323,14 @@ The owner or an approved plan settled these. Do not reopen them without asking.
   boss. The one in section 1 plays to lose, because ordinary play almost never
   loses there. Three
   more pinned runs cover the 16 screen transitions.
-- TLC checks screen traces in groups of five, because 100 at once ran out of
-  memory.
+- Screen traces are checked in groups of five, because 100 at once ran out of
+  memory under TLC.
 - If a change breaks a bot target, report it. Do not retune the balance to make
   the check pass.
 
 ### Tools
 
-- The models use TLA+ and TLC, not Quint.
+- The models use TLA+, checked with everystate, not Quint.
 - The CRAP score comes from a small script in this repository.
 - Mutation testing covers `src/core/` only.
 - The game uses PixiJS for drawing and no game engine.

@@ -52,7 +52,7 @@ browser.
 `npm run ci` runs the local checks, including `npm run dst` for 100 seeded
 whole-game simulations, their repeats and action replays. The simulation check
 also validates game logs against CoreLoop and screen transitions against Screens
-with TLC. Extra seeded games cover late losses; the check fails if any approved
+with everystate. Extra seeded games cover late losses; the check fails if any approved
 CoreLoop step is missing. A failed case writes `reports/dst-failures/<name>.json`;
 run `npm run replay -- reports/dst-failures/<name>.json` to reproduce the failure,
 including still-screen movement and unfinished-run checks. A nightly workflow
