@@ -206,3 +206,23 @@ it("rejects a score decrease in the same run", () => {
     check(game);
   }).toThrow("Score fell during a run");
 });
+
+// Intent: what moves the squad and what counts as held must agree. A restart
+// once kept a key as held while the squad stood still.
+it("rejects a squad that does not follow the held key", () => {
+  const game = app();
+  game.held.add("arrowleft");
+  const check = monitor();
+  check(game);
+  game.game.time += 1;
+  expect(() => {
+    check(game);
+  }).toThrow("The squad does not follow the held key");
+  const followed = monitor();
+  followed(game);
+  game.game.time += 1;
+  game.game.x -= 1;
+  expect(() => {
+    followed(game);
+  }).not.toThrow();
+});

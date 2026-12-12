@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { App } from "../../src/game/app.js";
+import { heldWay, type App } from "../../src/game/app.js";
 import { handle, type Input } from "../../src/game/input.js";
 import { frameCap, newPace, shouldDraw, stress } from "../../src/game/loop.js";
 import { medals } from "../../src/game/medals.js";
@@ -44,9 +44,35 @@ it.each([
   const game = app();
   key(game, "x");
   key(game, name);
-  expect(game.game.steer).toBe(side);
+  expect(heldWay(game)).toBe(side);
   send(game, { type: "keyup", key: name });
-  expect(game.game.steer).toBe(0);
+  expect(heldWay(game)).toBe(0);
+});
+
+// Intent: each side has two keys, and either one steers for as long as it is down.
+it.each([
+  ["ArrowLeft", "a", -1],
+  ["a", "ArrowLeft", -1],
+  ["ArrowRight", "d", 1],
+  ["d", "ArrowRight", 1],
+])("keeps steering with %s after %s is let go", (kept, tapped, side) => {
+  const game = app();
+  key(game, "x");
+  key(game, kept);
+  key(game, tapped);
+  send(game, { type: "keyup", key: tapped });
+  expect(heldWay(game)).toBe(side);
+  send(game, { type: "keyup", key: kept });
+  expect(heldWay(game)).toBe(0);
+});
+
+// Shift or Caps Lock can change the letter while the key is down.
+it("stops when a letter key comes up in the other case", () => {
+  const game = app();
+  key(game, "x");
+  key(game, "a");
+  send(game, { type: "keyup", key: "A" });
+  expect(heldWay(game)).toBe(0);
 });
 
 it("steers by dragging and stops when the finger lifts", () => {
@@ -101,6 +127,19 @@ it.each(["r", "n"])(
     expect(game.game.target).toBe(180);
   },
 );
+
+// A key held through a restart once counted as held while the squad stood still,
+// and the opposite key then did nothing.
+it.each(["r", "n"])("steers again after a key is held through %s", (name) => {
+  const game = app();
+  key(game, "x");
+  key(game, "ArrowLeft");
+  game.game.run = { ...game.game.run, phase: "over" };
+  key(game, name);
+  expect(game.held.size).toBe(0);
+  key(game, "ArrowRight");
+  expect(heldWay(game)).toBe(1);
+});
 
 // Intent: "pause when hidden".
 it("pauses when hidden and resumes on a tap or key", () => {
@@ -289,7 +328,7 @@ it("reads ?trace and ?perf, and holds the road full for the speed check", () => 
   const { game } = app();
   for (let tick = 0; tick < 600; tick += 1) {
     stress(game, 200);
-    step(game, 1 / 60);
+    step(game, 1 / 60, 0);
   }
   expect(game.run.phase).toBe("section");
   expect(game.zombies.length).toBeGreaterThan(190);

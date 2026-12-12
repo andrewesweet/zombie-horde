@@ -21,7 +21,7 @@ const stoppedTick = screens.map((event, index) =>
   index === start ? { ...event, tick: event.tick + 1 } : event,
 );
 const inputFinish = screens.map((event, index) =>
-  index === finish ? { ...event, cause: "input" } : event,
+  index === finish ? { ...event, cause: "keydown" } : event,
 );
 const steered = module.captureCase({
   seed: 1,
@@ -37,21 +37,31 @@ if (restart === -1 || hold === -1)
 const wrongRestart = steered.map((event, index) =>
   index === restart ? { ...event, same: true } : event,
 );
+const tickRestart = steered.with(restart + 1, {
+  ...steered[restart + 1],
+  cause: "tick",
+});
 const missingHold = steered.filter((_event, index) => index !== hold);
-const pause = steered.findIndex((event) => event.to === "pause");
-if (pause < 1 || steered[pause - 1].kind !== "held" || steered[pause - 1].held)
-  throw new Error("Screen trace lacks a held release before pause");
-const heldPause = steered
-  .filter((_event, index) => index !== pause - 1)
-  .map((event, index) =>
-    index === pause - 1 ? { ...event, held: true } : event,
-  );
+const pause = steered.findIndex(
+  (event) => event.to === "pause" && event.fromHeld,
+);
+if (pause === -1) throw new Error("Screen trace lacks a pause while steering");
+const heldPause = steered.with(pause, { ...steered[pause], held: true });
+const letGoByPress = steered.toSpliced(
+  pause,
+  1,
+  { ...steered[pause], kind: "held", cause: "keydown" },
+  { ...steered[pause], fromHeld: false },
+);
 for (const [name, trace] of [
   ["stopped-screen tick", stoppedTick],
   ["input-driven finish", inputFinish],
   ["incorrect restart request", wrongRestart],
+  ["restart answered by a tick", tickRestart],
+  ["restart with no new run", steered.slice(0, restart + 1)],
   ["missing held change", missingHold],
   ["held steering through pause", heldPause],
+  ["steering let go by a key press", letGoByPress],
 ]) {
   let status = 0;
   try {

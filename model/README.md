@@ -109,45 +109,84 @@ the log.
 `Screens.tla` describes the title, play, pause, perk, road and end screens.
 `npm run model` checks the screen rules with TLC. The bounds are two seeds and
 three tick values. The model does not describe combat or individual positions.
-The chart hides held-steering changes and ticks that stay on the same screen.
+The chart hides ticks that stay on the same screen. "Steering" means that a key or
+a finger is held.
 
 ```mermaid
 stateDiagram-v2
   s0: Title
   s1: Playing
   s2: Run ended
-  s3: Pick a perk
-  s4: Paused
-  s5: Pick a road
+  s3: Paused
+  s4: Pick a perk
+  s5: Playing, steering
+  s6: Run ended, steering
+  s7: Pick a perk, steering
+  s8: Pick a road
+  s9: Pick a road, steering
   [*] --> s0
   s0 --> s1: start
   s1 --> s2: fight ends
-  s1 --> s3: fight ends
-  s1 --> s4: pause or hide
+  s1 --> s3: leave the page or pause
+  s1 --> s4: fight ends
+  s1 --> s5: press a key or finger
   s2 --> s1: same road or new road
-  s3 --> s5: choose
-  s4 --> s1: resume
-  s5 --> s1: choose
+  s3 --> s1: resume
+  s4 --> s8: choose
+  s5 --> s6: fight ends
+  s5 --> s3: leave the page or pause
+  s5 --> s7: fight ends
+  s5 --> s1: let go
+  s6 --> s2: let go or leave the page
+  s6 --> s1: same road or new road
+  s7 --> s4: let go or leave the page
+  s7 --> s9: choose
+  s8 --> s1: choose
+  s9 --> s5: choose
+  s9 --> s8: let go or leave the page
 ```
 
-The model checks that pause and hide start only during play, stopped screens do
-not advance ticks, the same road retains its seed, and pausing releases held
-steering. TLC also checks that no screen leaves the player stuck. These model
-checks do not by themselves check the implementation. `npm run model` also
-checks fixed-seed walks selected to cover the approved screen transitions. Run
-`node scripts/model.mjs --write` to regenerate them. The driver acceptance tests
-currently replay their prefixes through play, steering, ticks, pause, hide and
-resume before a fight ends.
+The model checks that pausing starts only during play, leaving the page pauses only
+play, stopped screens do not advance ticks, the same road retains its seed, and
+pausing, leaving the page on any screen or starting a new run releases held
+steering. TLC also checks that no screen leaves the player stuck.
+These model checks do not by themselves check the implementation.
+
+Three tests take the model through the driver. `model/screens-graph.json` holds the 33
+different steps in TLC's state graph. `test/dst/screens-graph.test.ts` takes each of
+them from every screen and steering state that the driver can reach, with a key and
+with a finger. It ends a fight by emptying the squad or the road, and it does not
+check when a fight should end. `test/dst/raw-input.test.ts` goes the other way. It
+sends the arrow keys, other keys, a resize and leaving the page on every screen it can
+reach, and requires each result to be a step of `Screens`. It searches once with a
+steering finger and taps on every button, and once with the A and D keys. It also keeps
+its own account of what the player holds, and fails when the game counts anything else
+as held or moves the squad after letting go. The model cannot say either, because it
+knows only whether something is held. The model also does not say when a screen is
+drawn, so `Choose` allows a road pick that follows the perk pick at once. The game
+ignores a tap or key press that answers a question before it is drawn, and this test
+fails on one that counts sooner. Scheduled inputs use the state of the game at their
+tick, whatever was drawn last, because their result must not depend on the frame rate.
+Tests use them, and replay files can contain them. This test leaves out A and D together
+with a finger, scheduled inputs and boss fights. `model/screens-walks.json` holds
+fixed-seed walks. The driver replays the part of each walk before a fight ends.
+Run `node scripts/model.mjs --write` to regenerate both files.
 
 `npm run dst` also checks each simulation's observed screen changes with
 `ScreensTrace.tla`. Three pinned real-game runs cover the 16 screen transitions;
 the check names any transition its assigned run misses and checks every pinned
 trace with TLC. `screens-steps.json` lists the transitions and their assigned
-witness targets for both checks. The trace records screen changes, held-steering changes and
-restart requests before the game selects a seed. It binds the actual seed and
-held state, and distinguishes same-road from new-road requests. The check
-requires stopped-screen transitions to keep the stopped tick and fight endings
-to come from a tick. `npm run model` checks captured screen traces and requires
-TLC to reject a stopped-screen tick advance, an input-driven fight ending, a
-swapped restart request, a missing held-steering change and held steering through
-pause.
+witness targets for both checks.
+
+The trace holds one event for each input or tick that changes the screen or held
+steering, with both as they were before and after and the input that caused it. A
+restart adds an event before the game selects a seed, which says whether the player
+asked for the same road. The check requires the model to allow the whole change as
+one step that such an input can take. Only lifting a key or finger, leaving the page,
+pausing or starting a new run may let go of steering. Stopped-screen transitions must
+keep the stopped tick, and fight endings must come from a tick.
+
+`npm run model` checks captured screen traces and requires TLC to reject a
+stopped-screen tick advance, an input-driven fight ending, a swapped restart request,
+a restart answered by a tick or by no new run, a missing held-steering change, held
+steering through pause and steering let go by a key press.

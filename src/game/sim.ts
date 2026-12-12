@@ -146,10 +146,10 @@ function advance(game: Game, dt: number): void {
   else if (game.boss) moveBoss(game, game.boss, dt);
 }
 
-export function step(game: Game, dt: number): void {
+export function step(game: Game, dt: number, way: number): void {
   if (!isFighting(game)) return;
   advance(game, dt);
-  steer(game, dt);
+  steer(game, dt, way);
   fire(game, dt);
   moveBullets(game, dt);
   moveWorld(game, dt);

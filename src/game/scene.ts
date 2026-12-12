@@ -1,3 +1,5 @@
+import type { Phase } from "../core/run.js";
+
 // What to draw, in field points. Every x and y is the middle of the thing,
 // except a left or right aligned label's x.
 
@@ -44,14 +46,16 @@ export interface Layer {
 }
 
 export interface Scene {
+  readonly phase: Phase;
   // Drawn in order, so an overlay covers the road's text too.
   readonly road: Layer;
   readonly over: Layer;
   readonly buttons: Button[];
 }
 
-export function emptyScene(): Scene {
+export function emptyScene(phase: Phase): Scene {
   return {
+    phase,
     road: { shapes: [], labels: [] },
     over: { shapes: [], labels: [] },
     buttons: [],

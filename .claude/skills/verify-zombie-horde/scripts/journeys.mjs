@@ -51,6 +51,20 @@ async function steering({ open }) {
     hold(key);
     game.check(side * (x() - before) > 30, `${key} steers`);
   }
+  for (const [kept, tapped, side] of [
+    ["ArrowLeft", "a", -1],
+    ["d", "ArrowRight", 1],
+  ]) {
+    game.send({ type: "keydown", key: kept });
+    game.key(tapped);
+    const before = x();
+    game.frames(25);
+    // The squad goes at most 60 units further once nothing is held.
+    const isMoving = side * (x() - before) > 70;
+    game.check(isMoving, `${kept} still steers after ${tapped} is let go`);
+    game.send({ type: "keyup", key: kept });
+    game.frames(30);
+  }
   const before = x();
   game.send({ type: "down", x: 180, y: 400 });
   game.send({ type: "move", x: 120, y: 400 });
@@ -149,6 +163,27 @@ async function perks({ open }) {
   game.press({ type: "choose", index: 0 });
   game.check(game.game().levels[first] > level, "a tap takes the first perk");
   await prove(game);
+  await leftOnPerks(open);
+}
+
+async function leftOnPerks(open) {
+  const game = await open("?seed=8&trace");
+  game.play(({ clock }) => clock > 49);
+  game.send({ type: "keydown", key: "ArrowLeft" });
+  game.play(inPhase("pick"));
+  game.send({ type: "hide" });
+  game.key("Enter");
+  game.key("Enter");
+  // The key took the squad to the left edge, where it would stand still anyway.
+  const { x } = game.game();
+  game.send({ type: "down", x: 180, y: 400 });
+  game.send({ type: "move", x: 240, y: 400 });
+  game.frames(60);
+  game.check(game.game().x > x + 60, "leaving the page lets go of a held key");
+  await game.shot("dragged-after-leaving");
+  game.send({ type: "up" });
+  game.send({ type: "keyup", key: "ArrowLeft" });
+  await prove(game);
 }
 
 async function roads({ open }) {
@@ -166,6 +201,34 @@ async function roads({ open }) {
   game.key("ArrowDown");
   game.key("Enter");
   game.check(game.game().fork === other, "the arrow keys move the choice");
+  await prove(game);
+  await twiceBeforeTheRoads(open);
+}
+
+async function twiceBeforeTheRoads(open) {
+  const game = await open("?seed=8&trace");
+  const card = { x: 180, y: 112 };
+  for (const [name, down, up, input] of [
+    ["tap", "down", "up", card],
+    ["Enter", "keydown", "keyup", { key: "Enter" }],
+    ["Space", "keydown", "keyup", { key: " " }],
+  ]) {
+    const choose = () => {
+      game.send({ type: down, ...input });
+      game.send({ type: up, ...input });
+    };
+    game.play(inPhase("pick"));
+    choose();
+    choose();
+    game.check(inPhase("road")(game.game()), `a second ${name} picks no road`);
+    game.frames(1);
+    game.sees("Pick the road for section");
+    await game.shot(`roads-after-two-${name}`);
+    const [first] = game.game().forks;
+    choose();
+    game.frames(1);
+    game.check(game.game().fork === first, `a later ${name} picks the first`);
+  }
   await prove(game);
 }
 
@@ -198,16 +261,17 @@ async function pause({ open }) {
     game.send({ type: "keydown", key: "ArrowLeft" });
     game.frames(5);
     stop();
-    const { time } = game.game();
+    const { time, x } = game.game();
     game.frames(60);
     game.sees("Paused");
     game.check(game.game().time === time, `${name} stops the game`);
-    game.check(game.game().steer === 0, "pausing lets go of steering");
+    game.check(game.app.held.size === 0, "pausing lets go of steering");
     await game.shot(`paused-${index + 1}`);
     game.send({ type: "keyup", key: "ArrowLeft" });
     resumes[index % 2]();
     game.frames(60);
     game.check(game.game().time > time, "it resumes");
+    game.check(game.game().x === x, "the squad stays where it was");
   }
   await prove(game);
 }
@@ -228,6 +292,27 @@ async function endScreen({ open }) {
     game.sees("Section 1/8");
     const isSame = game.game().seed === seed;
     game.check(isSame === name.startsWith("same"), `${name} picks the road`);
+  }
+  await prove(game);
+  await heldThroughRestart(open);
+}
+
+async function heldThroughRestart(open) {
+  const game = await open("?seed=8&trace");
+  game.key("Enter");
+  for (const again of ["r", "n"]) {
+    game.send({ type: "keydown", key: "ArrowLeft" });
+    game.lose();
+    game.key(again);
+    const { x } = game.game();
+    game.frames(20);
+    game.check(game.game().x === x, `${again} lets go of a held key`);
+    game.send({ type: "keydown", key: "ArrowRight" });
+    game.frames(20);
+    game.check(game.game().x > x + 30, "the other key then steers");
+    await game.shot(`steers-after-${again}`);
+    game.send({ type: "keyup", key: "ArrowRight" });
+    game.send({ type: "keyup", key: "ArrowLeft" });
   }
   await prove(game);
 }

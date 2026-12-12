@@ -130,13 +130,16 @@ export function steerSpeed(game: Game): number {
   return 230 * crowd * scout;
 }
 
-export function steer(game: Game, dt: number): void {
-  if (game.steer !== 0) game.target = game.x + 60 * game.steer;
+// The nearest place to x that the squad can reach.
+export function onRoad(x: number): number {
   const margin = 26;
-  game.target = Math.min(
-    field.right - margin,
-    Math.max(field.left + margin, game.target),
-  );
+  return Math.min(field.right - margin, Math.max(field.left + margin, x));
+}
+
+// way is heldWay of the app.
+export function steer(game: Game, dt: number, way: number): void {
+  if (way !== 0) game.target = game.x + 60 * way;
+  game.target = onRoad(game.target);
   const most = steerSpeed(game) * dt;
   game.x += Math.min(most, Math.max(-most, game.target - game.x));
 }

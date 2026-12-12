@@ -30,12 +30,11 @@ export const pinned = JSON.parse(
 function screenAction(
   event: Extract<ScreenObservation, { kind: "screen" }>,
   request: string,
-  pause: string,
 ): string {
   if (event.from === "title") return "start";
   if (event.from === "end") return request;
   if (event.from === "pause") return "resume";
-  if (event.to === "pause") return pause;
+  if (event.to === "pause") return event.cause === "hide" ? "hide" : "pause";
   if (event.from === "play") return "finish";
   return "choose";
 }
@@ -69,7 +68,6 @@ export function runWitness(input: Witness) {
   const steps = new Set<string>();
   let current = "title";
   let request = "";
-  let pause = "";
   let nextSeed = input.seed;
   try {
     const driver = newDriver(
@@ -102,7 +100,7 @@ export function runWitness(input: Witness) {
             return;
           }
           steps.add(
-            `${screenAction(event, request, pause)}:${event.from}>${event.to}`,
+            `${screenAction(event, request)}:${event.from}>${event.to}`,
           );
           current = event.to;
         },
@@ -112,10 +110,8 @@ export function runWitness(input: Witness) {
     driver.send({ type: "keydown", key: "Enter" });
     driver.send({ type: "keydown", key: "ArrowLeft" });
     driver.send({ type: "keyup", key: "ArrowLeft" });
-    pause = "pause";
     driver.send({ type: "keydown", key: "Escape" });
     driver.send({ type: "keydown", key: "Enter" });
-    pause = "hide";
     driver.send({ type: "hide" });
     driver.send({ type: "keydown", key: "Enter" });
     driver.send({ type: "keydown", key: "ArrowLeft" });

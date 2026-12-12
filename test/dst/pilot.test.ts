@@ -19,19 +19,19 @@ it("holds random steering and keeps a hide paused across frames", () => {
   driver.send({ type: "keydown", key: "Enter" });
   driver.frame(1000);
   play(driver, 0);
-  expect(driver.app.held.left || driver.app.held.right).toBe(true);
+  expect(driver.app.held.size).toBe(1);
   driver.frame(1020);
   play(driver, 1);
   expect(driver.app.game.target).toBeGreaterThan(driver.app.game.x);
   play(driver, 12);
-  expect(driver.app.held).toEqual({ left: false, right: false });
+  expect(driver.app.held.size).toBe(0);
   play(driver, 599);
-  expect(driver.app.held.left).toBe(true);
+  expect(driver.app.held.has("arrowleft")).toBe(true);
   expect(driver.app.drag).toBeDefined();
   driver.frame(1040);
   play(driver, 600);
   expect(driver.app.paused).toBe(true);
-  expect(driver.app.held).toEqual({ left: false, right: false });
+  expect(driver.app.held.size).toBe(0);
   expect(driver.app.drag).toBeUndefined();
   const stopped = driver.ticks();
   for (let frame = 601; frame <= 602; frame += 1) {
@@ -65,6 +65,7 @@ it("uses menu controls before selecting a perk", () => {
   driver.send({ type: "keydown", key: "Enter" });
   driver.app.game.run = { ...driver.app.game.run, phase: "pick" };
   driver.app.game.perks = ["scatter", "fire", "gren"];
+  driver.frame(1000);
   const play = newPilot("masher", random(2));
   play(driver, 3);
   expect(driver.app.selected).toBe(1);

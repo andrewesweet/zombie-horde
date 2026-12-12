@@ -56,7 +56,7 @@ it("resets the zombie stream on entering a boss", () => {
     game.next = game.events.length;
     game.zombies = [];
     game.rows = [];
-    step(game, 1 / 60);
+    step(game, 1 / 60, 0);
     expect(game.run.phase).toBe("boss");
   }
   expect(second.spawnRandom()).toBe(first.spawnRandom());

@@ -1,0 +1,15 @@
+strict digraph DiskGraph {
+nodesep=0.35;
+subgraph cluster_graph {
+color="white";
+-2887894893268146372 [label="/\\ seed = 0\n/\\ action = \"finish\"\n/\\ held = TRUE\n/\\ screen = \"end\"\n/\\ tick = 1\n/\\ previous = [screen |-> \"play\", seed |-> 0, tick |-> 0, held |-> TRUE]"];
+8110068090061980958 [label="/\\ seed = 0\n/\\ action = \"release\"\n/\\ held = FALSE\n/\\ screen = \"end\"\n/\\ tick = 1\n/\\ previous = [screen |-> \"end\", seed |-> 0, tick |-> 1, held |-> TRUE]"];
+-5028320044510933729 [label="/\\ seed = 0\n/\\ action = \"again\"\n/\\ held = FALSE\n/\\ screen = \"play\"\n/\\ tick = 1\n/\\ previous = [screen |-> \"end\", seed |-> 0, tick |-> 1, held |-> TRUE]"];
+-218633231053530996 [label="/\\ seed = 0\n/\\ action = \"new\"\n/\\ held = FALSE\n/\\ screen = \"play\"\n/\\ tick = 1\n/\\ previous = [screen |-> \"end\", seed |-> 0, tick |-> 1, held |-> TRUE]"];
+1030045179529343498 [label="/\\ seed = 1\n/\\ action = \"new\"\n/\\ held = FALSE\n/\\ screen = \"play\"\n/\\ tick = 1\n/\\ previous = [screen |-> \"end\", seed |-> 0, tick |-> 1, held |-> TRUE]"];
+-2887894893268146372 -> 8110068090061980958 [label="Release",color="black",fontcolor="black"];
+-2887894893268146372 -> -5028320044510933729 [label="Again",color="black",fontcolor="black"];
+-2887894893268146372 -> -218633231053530996 [label="NewRoad",color="black",fontcolor="black"];
+-2887894893268146372 -> 1030045179529343498 [label="NewRoad",color="black",fontcolor="black"];
+}
+}

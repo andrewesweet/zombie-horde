@@ -1,4 +1,4 @@
-import type { App } from "./app.js";
+import { sides, type App } from "./app.js";
 import type { Button, Command, Scene } from "./scene.js";
 import { begin, chooseFork, choosePerk, grenade, isFighting } from "./sim.js";
 import { newGame } from "./state.js";
@@ -22,13 +22,16 @@ export type Input =
   | { readonly type: "keydown"; readonly key: string }
   | { readonly type: "keyup"; readonly key: string };
 
-function choose(app: App, index: number): void {
+function choose(app: App, index: number, scene: Scene): void {
+  // Also for an answer that does not count, so that the next starts at the top.
+  app.selected = 0;
+  const { phase } = app.game.run;
+  // A quick second tap or key can come before the next question is drawn.
+  if (phase !== scene.phase) return;
   const perk = app.game.perks[index];
   const fork = app.game.forks[index];
-  const { phase } = app.game.run;
   if (phase === "pick" && perk) choosePerk(app.game, perk);
   else if (phase === "road" && fork) chooseFork(app.game, fork);
-  app.selected = 0;
 }
 
 type RestartObserver = (isSameRoad: boolean) => void;
@@ -38,21 +41,23 @@ function again(
   isSameRoad: boolean,
   onRestart?: RestartObserver,
 ): void {
+  // A quick second tap can land on the button before the new run is drawn.
+  if (isFighting(app.game)) return;
+  release(app);
   onRestart?.(isSameRoad);
   const seed = isSameRoad ? app.game.seed : app.newSeed();
   app.game = newGame(seed, app.settings);
   app.copyStatus = "";
   app.copyRequested = false;
-  // Measured from where the squad was in the run before.
-  app.drag = undefined;
   begin(app.game);
 }
 
-// Letting go of everything, so that nothing stays held across screens.
+// Letting go of everything, so that nothing stays held across screens. The squad
+// also stops short of where it was heading.
 function release(app: App): void {
   app.drag = undefined;
-  app.held = { left: false, right: false };
-  app.game.steer = 0;
+  app.held.clear();
+  app.game.target = app.game.x;
 }
 
 function pause(app: App): void {
@@ -65,6 +70,7 @@ const commands: {
   [Type in Command["type"]]: (
     app: App,
     command: Extract<Command, { type: Type }>,
+    scene: Scene,
     onRestart?: RestartObserver,
   ) => void;
 } = {
@@ -90,21 +96,27 @@ const commands: {
   battery: (app) => {
     app.battery = !app.battery;
   },
-  choose: (app, { index }) => {
-    choose(app, index);
+  choose: (app, { index }, scene) => {
+    choose(app, index, scene);
   },
-  again: (app, { isSameRoad }, onRestart) => {
+  again: (app, { isSameRoad }, _scene, onRestart) => {
     again(app, isSameRoad, onRestart);
   },
 };
 
-function run(app: App, command: Command, onRestart?: RestartObserver): void {
+function run(
+  app: App,
+  command: Command,
+  scene: Scene,
+  onRestart?: RestartObserver,
+): void {
   const handle = commands[command.type] as (
     app: App,
     value: Command,
+    shown: Scene,
     onRestart?: RestartObserver,
   ) => void;
-  handle(app, command, onRestart);
+  handle(app, command, scene, onRestart);
 }
 
 function isInside(button: Button, x: number, y: number): boolean {
@@ -125,7 +137,7 @@ function down(
   onRestart?: RestartObserver,
 ): void {
   const button = scene.buttons.find((item) => isInside(item, x, y));
-  if (button) run(app, button.command, onRestart);
+  if (button) run(app, button.command, scene, onRestart);
   else if (app.game.run.phase === "title") begin(app.game);
   else if (isFighting(app.game) && !app.paused) {
     // The first finger keeps steering until it lifts.
@@ -139,18 +151,10 @@ function move(app: App, { x, pointer }: At): void {
   app.game.target = app.drag.x + 1.4 * (x - app.drag.from);
 }
 
-const sides: Record<string, "left" | "right"> = {
-  arrowleft: "left",
-  a: "left",
-  arrowright: "right",
-  d: "right",
-};
-
 function hold(app: App, key: string, isDown: boolean): void {
-  const side = sides[key];
-  if (!side) return;
-  app.held[side] = isDown;
-  app.game.steer = Number(app.held.right) - Number(app.held.left);
+  if (!sides.has(key)) return;
+  if (isDown) app.held.add(key);
+  else app.held.delete(key);
 }
 
 function choices(app: App): number {
@@ -168,11 +172,11 @@ const menuMoves: Record<string, number> = {
   d: 1,
 };
 
-function menuKey(app: App, key: string): void {
+function menuKey(app: App, key: string, scene: Scene): void {
   const count = choices(app);
   const move = menuMoves[key];
   if (move !== undefined) app.selected = (app.selected + count + move) % count;
-  else if (key === "enter" || key === " ") choose(app, app.selected);
+  else if (key === "enter" || key === " ") choose(app, app.selected, scene);
 }
 
 function endKey(app: App, key: string, onRestart?: RestartObserver): void {
@@ -186,11 +190,16 @@ function fightKey(app: App, key: string): void {
   else hold(app, key, true);
 }
 
-function keydown(app: App, key: string, onRestart?: RestartObserver): void {
+function keydown(
+  app: App,
+  key: string,
+  scene: Scene,
+  onRestart?: RestartObserver,
+): void {
   const { phase } = app.game.run;
   if (app.paused) app.paused = false;
   else if (phase === "title") begin(app.game);
-  else if (phase === "pick" || phase === "road") menuKey(app, key);
+  else if (phase === "pick" || phase === "road") menuKey(app, key, scene);
   else if (isFighting(app.game)) fightKey(app, key);
   else endKey(app, key, onRestart);
 }
@@ -214,21 +223,21 @@ const handlers: {
   },
   hide: (app) => {
     pause(app);
-    // The finger may lift while the page cannot see it.
-    app.drag = undefined;
+    // Keys and fingers may lift while the page cannot see them.
+    release(app);
   },
   resize: () => {
     // Only the redraw below.
   },
-  keydown: (app, { key }, _scene, onRestart) => {
-    keydown(app, key.toLowerCase(), onRestart);
+  keydown: (app, { key }, scene, onRestart) => {
+    keydown(app, key.toLowerCase(), scene, onRestart);
   },
   keyup: (app, { key }) => {
     hold(app, key.toLowerCase(), false);
   },
 };
 
-// scene is what is on the screen, for hit testing.
+// scene is what is on the screen: where its buttons are and what it asks.
 export function handle(
   app: App,
   input: Input,

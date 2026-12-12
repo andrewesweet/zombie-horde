@@ -39,7 +39,7 @@ it("loses whole soldiers and ends the run with the last", () => {
   dismiss(game, 1);
   expect(names(game)).toEqual(["Dex"]);
   dismiss(game, 1);
-  step(game, 1 / 60);
+  step(game, 1 / 60, 0);
   expect(game.run).toMatchObject({ phase: "over", squad: 0 });
   expect(game.log.at(-1)).toMatchObject({ action: "Fight", phase: "over" });
 });
@@ -109,12 +109,12 @@ it("caps a Medic return at the section's losses, once after its boss", () => {
   game.clock = game.settings.sectionLength_s;
   game.next = game.events.length;
   dismiss(game, 1);
-  step(game, 1 / 60);
+  step(game, 1 / 60, 0);
   expect(game.run).toMatchObject({ phase: "boss", squad: 2 });
   if (!game.boss) throw new Error("Missing mini-boss");
   dismiss(game, 1);
   game.boss.health = 0;
-  step(game, 1 / 60);
+  step(game, 1 / 60, 0);
   expect(game.run).toMatchObject({ phase: "pick", squad: 1 });
   const [perk] = game.perks;
   if (!perk) throw new Error("Missing perk offer");
