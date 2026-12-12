@@ -16,8 +16,10 @@ it("never lets a squad that does not steer finish", () => {
   expect(idle.map((game) => game.run.phase)).toEqual(seeds.map(() => "over"));
 });
 
-it("lets a steering squad finish at least 12 of 20", () => {
-  expect(won.length).toBeGreaterThanOrEqual(12);
+// The owner's target is a 35 to 50 per cent win rate for a good player.
+it("lets a steering squad finish 7 to 10 of 20", () => {
+  expect(won.length).toBeGreaterThanOrEqual(7);
+  expect(won.length).toBeLessThanOrEqual(10);
 });
 
 // The bot picks at once; a person is allowed 9 seconds for the perk and the
