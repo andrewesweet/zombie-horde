@@ -7,7 +7,7 @@ The squad slides left and right along the bottom of the road. It fires on its ow
 - `steer-arrows` moves with the left and right arrow keys.
 - `steer-letters` moves with A and D.
 - `steer-drag` moves with a drag, at 1.4 times the distance dragged.
-- `steer-two-fingers` keeps steering with a finger that has moved while another taps. A finger that has not moved since it touched down gives way to a new finger on the road.
+- `steer-two-fingers` keeps steering with a finger that has moved while another taps. A finger that has not moved sideways since it touched down gives way to a new finger on the road.
 
 ## How to get to it (user POV)
 
@@ -31,5 +31,5 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 - The squad stops 26 units from the edge of the road, so a long hold moves less than you expect.
 - A squad of four or five steers more slowly.
 - The squad moves to a side until both keys for that side are up. With a key down for each side, neither steers and the squad only finishes its slide.
-- A finger that has moved steers until it lifts. Another finger can press a button, but cannot steer. A finger that has not moved since it touched down does not hold steering: the next finger on the road takes over, and the still finger then steers nothing. iOS Safari can lose the lift of a finger at the edge of the screen, and such a finger never moves.
+- A finger that has moved steers until it lifts. Another finger can press a button, but cannot steer. A finger that has not moved sideways since it touched down does not hold steering: the next finger on the road takes over, and the still finger then steers nothing. iOS Safari can lose the lift of a finger at the edge of the screen, and such a finger never moves.
 - Pausing, leaving the page on any screen or starting a new run lets go of a held key and of a drag. Press again to steer.

@@ -110,6 +110,7 @@ it("lets a new finger steer when the steering finger has not moved", () => {
   const game = app();
   key(game, "x");
   send(game, { type: "down", x: 31, y: 400, pointer: 1 });
+  send(game, { type: "move", x: 31, y: 410, pointer: 1 });
   send(game, { type: "down", x: 100, y: 400, pointer: 2 });
   send(game, { type: "move", x: 150, y: 400, pointer: 2 });
   expect(game.game.target).toBe(250);

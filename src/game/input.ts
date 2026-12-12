@@ -153,7 +153,8 @@ function down(
 
 function move(app: App, { x, pointer }: At): void {
   if (!app.drag || !isSteering(app, pointer) || app.paused) return;
-  app.drag.hasMoved = true;
+  // Pressure alone also sends a move, and a finger iOS lost may send one.
+  app.drag.hasMoved ||= x !== app.drag.from;
   app.game.target = app.drag.x + 1.4 * (x - app.drag.from);
 }
 

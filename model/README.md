@@ -162,11 +162,11 @@ sends the arrow keys, other keys, a resize and leaving the page on every screen 
 reach, and requires each result to be a step of `Screens`. It searches once with a
 steering finger and a second finger that taps every button or the road, and once with
 the A and D keys. It also keeps its own account of what the player holds, and fails
-when the game counts anything else as held or moves the squad after letting go. In
-that account one finger steers. A finger that has moved keeps steering until it
-lifts, and a finger that has not moved gives steering to the next finger on the road. The model cannot say either, because it
-knows only whether something is held. The model also does not say when a screen is
-drawn, so `Choose` allows a road pick that follows the perk pick at once. The game
+when the game counts anything else as held or moves the squad after letting go. The
+model cannot say either, because it knows only whether something is held. In that
+account one finger steers. A finger that has moved sideways keeps steering until it
+lifts, and one that has not gives steering to the next finger on the road. The model
+also does not say when a screen is drawn, so `Choose` allows a road pick that follows the perk pick at once. The game
 ignores a tap or key press that answers a question before it is drawn, and this test
 fails on one that counts sooner. Scheduled inputs use the state of the game at their
 tick, whatever was drawn last, because their result must not depend on the frame rate.
