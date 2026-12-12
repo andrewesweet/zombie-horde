@@ -30,4 +30,4 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 ## Gotchas
 
 - The page has not been driven to a win. A win is about 30,000 frames.
-- After a balance change the bot may lose on seed 8. Then choose another seed and say so here.
+- After a balance change the bot may lose on seed 8. Then choose another seed and say so here. Since the walker stream the bot loses seed 8, so the `win` journey uses seed 1.

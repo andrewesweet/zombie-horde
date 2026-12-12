@@ -107,16 +107,17 @@ Ask the owner before you remove a rule or a test.
 
 Use one of these to show that the checks can still fail. Restore the code after it.
 
-| Break                                                                                              | Caught by                                       | Missed by                        |
-| -------------------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------- |
-| Remove both `allow` lines from `Enter` in `src/core/run.ts`                                        | `npx vitest run test/core`                      | `npm run model`                  |
-| Remove `release(app)` from `pause` in `src/game/input.ts`                                          | `npx vitest run test/dst/screens-walks.test.ts` | `npm run model`                  |
-| Remove `release(app)` from `again` in `src/game/input.ts`                                          | `npx vitest run test/dst/screens-graph.test.ts` | `test/dst/screens-walks.test.ts` |
-| Put `app.drag = undefined` in place of `release(app)` in the `hide` handler in `src/game/input.ts` | `npx vitest run test/dst/raw-input.test.ts`     | `npm run model`                  |
-| Remove the line that sets `target` from `release` in `src/game/input.ts`                           | `npx vitest run test/dst/raw-input.test.ts`     | `test/dst/screens-graph.test.ts` |
-| Let go of both keys of a side in `hold` in `src/game/input.ts` when either one lifts               | `npx vitest run test/dst/raw-input.test.ts`     | `test/dst/screens-graph.test.ts` |
-| Remove the line that compares `phase` with `scene.phase` from `choose` in `src/game/input.ts`      | `npx vitest run test/dst/raw-input.test.ts`     | `test/dst/screens-graph.test.ts` |
-| Remove the line that sets `hasMoved` from `move` in `src/game/input.ts`                            | `npx vitest run test/dst/raw-input.test.ts`     | `test/dst/screens-graph.test.ts` |
+| Break                                                                                                       | Caught by                                       | Missed by                        |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------- |
+| Remove both `allow` lines from `Enter` in `src/core/run.ts`                                                 | `npx vitest run test/core`                      | `npm run model`                  |
+| Remove `release(app)` from `pause` in `src/game/input.ts`                                                   | `npx vitest run test/dst/screens-walks.test.ts` | `npm run model`                  |
+| Remove `release(app)` from `again` in `src/game/input.ts`                                                   | `npx vitest run test/dst/screens-graph.test.ts` | `test/dst/screens-walks.test.ts` |
+| Put `app.drag = undefined` in place of `release(app)` in the `hide` handler in `src/game/input.ts`          | `npx vitest run test/dst/raw-input.test.ts`     | `npm run model`                  |
+| Remove the line that sets `target` from `release` in `src/game/input.ts`                                    | `npx vitest run test/dst/raw-input.test.ts`     | `test/dst/screens-graph.test.ts` |
+| Let go of both keys of a side in `hold` in `src/game/input.ts` when either one lifts                        | `npx vitest run test/dst/raw-input.test.ts`     | `test/dst/screens-graph.test.ts` |
+| Remove the line that compares `phase` with `scene.phase` from `choose` in `src/game/input.ts`               | `npx vitest run test/dst/raw-input.test.ts`     | `test/dst/screens-graph.test.ts` |
+| Remove the line that sets `hasMoved` from `move` in `src/game/input.ts`                                     | `npx vitest run test/dst/raw-input.test.ts`     | `test/dst/screens-graph.test.ts` |
+| Draw the walker stream from `Math.random` in place of `stream(...)` in `spawnStream` in `src/game/spawn.ts` | `npm run dst`                                   | `npm run model`                  |
 
 ## Keep this skill true
 

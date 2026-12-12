@@ -28,4 +28,4 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 
 - A held key does not repeat. The page ignores `keydown` events with `repeat` set.
 - A tap on a switch changes the switch and does not start the run.
-- The stream stops 4 seconds before the section ends and grows by section. Its walkers enter at the top edge, anywhere across the road.
+- The stream stops 4 seconds before the section clock runs out, and grows by section. The section ends later, once the road is clear. Its walkers enter at the top edge, anywhere across the road.
