@@ -22,5 +22,4 @@ Preconditions: `drive.mjs doctor` prints `Ready:`. Run `.claude/skills/verify-zo
 
 ## Gotchas
 
-- The replay command needs Java.
 - A replay holds every frame, so a long run makes a file of several megabytes.

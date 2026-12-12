@@ -233,9 +233,8 @@ each call. The driver then builds a scene, which the browser draws.
 
 For phone playtests and blind pairs, see [Run a playtest](playtesting.md).
 
-Install Node 22 or later, Java, [actionlint](https://github.com/rhysd/actionlint)
-and [uv](https://docs.astral.sh/uv/). Set `JAVA_HOME` if `java` is not on your
-`PATH`. The first model check downloads TLC. Then run:
+Install Node 22 or later, [actionlint](https://github.com/rhysd/actionlint)
+and [uv](https://docs.astral.sh/uv/). Then run:
 
 ```sh
 npm ci

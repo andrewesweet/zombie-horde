@@ -15,14 +15,128 @@
       "held": false
     },
     {
-      "action": "hide",
-      "screen": "title",
+      "action": "start",
+      "screen": "play",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "pause",
+      "screen": "pause",
       "seed": 0,
       "tick": 0,
       "held": false
     },
     {
       "action": "hide",
+      "screen": "pause",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "resume",
+      "screen": "play",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "tick",
+      "screen": "play",
+      "seed": 0,
+      "tick": 1,
+      "held": false
+    },
+    {
+      "action": "hold",
+      "screen": "play",
+      "seed": 0,
+      "tick": 1,
+      "held": true
+    },
+    {
+      "action": "tick",
+      "screen": "play",
+      "seed": 0,
+      "tick": 2,
+      "held": true
+    },
+    {
+      "action": "pause",
+      "screen": "pause",
+      "seed": 0,
+      "tick": 2,
+      "held": false
+    },
+    {
+      "action": "resume",
+      "screen": "play",
+      "seed": 0,
+      "tick": 2,
+      "held": false
+    },
+    {
+      "action": "hold",
+      "screen": "play",
+      "seed": 0,
+      "tick": 2,
+      "held": true
+    },
+    {
+      "action": "finish",
+      "screen": "pick",
+      "seed": 0,
+      "tick": 2,
+      "held": true
+    },
+    {
+      "action": "choose",
+      "screen": "road",
+      "seed": 0,
+      "tick": 2,
+      "held": true
+    },
+    {
+      "action": "release",
+      "screen": "road",
+      "seed": 0,
+      "tick": 2,
+      "held": false
+    },
+    {
+      "action": "hide",
+      "screen": "road",
+      "seed": 0,
+      "tick": 2,
+      "held": false
+    },
+    {
+      "action": "choose",
+      "screen": "play",
+      "seed": 0,
+      "tick": 2,
+      "held": false
+    },
+    {
+      "action": "finish",
+      "screen": "end",
+      "seed": 0,
+      "tick": 2,
+      "held": false
+    },
+    {
+      "action": "again",
+      "screen": "play",
+      "seed": 0,
+      "tick": 2,
+      "held": false
+    }
+  ],
+  [
+    {
+      "action": "init",
       "screen": "title",
       "seed": 0,
       "tick": 0,
@@ -57,6 +171,176 @@
       "held": true
     },
     {
+      "action": "release",
+      "screen": "play",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "hold",
+      "screen": "play",
+      "seed": 0,
+      "tick": 0,
+      "held": true
+    },
+    {
+      "action": "finish",
+      "screen": "pick",
+      "seed": 0,
+      "tick": 1,
+      "held": true
+    },
+    {
+      "action": "release",
+      "screen": "pick",
+      "seed": 0,
+      "tick": 1,
+      "held": false
+    },
+    {
+      "action": "choose",
+      "screen": "road",
+      "seed": 0,
+      "tick": 1,
+      "held": false
+    },
+    {
+      "action": "hide",
+      "screen": "road",
+      "seed": 0,
+      "tick": 1,
+      "held": false
+    },
+    {
+      "action": "choose",
+      "screen": "play",
+      "seed": 0,
+      "tick": 1,
+      "held": false
+    },
+    {
+      "action": "hold",
+      "screen": "play",
+      "seed": 0,
+      "tick": 1,
+      "held": true
+    },
+    {
+      "action": "pause",
+      "screen": "pause",
+      "seed": 0,
+      "tick": 1,
+      "held": false
+    },
+    {
+      "action": "hide",
+      "screen": "pause",
+      "seed": 0,
+      "tick": 1,
+      "held": false
+    },
+    {
+      "action": "resume",
+      "screen": "play",
+      "seed": 0,
+      "tick": 1,
+      "held": false
+    },
+    {
+      "action": "hide",
+      "screen": "pause",
+      "seed": 0,
+      "tick": 1,
+      "held": false
+    },
+    {
+      "action": "resume",
+      "screen": "play",
+      "seed": 0,
+      "tick": 1,
+      "held": false
+    },
+    {
+      "action": "finish",
+      "screen": "end",
+      "seed": 0,
+      "tick": 2,
+      "held": false
+    },
+    {
+      "action": "new",
+      "screen": "play",
+      "seed": 1,
+      "tick": 2,
+      "held": false
+    },
+    {
+      "action": "finish",
+      "screen": "pick",
+      "seed": 1,
+      "tick": 2,
+      "held": false
+    }
+  ],
+  [
+    {
+      "action": "init",
+      "screen": "title",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "start",
+      "screen": "play",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "pause",
+      "screen": "pause",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "hide",
+      "screen": "pause",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "resume",
+      "screen": "play",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "pause",
+      "screen": "pause",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "resume",
+      "screen": "play",
+      "seed": 0,
+      "tick": 0,
+      "held": false
+    },
+    {
+      "action": "hold",
+      "screen": "play",
+      "seed": 0,
+      "tick": 0,
+      "held": true
+    },
+    {
       "action": "tick",
       "screen": "play",
       "seed": 0,
@@ -65,41 +349,13 @@
     },
     {
       "action": "finish",
-      "screen": "pick",
+      "screen": "end",
       "seed": 0,
       "tick": 2,
       "held": true
     },
     {
-      "action": "release",
-      "screen": "pick",
-      "seed": 0,
-      "tick": 2,
-      "held": false
-    },
-    {
       "action": "hide",
-      "screen": "pick",
-      "seed": 0,
-      "tick": 2,
-      "held": false
-    },
-    {
-      "action": "choose",
-      "screen": "road",
-      "seed": 0,
-      "tick": 2,
-      "held": false
-    },
-    {
-      "action": "choose",
-      "screen": "play",
-      "seed": 0,
-      "tick": 2,
-      "held": false
-    },
-    {
-      "action": "finish",
       "screen": "end",
       "seed": 0,
       "tick": 2,
@@ -115,140 +371,12 @@
     {
       "action": "new",
       "screen": "play",
-      "seed": 1,
+      "seed": 0,
       "tick": 2,
-      "held": false
-    },
-    {
-      "action": "pause",
-      "screen": "pause",
-      "seed": 1,
-      "tick": 2,
-      "held": false
-    },
-    {
-      "action": "resume",
-      "screen": "play",
-      "seed": 1,
-      "tick": 2,
-      "held": false
-    },
-    {
-      "action": "pause",
-      "screen": "pause",
-      "seed": 1,
-      "tick": 2,
-      "held": false
-    }
-  ],
-  [
-    {
-      "action": "init",
-      "screen": "title",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "hide",
-      "screen": "title",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "hide",
-      "screen": "title",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "hide",
-      "screen": "title",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "hide",
-      "screen": "title",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "hide",
-      "screen": "title",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "start",
-      "screen": "play",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "pause",
-      "screen": "pause",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "hide",
-      "screen": "pause",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "resume",
-      "screen": "play",
-      "seed": 0,
-      "tick": 0,
       "held": false
     },
     {
       "action": "hold",
-      "screen": "play",
-      "seed": 0,
-      "tick": 0,
-      "held": true
-    },
-    {
-      "action": "tick",
-      "screen": "play",
-      "seed": 0,
-      "tick": 1,
-      "held": true
-    },
-    {
-      "action": "pause",
-      "screen": "pause",
-      "seed": 0,
-      "tick": 1,
-      "held": false
-    },
-    {
-      "action": "resume",
-      "screen": "play",
-      "seed": 0,
-      "tick": 1,
-      "held": false
-    },
-    {
-      "action": "hold",
-      "screen": "play",
-      "seed": 0,
-      "tick": 1,
-      "held": true
-    },
-    {
-      "action": "tick",
       "screen": "play",
       "seed": 0,
       "tick": 2,
@@ -269,156 +397,14 @@
       "held": false
     },
     {
-      "action": "again",
-      "screen": "play",
-      "seed": 0,
-      "tick": 2,
-      "held": false
-    },
-    {
-      "action": "pause",
-      "screen": "pause",
-      "seed": 0,
-      "tick": 2,
-      "held": false
-    }
-  ],
-  [
-    {
-      "action": "init",
-      "screen": "title",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "start",
-      "screen": "play",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
       "action": "hide",
-      "screen": "pause",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "hide",
-      "screen": "pause",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "resume",
-      "screen": "play",
-      "seed": 0,
-      "tick": 0,
-      "held": false
-    },
-    {
-      "action": "finish",
-      "screen": "pick",
-      "seed": 0,
-      "tick": 1,
-      "held": false
-    },
-    {
-      "action": "choose",
-      "screen": "road",
-      "seed": 0,
-      "tick": 1,
-      "held": false
-    },
-    {
-      "action": "choose",
-      "screen": "play",
-      "seed": 0,
-      "tick": 1,
-      "held": false
-    },
-    {
-      "action": "tick",
-      "screen": "play",
+      "screen": "end",
       "seed": 0,
       "tick": 2,
       "held": false
     },
     {
-      "action": "pause",
-      "screen": "pause",
-      "seed": 0,
-      "tick": 2,
-      "held": false
-    },
-    {
-      "action": "resume",
-      "screen": "play",
-      "seed": 0,
-      "tick": 2,
-      "held": false
-    },
-    {
-      "action": "hold",
-      "screen": "play",
-      "seed": 0,
-      "tick": 2,
-      "held": true
-    },
-    {
-      "action": "finish",
-      "screen": "pick",
-      "seed": 0,
-      "tick": 2,
-      "held": true
-    },
-    {
-      "action": "choose",
-      "screen": "road",
-      "seed": 0,
-      "tick": 2,
-      "held": true
-    },
-    {
-      "action": "release",
-      "screen": "road",
-      "seed": 0,
-      "tick": 2,
-      "held": false
-    },
-    {
-      "action": "hide",
-      "screen": "road",
-      "seed": 0,
-      "tick": 2,
-      "held": false
-    },
-    {
-      "action": "hide",
-      "screen": "road",
-      "seed": 0,
-      "tick": 2,
-      "held": false
-    },
-    {
-      "action": "choose",
-      "screen": "play",
-      "seed": 0,
-      "tick": 2,
-      "held": false
-    },
-    {
-      "action": "hold",
-      "screen": "play",
-      "seed": 0,
-      "tick": 2,
-      "held": true
-    },
-    {
-      "action": "release",
+      "action": "new",
       "screen": "play",
       "seed": 0,
       "tick": 2,

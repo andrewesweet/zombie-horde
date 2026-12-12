@@ -5,7 +5,7 @@ description: Check Zombie Horde's rules and screen flow against its two TLA+ mod
 
 # Verify the models of Zombie Horde
 
-Two small models say what a correct run is. TLC checks every state of each model
+Two small models say what a correct run is. everystate checks every state of each model
 inside its bounds. Further checks tie the models to the code.
 
 | Model      | The promise                                                                                                            | What breaks for a player                                     |
@@ -40,7 +40,8 @@ levels, gate effects, positions, time, damage and balance.
 
 ## Run the checks
 
-You need Java, from `JAVA_HOME` or `PATH`. The first run downloads TLC 1.7.4.
+The checks run everystate, which `npm ci` installs. It takes TLC's command line and
+exit codes, and it needs no Java.
 
 ```sh
 npm test && npm run model && npm run dst

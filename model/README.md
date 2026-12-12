@@ -2,8 +2,7 @@
 
 `CoreLoop.tla` is one run as phases and events. It is the source of truth for
 what a correct run is. `npm run model` checks its rules with TLC and checks that
-`traces.json` is what the model writes. It needs Java, taken from `JAVA_HOME`
-when that is set and from `PATH` otherwise.
+`traces.json` is what the model writes.
 
 ```mermaid
 stateDiagram-v2
