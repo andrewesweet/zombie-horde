@@ -21,8 +21,8 @@ why investigators: opencode:opencode-go/deepseek-v4.1-flash high
 why synthesizer: opus medium
 reflect tooling: opencode:opencode-go/glm-5.3 high
 reflect judgment, divergent, synthesizer: opus medium
-arena runners: fable medium, codex:gpt-6.2-astra medium, opencode:opencode-go/glm-5.3 high
-arena cross-judge pool: codex:gpt-6.2-astra medium, opencode:opencode-go/glm-5.3 high, opus medium
+arena runners: fable medium, codex:gpt-6.3-astra medium, opencode:opencode-go/glm-5.3 high
+arena cross-judge pool: codex:gpt-6.3-astra medium, opencode:opencode-go/glm-5.3 high, opus medium
 swarm workers: codex:gpt-6.2-sol medium
-architect runners: fable medium, codex:gpt-6.2-astra medium
-interrogate reviewers: fable medium, codex:gpt-6.2-astra medium, opencode:opencode-go/glm-5.3 high, opencode:opencode-go/deepseek-v4.1-flash high
+architect runners: fable medium, codex:gpt-6.3-astra medium
+interrogate reviewers: fable medium, codex:gpt-6.3-astra medium, opencode:opencode-go/glm-5.3 high, opencode:opencode-go/deepseek-v4.1-flash high
